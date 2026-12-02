@@ -6,6 +6,7 @@
   <link rel="icon" type="image/jpeg" href="./logoaser.jpg" />
   <link rel="shortcut icon" type="image/jpeg" href="./logoaser.jpg" />
   <title>Aplikasi Penilaian - As'adiyah Ereng-Ereng</title>
+  <script src="./menu-sidebar.js" defer></script>
   <style>
     :root {
       --bg: #f4f6f9;
@@ -1776,6 +1777,7 @@
 
     let appDB = JSON.parse(localStorage.getItem("db_nilai_asadiyah_v4")) || {
       periodes: {},
+      analisis: {},
       lastSaved: "",
       logoKop: {
         dataUrl: "",
@@ -1785,6 +1787,9 @@
         disabled: false
       }
     };
+    if (!appDB.analisis || typeof appDB.analisis !== "object") {
+      appDB.analisis = {};
+    }
 
     if (!appDB.logoKop || typeof appDB.logoKop !== "object") {
       appDB.logoKop = { dataUrl: "", name: "logoaser.jpg", driveUrl: "", previewUrl: "", disabled: false };
@@ -2072,6 +2077,15 @@
         const hasLocalData = Object.values(appDB.periodes || {}).some(p => (p.kelasOrder || []).length > 0);
         if (hasRemoteData) {
           appDB.periodes = { ...appDB.periodes, ...remotePeriodes };
+          if (remote.analisis && typeof remote.analisis === "object") {
+            appDB.analisis = { ...(appDB.analisis || {}), ...remote.analisis };
+          }
+          if (remote.onlineLog && typeof remote.onlineLog === "object") {
+            try {
+              const currLog = JSON.parse(localStorage.getItem("log_mapel_online_asadiyah_v1") || "{}");
+              localStorage.setItem("log_mapel_online_asadiyah_v1", JSON.stringify({ ...currLog, ...remote.onlineLog }));
+            } catch (_) {}
+          }
           if (remote.lastSaved) appDB.lastSaved = remote.lastSaved;
           if (Array.isArray(remote.media)) {
             const logoItem = remote.media.find(m => m.kategori === "LOGO_KOP");
@@ -2129,11 +2143,11 @@
       notifyBerandaFrame();
       if (syncCloud && APPS_SCRIPT_URL) {
         const pKey = targetPeriodeKey || getPeriodeKey();
-        pushPeriodeToCloud(pKey).then(() => {
+        pushPeriodeToCloud(pKey).then(async () => {
           if (getSemester() === "GANJIL") {
             const genapKey = getPeriodeKey(getTingkatan(), getTP(), "GENAP");
             if (genapKey !== pKey && appDB.periodes?.[genapKey]) {
-              pushPeriodeToCloud(genapKey);
+              await pushPeriodeToCloud(genapKey);
             }
           }
         });
@@ -3395,6 +3409,50 @@
         dlMsg.textContent = `File "${fileName}" berhasil diunduh.`;
       }
     }
+
+    async function pushAnalisisToCloud(analisisKey, analisisData) {
+      if (!APPS_SCRIPT_URL || !analisisKey || !analisisData) return;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_analisis",
+            analisisKey,
+            analisisData,
+            lastSaved: appDB.lastSaved || ""
+          })
+        });
+      } catch (_) {}
+    }
+
+    async function pushOnlineLogToCloud(periodeKey, logs) {
+      if (!APPS_SCRIPT_URL || !periodeKey) return;
+      try {
+        await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_online_log",
+            periodeKey,
+            logs: Array.isArray(logs) ? logs : []
+          })
+        });
+      } catch (_) {}
+    }
+
+    window.addEventListener("message", function (event) {
+      const msg = event?.data;
+      if (!msg || typeof msg !== "object") return;
+      if (msg.type === "ANALISIS_SAVED" && msg.analisisKey && msg.analisisData) {
+        if (!appDB.analisis || typeof appDB.analisis !== "object") appDB.analisis = {};
+        appDB.analisis[msg.analisisKey] = msg.analisisData;
+        localStorage.setItem("db_nilai_asadiyah_v4", JSON.stringify(appDB));
+        pushAnalisisToCloud(msg.analisisKey, msg.analisisData);
+      } else if (msg.type === "ONLINE_LOG_SAVED" && msg.periodeKey && Array.isArray(msg.logs)) {
+        pushOnlineLogToCloud(msg.periodeKey, msg.logs);
+      }
+    });
 
     document.addEventListener("click", function (event) {
       if (!document.body.classList.contains("sidebar-open")) return;
