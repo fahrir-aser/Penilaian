@@ -3,1227 +3,969 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Beranda — Rekap Nilai</title>
+  <title>Beranda — Jumlah Siswa & Aktifitas Terkoneksi</title>
   <style>
-    *, *::before, *::after {
+    :root {
+      --fs-num: clamp(20px, 2vw, 28px);
+      --fs-lbl: clamp(10px, 0.85vw, 11.5px);
+      --fs-sub: clamp(11px, 0.95vw, 12.5px);
+      --fs-tbl: clamp(11px, 0.95vw, 12px);
+      --fs-micro: clamp(9.5px, 0.8vw, 10.5px);
+      --card-pad: clamp(12px, 1.4vw, 18px);
+    }
+    * {
       box-sizing: border-box;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      font-family: Arial, Helvetica, sans-serif;
     }
     html, body {
       margin: 0;
       padding: 0;
-      background: #eef3f8;
-      color: #3f4d67;
+      background: #f1f5f9;
+      color: #0f172a;
       width: 100%;
       overflow-x: hidden;
-      scroll-behavior: smooth;
     }
     .beranda-wrap {
       width: 100%;
-      max-width: 1440px;
+      max-width: 1320px;
       margin: 0 auto;
-      padding: 6px 2px 18px;
-    }
-    .beranda-grid {
-      display: grid;
-      grid-template-columns: minmax(290px, 1.05fr) minmax(290px, 1.15fr) minmax(290px, 1.15fr);
-      gap: 20px;
-      align-items: stretch;
-    }
-    /* KARTU UTAMA DENGAN KESAN TIMBUL & WARNA PEMBEDA */
-    .da-card {
-      background: linear-gradient(180deg, #ffffff 0%, #fcfdfe 100%);
-      border-radius: 14px;
-      border: 1px solid #cbd5e1;
-      box-shadow:
-        0 10px 24px -6px rgba(15, 23, 42, 0.14),
-        0 4px 10px -2px rgba(15, 23, 42, 0.07),
-        inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
-      overflow: hidden;
-      min-width: 0;
+      padding: clamp(10px, 1.4vw, 18px);
       display: flex;
       flex-direction: column;
-      height: 465px;
-      position: relative;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
+      gap: clamp(16px, 2vw, 24px);
     }
-    .da-card:hover {
-      transform: translateY(-4px);
-      border-color: #94a3b8;
-      box-shadow:
-        0 18px 34px -8px rgba(15, 23, 42, 0.2),
-        0 8px 16px -4px rgba(15, 23, 42, 0.1),
-        inset 0 1px 0 0 rgba(255, 255, 255, 1);
-    }
-    .card-theme-nilai {
-      border-top: 4px solid #0d9488;
-    }
-    .card-theme-online {
-      border-top: 4px solid #16a34a;
-    }
-    .card-theme-belum {
-      border-top: 4px solid #dc2626;
-    }
-    .da-card-header {
-      padding: 13px 18px;
-      border-bottom: 1px solid #e2e8f0;
+    .beranda-header {
       display: flex;
-      align-items: center;
+      flex-wrap: wrap;
+      align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
-      flex-shrink: 0;
-      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.8);
+      gap: 6px 12px;
+      margin-bottom: clamp(10px, 1.2vw, 14px);
     }
-    .card-theme-nilai .da-card-header {
-      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
-    }
-    .card-theme-online .da-card-header {
-      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
-    }
-    .card-theme-belum .da-card-header {
-      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
-    }
-    .da-card-title {
+    .beranda-judul {
       margin: 0;
-      font-size: 15.5px;
-      font-weight: 700;
-      color: #0f172a;
-      line-height: 1.25;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .card-header-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-    .card-count-pill {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 11.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .da-card:hover .card-count-pill {
-      transform: translateY(-1px);
-      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-    .pill-online {
-      background: #dcfce7;
-      color: #15803d;
-      border: 1px solid #86efac;
-    }
-    .pill-belum {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: 1px solid #fca5a5;
-    }
-    /* TOMBOL TIMBUL (MANUAL / SEMUA / TUTUP) */
-    .mon-btn-mini {
-      border: 1px solid #cbd5e1;
-      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-      color: #334155;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 4px 9px;
-      border-radius: 8px;
-      cursor: pointer;
-      box-shadow:
-        0 3px 6px rgba(15, 23, 42, 0.1),
-        0 1px 2px rgba(15, 23, 42, 0.06),
-        inset 0 1px 0 #ffffff;
-      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
-    }
-    .mon-btn-mini:hover {
-      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
-      border-color: #64748b;
-      color: #0f172a;
-      transform: translateY(-2px);
-      box-shadow:
-        0 7px 14px -3px rgba(15, 23, 42, 0.18),
-        0 3px 5px -1px rgba(15, 23, 42, 0.08),
-        inset 0 1px 0 #ffffff;
-    }
-    .mon-btn-mini:active {
-      transform: translateY(0px) scale(0.96);
-      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.22);
-    }
-    .mon-btn-mini.is-active {
-      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
-      color: #ffffff;
-      border-color: #0f172a;
-      box-shadow: 0 3px 7px rgba(15, 23, 42, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.2);
-    }
-    .online-status-strip {
-      padding: 7px 18px;
-      font-size: 11.5px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      border-bottom: 1px solid #e2e8f0;
-      flex-shrink: 0;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    }
-    .online-status-strip.is-online {
-      background: linear-gradient(90deg, #dcfce7 0%, #f0fdf4 100%);
-      color: #14532d;
-    }
-    .online-status-strip.is-offline {
-      background: linear-gradient(90deg, #f1f5f9 0%, #f8fafc 100%);
-      color: #64748b;
-    }
-    .online-strip-text {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    /* KARTU KIRI: PERSENTASE PENGISIAN NILAI */
-    .rating-card-body {
-      padding: 16px 18px 14px;
-      flex: 1;
-      min-height: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-    }
-    .rating-summary-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 14px;
-      flex-shrink: 0;
-    }
-    .rating-score-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .rating-score-big {
-      font-size: 40px;
-      font-weight: 300;
-      color: #0f172a;
-      line-height: 1;
-      letter-spacing: -1px;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
-    }
-    .rating-star-gold {
-      color: #f4c22b;
-      font-size: 20px;
-      line-height: 1;
-      transform: translateY(-2px);
-      filter: drop-shadow(0 1px 1px rgba(180, 130, 0, 0.25));
-    }
-    .rating-trend-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 15px;
-      font-weight: 700;
-      color: #0f766e;
-      font-variant-numeric: tabular-nums;
-    }
-    .trend-triangle-up {
-      width: 0;
-      height: 0;
-      border-left: 6px solid transparent;
-      border-right: 6px solid transparent;
-      border-bottom: 9px solid #14b8a6;
-      display: inline-block;
-    }
-    .rating-bars-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      flex: 1;
-      min-height: 0;
-      overflow-y: auto;
-      padding: 2px 4px 2px 2px;
-    }
-    .rating-bar-row {
-      display: grid;
-      grid-template-columns: 46px minmax(0, 1fr) 68px;
-      align-items: center;
-      gap: 10px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      border: 1px solid #e2e8f0;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
-      font-size: 12.5px;
-      color: #111827;
-      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
-    }
-    .rating-bar-row:hover {
-      transform: translateY(-3px);
-      border-color: #5eead4;
-      background: #ffffff;
-      box-shadow:
-        0 8px 16px -4px rgba(13, 148, 136, 0.18),
-        0 3px 6px -2px rgba(15, 23, 42, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
-    }
-    .rating-bar-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      font-weight: 600;
-      color: #111827;
-      white-space: nowrap;
-    }
-    .rating-bar-star {
-      color: #f4c22b;
-      font-size: 12px;
-      line-height: 1;
-    }
-    .rating-progress-bg {
-      width: 100%;
-      height: 8px;
-      background: #e2e8f0;
-      border-radius: 999px;
-      overflow: hidden;
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
-    }
-    .rating-progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, #0d9488 0%, #1de9b6 55%, #1dc4e9 100%);
-      border-radius: 999px;
-      box-shadow: 0 1px 3px rgba(13, 148, 136, 0.35);
-      transition: width 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
-    }
-    .rating-bar-value {
-      text-align: right;
-      font-weight: 700;
-      color: #0f172a;
-      font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .rating-empty-note {
-      font-size: 11.5px;
-      color: #64748b;
-      margin-top: 10px;
-      padding-top: 8px;
-      border-top: 1px dashed #cbd5e1;
-      line-height: 1.4;
-      flex-shrink: 0;
-    }
-    /* DAFTAR ITEM KARTU TENGAH & KANAN DENGAN KESAN TIMBUL & TERANGKAT SAAT HOVER */
-    .recent-users-body {
-      padding: 8px 12px;
-      flex: 1;
-      min-height: 0;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      background: #f8fafc;
-      transition: opacity 0.35s ease;
-    }
-    .recent-users-body.is-manual {
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-    .recent-users-body.is-fading {
-      opacity: 0.45;
-    }
-    .recent-user-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 11px;
-      border: 1px solid #cbd5e1;
-      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-      box-shadow:
-        0 4px 8px -2px rgba(15, 23, 42, 0.09),
-        0 1px 3px rgba(15, 23, 42, 0.05),
-        inset 0 1px 0 rgba(255, 255, 255, 0.96);
-      cursor: pointer;
-      min-height: 56px;
-      transition:
-        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-        border-color 0.22s ease,
-        background 0.22s ease;
-    }
-    .card-theme-online .recent-user-row {
-      border-left: 4px solid #16a34a;
-    }
-    .card-theme-belum .recent-user-row {
-      border-left: 4px solid #dc2626;
-    }
-    .recent-user-row:hover {
-      transform: translateY(-4px) scale(1.008);
-      border-color: #64748b;
-      background: #ffffff;
-      box-shadow:
-        0 14px 24px -6px rgba(15, 23, 42, 0.18),
-        0 6px 12px -3px rgba(15, 23, 42, 0.09),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
-    }
-    .card-theme-online .recent-user-row:hover {
-      border-left-color: #15803d;
-      box-shadow:
-        0 14px 24px -6px rgba(21, 128, 61, 0.2),
-        0 6px 12px -3px rgba(15, 23, 42, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
-    }
-    .card-theme-belum .recent-user-row:hover {
-      border-left-color: #b91c1c;
-      box-shadow:
-        0 14px 24px -6px rgba(185, 28, 28, 0.2),
-        0 6px 12px -3px rgba(15, 23, 42, 0.08),
-        inset 0 1px 0 rgba(255, 255, 255, 1);
-    }
-    .recent-user-row:active {
-      transform: translateY(-1px) scale(0.99);
-    }
-    .recent-user-row.soft-enter {
-      animation: softGlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-    @keyframes softGlideUp {
-      0% {
-        opacity: 0;
-        transform: translateY(10px) scale(0.992);
-      }
-      60% {
-        opacity: 0.92;
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-    .recent-user-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-      flex: 1;
-    }
-    .recent-avatar {
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
-      background: #e9eef5;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-      transition: transform 0.22s ease;
-    }
-    .recent-user-row:hover .recent-avatar {
-      transform: scale(1.06);
-    }
-    .recent-avatar.belum-avatar {
-      background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
-      border-color: #fca5a5;
-      color: #dc2626;
-      font-size: 13px;
+      font-size: clamp(14px, 1.3vw, 17px);
       font-weight: 800;
-    }
-    .recent-avatar svg {
-      width: 34px;
-      height: 34px;
-      display: block;
-    }
-    .recent-text-col {
-      min-width: 0;
-      flex: 1;
-    }
-    .recent-title {
-      font-size: 12.8px;
-      font-weight: 700;
       color: #0f172a;
-      line-height: 1.25;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      letter-spacing: 0.2px;
     }
-    .recent-subtitle {
-      font-size: 11.2px;
-      font-weight: 400;
-      color: #64748b;
-      line-height: 1.3;
-      margin-top: 2px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+    .beranda-meta {
+      font-size: var(--fs-sub);
+      font-weight: 700;
+      color: #475569;
     }
-    .recent-user-right {
+
+    /* GRID KARTU JUMLAH SISWA SESUAI KELAS */
+    .stat-kelas-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(10px, 1.2vw, 16px);
+      width: 100%;
+    }
+    .stat-kelas-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: clamp(74px, 7.5vw, 96px);
+      padding: var(--card-pad) clamp(14px, 1.6vw, 20px);
+      border-radius: 6px;
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.18s ease;
+      cursor: default;
+      min-width: 0;
+    }
+    .stat-kelas-card:hover {
+      transform: scale(1.03) translateY(-2px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2);
+      filter: brightness(1.04);
+    }
+    .stat-kelas-kiri {
       display: flex;
       flex-direction: column;
-      align-items: flex-end;
-      gap: 2px;
+      justify-content: center;
+      gap: 4px;
+      min-width: 0;
+    }
+    .stat-kelas-angka {
+      font-size: var(--fs-num);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.2px;
+    }
+    .stat-kelas-label {
+      font-size: var(--fs-lbl);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      opacity: 0.92;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .stat-kelas-ikon {
+      width: clamp(32px, 3vw, 44px);
+      height: clamp(32px, 3vw, 44px);
       flex-shrink: 0;
+      opacity: 0.42;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-    .sedang-online-tag {
-      font-size: 10px;
+    .stat-kelas-ikon svg {
+      width: 100%;
+      height: 100%;
+      fill: currentColor;
+    }
+    .kartu-biru   { background: #2986e8; }
+    .kartu-hijau  { background: #2eb85c; }
+    .kartu-merah  { background: #e05353; }
+    .kartu-kuning { background: #f2b718; }
+    .kartu-teal   { background: #14919b; }
+    .kartu-oranye { background: #e87a2e; }
+    .kartu-ungu   { background: #6f5ad8; }
+
+    /* PANEL AKTIFITAS TERKONEKSI */
+    .aktifitas-panel {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+      overflow: hidden;
+      width: 100%;
+    }
+    .aktifitas-topbar {
+      padding: 9px 14px;
+      background: linear-gradient(90deg, #eff6ff 0%, #ecfdf5 55%, #fff7ed 100%);
+      border-bottom: 1px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .aktifitas-topbar-judul {
+      font-size: var(--fs-sub);
       font-weight: 700;
-      color: #15803d;
-      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
-      border: 1px solid #86efac;
-      padding: 1px 7px;
-      border-radius: 999px;
-      white-space: nowrap;
-      box-shadow: 0 2px 4px rgba(21, 128, 61, 0.14);
-    }
-    .recent-time-box {
+      color: #1e293b;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 600;
-      color: #475569;
-      white-space: nowrap;
-      font-variant-numeric: tabular-nums;
+      gap: 7px;
     }
-    .belum-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 8px;
-      border-radius: 7px;
-      background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
-      border: 1px solid #fca5a5;
-      color: #b91c1c;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-      box-shadow: 0 2px 5px rgba(185, 28, 28, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
-    }
-    .status-dot {
+    .aktifitas-dot-live {
       width: 8px;
       height: 8px;
-      border-radius: 50%;
-      display: inline-block;
-      flex-shrink: 0;
+      border-radius: 999px;
+      background: #10b981;
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
     }
-    .status-dot.green {
-      background: #16a34a;
-      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18);
+    .aktifitas-body {
+      padding: 12px 14px;
     }
-    .status-dot.red {
-      background: #ef4444;
-      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
-    }
-    .recent-empty-box {
-      padding: 20px 16px;
-      font-size: 12.5px;
-      line-height: 1.5;
-      color: #64748b;
-      background: #ffffff;
-      border-radius: 10px;
-      border: 1px dashed #cbd5e1;
-    }
-    .card-footer-hint {
-      padding: 7px 16px;
-      border-top: 1px solid #e2e8f0;
-      font-size: 11px;
-      color: #64748b;
+    .aktifitas-controls {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-shrink: 0;
-      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: var(--fs-tbl);
+      color: #334155;
     }
-    /* MODAL DETAIL MANUAL */
-    .mon-modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      padding: 16px;
-    }
-    .mon-modal-backdrop.is-open {
-      display: flex;
-    }
-    .mon-modal-box {
-      background: #ffffff;
-      border-radius: 14px;
+    .aktifitas-show select,
+    .aktifitas-search input {
       border: 1px solid #cbd5e1;
-      width: min(520px, 100%);
-      overflow: hidden;
-      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28);
+      border-radius: 5px;
+      padding: 4px 8px;
+      font-size: var(--fs-tbl);
+      color: #0f172a;
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    .mon-modal-head {
-      padding: 12px 16px;
+    .aktifitas-show select:focus,
+    .aktifitas-search input:focus {
+      border-color: #2986e8;
+      box-shadow: 0 0 0 2px rgba(41, 134, 232, 0.18);
+    }
+    .aktifitas-table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+    }
+    table.aktifitas-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--fs-tbl);
+      min-width: 540px;
+    }
+    table.aktifitas-table thead th {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #1e293b;
+      font-weight: 700;
+      text-align: left;
+      padding: 8px 10px;
+      border-bottom: 1px solid #cbd5e1;
+      white-space: nowrap;
+    }
+    table.aktifitas-table thead th.th-center {
+      text-align: center;
+      width: 120px;
+    }
+    table.aktifitas-table thead th.th-right {
+      text-align: right;
+      width: 155px;
+    }
+    table.aktifitas-table tbody tr {
       border-bottom: 1px solid #e2e8f0;
-      background: #f8fafc;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+      transition: background-color 0.15s ease;
     }
-    .mon-modal-body {
-      padding: 14px 16px;
-      font-size: 13px;
-      line-height: 1.65;
+    table.aktifitas-table tbody tr:last-child {
+      border-bottom: none;
+    }
+    table.aktifitas-table tbody tr:nth-child(odd) {
+      background: #ffffff;
+    }
+    table.aktifitas-table tbody tr:nth-child(even) {
+      background: #f8fafc;
+    }
+    table.aktifitas-table tbody tr:hover {
+      background: #eff6ff;
+    }
+    table.aktifitas-table tbody td {
+      padding: 7px 10px;
+      vertical-align: middle;
       color: #1e293b;
     }
-    @media (max-width: 1180px) {
-      .beranda-grid {
+    .td-avatar-wrap {
+      width: 44px;
+      text-align: center !important;
+    }
+    .avatar-badge {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      color: #ffffff;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+    }
+    .avatar-badge svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+    .avatar-biru   { background: #2986e8; }
+    .avatar-hijau  { background: #2eb85c; }
+    .avatar-oranye { background: #e87a2e; }
+    .avatar-status {
+      position: absolute;
+      right: -1px;
+      bottom: -1px;
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      border: 1.5px solid #ffffff;
+    }
+    .td-user-teks {
+      font-weight: 500;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+    .td-level {
+      text-align: center !important;
+    }
+    .level-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: var(--fs-micro);
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      white-space: nowrap;
+    }
+    .level-guru {
+      background: #d1fae5;
+      color: #047857;
+      border: 1px solid #6ee7b7;
+    }
+    .level-proktor {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: 1px solid #93c5fd;
+    }
+    .level-admin {
+      background: #ffedd5;
+      color: #c2410c;
+      border: 1px solid #fdba74;
+    }
+
+    /* TULISAN KECIL HALUS DI KOLOM ACTIVITY (TIDAK MENGGANGGU + BERWARNA) */
+    .td-activity {
+      text-align: right !important;
+      line-height: 1.25;
+      white-space: nowrap;
+    }
+    .act-sublabel {
+      display: block;
+      font-size: calc(var(--fs-micro) - 0.5px);
+      font-weight: 600;
+      color: #94a3b8;
+      letter-spacing: 0.1px;
+    }
+    .act-waktu {
+      display: inline-block;
+      font-size: var(--fs-micro);
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      margin-top: 1px;
+    }
+    .waktu-baru {
+      color: #047857;
+      background: #d1fae5;
+    }
+    .waktu-sedang {
+      color: #b45309;
+      background: #fef3c7;
+    }
+    .waktu-lama {
+      color: #475569;
+      background: #e2e8f0;
+    }
+
+    .aktifitas-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      font-size: var(--fs-micro);
+      color: #475569;
+      font-weight: 600;
+    }
+    .aktifitas-pagination {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      overflow: hidden;
+      background: #ffffff;
+    }
+    .page-btn {
+      border: none;
+      border-right: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      padding: 4px 9px;
+      font-size: var(--fs-micro);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .page-btn:last-child {
+      border-right: none;
+    }
+    .page-btn:hover:not(:disabled) {
+      background: #e2e8f0;
+    }
+    .page-btn.is-active {
+      background: #2986e8;
+      color: #ffffff;
+    }
+    .page-btn:disabled {
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 960px) {
+      .stat-kelas-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 14px;
-      }
-      .beranda-grid > section:last-child {
-        grid-column: 1 / -1;
       }
     }
-    @media (max-width: 760px) {
-      .beranda-grid {
-        grid-template-columns: 1fr;
-        gap: 12px;
-      }
-      .beranda-grid > section:last-child {
-        grid-column: auto;
-      }
-      .da-card {
-        height: auto;
-        min-height: 360px;
+    @media (max-width: 480px) {
+      :root {
+        --fs-num: 19px;
+        --fs-lbl: 9.5px;
+        --card-pad: 10px;
       }
       .beranda-wrap {
-        padding: 2px 0 12px;
+        padding: 8px;
+        gap: 12px;
       }
-      .da-card {
-        border-radius: 10px;
+      .stat-kelas-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
       }
-      .da-card-header {
-        padding: 12px 14px;
-      }
-      .da-card-title {
-        font-size: 14.5px;
-      }
-      .rating-card-body {
-        padding: 15px;
-      }
-      .rating-score-big {
-        font-size: 36px;
-      }
-      .recent-user-row {
-        flex-direction: column;
-        align-items: flex-start;
+      .stat-kelas-card {
+        min-height: 66px;
         padding: 10px 12px;
-        gap: 6px;
       }
-      .recent-user-right {
-        padding-left: 44px;
-        align-items: flex-start;
+      .stat-kelas-ikon {
+        width: 28px;
+        height: 28px;
+      }
+      .aktifitas-body {
+        padding: 8px 10px;
       }
     }
   </style>
 </head>
 <body>
   <div class="beranda-wrap">
-    <div class="beranda-grid">
-      <!-- KARTU 1: PERSENTASE PENGISIAN NILAI -->
-      <section class="da-card card-theme-nilai" aria-label="Persentase Pengisian Nilai">
-        <div class="da-card-header">
-          <h3 class="da-card-title">Pengisian Nilai</h3>
-        </div>
-        <div class="rating-card-body">
-          <div>
-            <div class="rating-summary-top">
-              <div class="rating-score-group">
-                <span id="berandaPersenBesar" class="rating-score-big">0%</span>
-                <span class="rating-star-gold" aria-hidden="true">&#9733;</span>
-              </div>
-              <div class="rating-trend-group">
-                <span id="berandaSelisihTuntas">0%</span>
-                <span class="trend-triangle-up" aria-hidden="true"></span>
-              </div>
-            </div>
-            <div id="berandaBarList" class="rating-bars-list"></div>
-          </div>
-          <div id="berandaKeteranganPeriode" class="rating-empty-note"></div>
-        </div>
-      </section>
-      <!-- KARTU 2: MAPEL YANG SEDANG DIISI WAKTU ONLINE -->
-      <section class="da-card card-theme-online" id="kartuOnline" aria-label="Mapel Diisi Waktu Online">
-        <div class="da-card-header">
-          <h3 class="da-card-title">
-            <span>Mapel Online</span>
-            <span id="berandaJumlahOnline" class="card-count-pill pill-online">0</span>
-          </h3>
-          <div class="card-header-right">
-            <button type="button" class="mon-btn-mini" id="btnModeOnline">Manual</button>
-            <button type="button" class="mon-btn-mini" id="btnSemuaOnline">Semua</button>
-          </div>
-        </div>
-        <div id="stripStatusOnline" class="online-status-strip is-offline">
-          <span class="status-dot" id="dotStripOnline" style="background:#94a3b8;"></span>
-          <span class="online-strip-text" id="teksStripOnline">Sedang tidak ada mapel yang online</span>
-        </div>
-        <div id="berandaMapelOnlineList" class="recent-users-body"></div>
-        <div class="card-footer-hint">
-          <span id="infoRotasiOnline">Berganti halus otomatis (5 nama)</span>
-          <span>Klik item untuk detail</span>
-        </div>
-      </section>
-      <!-- KARTU 3: MAPEL YANG BELUM PERNAH MENGISI NILAI -->
-      <section class="da-card card-theme-belum" id="kartuBelum" aria-label="Mapel Belum Pernah Mengisi Nilai">
-        <div class="da-card-header">
-          <h3 class="da-card-title">
-            <span>Mapel Belum Diisi</span>
-            <span id="berandaJumlahBelum" class="card-count-pill pill-belum">0</span>
-          </h3>
-          <div class="card-header-right">
-            <button type="button" class="mon-btn-mini" id="btnModeBelum">Manual</button>
-            <button type="button" class="mon-btn-mini" id="btnSemuaBelum">Semua</button>
-          </div>
-        </div>
-        <div id="berandaMapelBelumList" class="recent-users-body"></div>
-        <div class="card-footer-hint">
-          <span id="infoRotasiBelum">Berganti halus otomatis (5 nama)</span>
-          <span>Klik item untuk detail</span>
-        </div>
-      </section>
-    </div>
-  </div>
-  <!-- MODAL DETAIL SAAT ITEM DIKLIK -->
-  <div class="mon-modal-backdrop" id="modalDetailBeranda">
-    <div class="mon-modal-box">
-      <div class="mon-modal-head">
-        <strong id="judulModalBeranda" style="font-size:14px;color:#0f172a;">Detail</strong>
-        <button type="button" class="mon-btn-mini" id="btnTutupModalBeranda">Tutup</button>
+    <!-- BAGIAN 1: KARTU JUMLAH SISWA SESUAI KELAS -->
+    <section aria-label="Jumlah Siswa per Kelas">
+      <div class="beranda-header">
+        <h2 class="beranda-judul">JUMLAH SISWA PER KELAS</h2>
+        <div class="beranda-meta" id="metaPeriodeBeranda">MA • TP 2026/2027 • Total: 0 Siswa</div>
       </div>
-      <div class="mon-modal-body" id="isiModalBeranda"></div>
-    </div>
+      <div class="stat-kelas-grid" id="gridStatKelas"></div>
+    </section>
+
+    <!-- BAGIAN 2: TABEL AKTIFITAS TERKONEKSI DATA REAL -->
+    <section class="aktifitas-panel" aria-label="Aktifitas">
+      <div class="aktifitas-topbar">
+        <div class="aktifitas-topbar-judul">
+          <span class="aktifitas-dot-live"></span>
+          <span>Aktifitas</span>
+        </div>
+      </div>
+      <div class="aktifitas-body">
+        <div class="aktifitas-controls">
+          <div class="aktifitas-show">
+            <label>
+              Show
+              <select id="selectShowEntries">
+                <option value="10" selected>10</option>
+                <option value="5">5</option>
+              </select>
+              entries
+            </label>
+          </div>
+          <div class="aktifitas-search">
+            <label>
+              Search:
+              <input type="search" id="inputSearchAktifitas" placeholder="Cari mapel / user..." />
+            </label>
+          </div>
+        </div>
+
+        <div class="aktifitas-table-wrap">
+          <table class="aktifitas-table">
+            <thead>
+              <tr>
+                <th style="width:44px;"></th>
+                <th>User</th>
+                <th class="th-center">Level</th>
+                <th class="th-right">Activity</th>
+              </tr>
+            </thead>
+            <tbody id="tbodyAktifitas"></tbody>
+          </table>
+        </div>
+
+        <div class="aktifitas-footer">
+          <div id="infoEntriesAktifitas">Showing 0 to 0 of 0 entries</div>
+          <div class="aktifitas-pagination" id="paginationAktifitas"></div>
+        </div>
+      </div>
+    </section>
   </div>
+
   <script>
-    const STORAGE_KEY = "db_nilai_asadiyah_v4";
-    const LOG_ONLINE_KEY = "log_mapel_online_asadiyah_v1";
-    const VISIBLE_LIMIT = 5;
-    const ROTATE_MS = 3600;
-    const FADE_OUT_MS = 220;
-    const AVATAR_SVGS = [
-      `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#d9edf7"/><circle cx="20" cy="15" r="6.5" fill="#f1c29b"/><path d="M19.5 8.5c-4 0-6.5 2.6-6.5 6 1.5-.8 3.5-1.5 6.5-1.5 3 0 5 .7 6.5 1.5 0-3.4-2.5-6-6.5-6z" fill="#2c3e50"/><path d="M9 35c1.5-6.5 5.8-10 11-10s9.5 3.5 11 10" fill="#1e88e5"/></svg>`,
-      `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#e8eaf6"/><circle cx="20" cy="15.5" r="6.2" fill="#e0ac84"/><path d="M12.5 15c0-4.8 3.2-8 7.5-8s7.5 3.2 7.5 8c0 2.2-.8 4.2-2.2 5.6-1-2.5-3.1-4.1-5.3-4.1-2.2 0-4.3 1.6-5.3 4.1-1.4-1.4-2.2-3.4-2.2-5.6z" fill="#3949ab"/><path d="M9.5 35c1.5-6.2 5.7-9.6 10.5-9.6s9 3.4 10.5 9.6" fill="#5c6bc0"/></svg>`,
-      `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#e0f2f1"/><circle cx="20" cy="15.5" r="6.2" fill="#8d5524"/><path d="M13.5 13.5c0-3.8 2.8-6.5 6.5-6.5s6.5 2.7 6.5 6.5c-1.8-.9-4.1-1.4-6.5-1.4s-4.7.5-6.5 1.4z" fill="#1b263b"/><path d="M9.5 35c1.5-6.2 5.7-9.6 10.5-9.6s9 3.4 10.5 9.6" fill="#cfd8dc"/></svg>`
-    ];
-    let activeCtx = { tingkatan: "MA", tp: "2026/2027", semester: "GANJIL" };
-    let latestOnlineItems = [];
-    let latestBelumItems = [];
-    const rotState = {
-      online: { offset: 0, manual: false, paused: false, transitioning: false },
-      belum: { offset: 0, manual: false, paused: false, transitioning: false }
-    };
-    function syncFrameHeight() {
-      try {
-        if (window.frameElement) {
-          const h = Math.max(475, document.documentElement.scrollHeight + 14);
-          window.frameElement.style.minHeight = h + "px";
+    (function () {
+      const STORAGE_KEY_AKTIFITAS = "log_aktifitas_real_asadiyah_v1";
+      const DB_KEY = "db_nilai_asadiyah_v4";
+      const MAX_TAMPIL_BARIS = 10;
+
+      const KELAS_WARNA = [
+        "kartu-biru",
+        "kartu-hijau",
+        "kartu-merah",
+        "kartu-kuning",
+        "kartu-teal",
+        "kartu-oranye",
+        "kartu-ungu"
+      ];
+
+      const IKON_SISWA = `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+        </svg>
+      `;
+
+      const IKON_USER = `
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/>
+        </svg>
+      `;
+
+      const MENIT_MS = 60 * 1000;
+      const JAM_MS = 60 * MENIT_MS;
+      const HARI_MS = 24 * JAM_MS;
+      const TAHUN_MS = 365 * HARI_MS;
+
+      let aktifitasState = {
+        pageSize: 10,
+        currentPage: 1,
+        query: ""
+      };
+      let snapshotDBTerakhir = "";
+
+      function bacaDBRaw() {
+        try {
+          return localStorage.getItem(DB_KEY) || "";
+        } catch (_) {
+          return "";
         }
-      } catch (_) {}
-    }
-    function readCtxFromParent() {
-      try {
-        if (window.parent && window.parent !== window && window.parent.document) {
-          const pDoc = window.parent.document;
-          const tingkatan = pDoc.getElementById("globalTingkatan")?.value || activeCtx.tingkatan;
-          const tp = (pDoc.getElementById("globalTP")?.value || activeCtx.tp).trim();
-          const semester = pDoc.getElementById("globalSemester")?.value || activeCtx.semester;
-          activeCtx = { tingkatan, tp, semester };
-        }
-      } catch (_) {}
-      return activeCtx;
-    }
-    function readDB() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-      } catch (_) {
-        return null;
       }
-    }
-    function readOnlineLog() {
-      try {
-        const parsed = JSON.parse(localStorage.getItem(LOG_ONLINE_KEY) || "{}");
-        return parsed && typeof parsed === "object" ? parsed : {};
-      } catch (_) {
-        return {};
-      }
-    }
-    function writeOnlineLog(logObj, periodeKeyToSync = "") {
-      try {
-        localStorage.setItem(LOG_ONLINE_KEY, JSON.stringify(logObj));
-        if (periodeKeyToSync && window.parent && window.parent !== window) {
-          window.parent.postMessage({
-            type: "ONLINE_LOG_SAVED",
-            periodeKey: periodeKeyToSync,
-            logs: Array.isArray(logObj[periodeKeyToSync]) ? logObj[periodeKeyToSync] : []
-          }, "*");
+
+      function bacaDB() {
+        const raw = bacaDBRaw();
+        if (!raw) return null;
+        try {
+          return JSON.parse(raw);
+        } catch (_) {
+          return null;
         }
-      } catch (_) {}
-    }
-    function formatWaktuSingkat(dateObj = new Date()) {
-      const bulan = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGT", "SEP", "OKT", "NOV", "DES"];
-      const tgl = String(dateObj.getDate()).padStart(2, "0");
-      const bln = bulan[dateObj.getMonth()] || "";
-      const jam = String(dateObj.getHours()).padStart(2, "0");
-      const mnt = String(dateObj.getMinutes()).padStart(2, "0");
-      return `${tgl} ${bln} ${jam}:${mnt}`;
-    }
-    function isNilaiTerisi(v) {
-      return v !== "" && v !== null && v !== undefined && !Number.isNaN(Number(v));
-    }
-    function cekStatusMapelKelas(pData, kelas, mapel) {
-      const cfg = pData?.kelasConfig?.[kelas] || {};
-      const siswaList = Array.isArray(cfg.students) ? cfg.students : [];
-      const kkm = Number(cfg.kkm ?? 70);
-      if (!siswaList.length) {
-        return { terisi: 0, total: 0, tuntas: 0, selesai: false };
       }
-      let terisi = 0;
-      let tuntas = 0;
-      siswaList.forEach(nama => {
-        const v = pData?.nilai?.[kelas]?.[nama]?.[mapel];
-        if (isNilaiTerisi(v)) {
-          terisi++;
-          if (Number(v) >= kkm) tuntas++;
+
+      function ambilKonteksPeriode() {
+        let tingkatan = "MA";
+        let tp = "2026/2027";
+        let semester = "GANJIL";
+        try {
+          const docs = [document];
+          if (window.parent && window.parent !== window && window.parent.document) {
+            docs.unshift(window.parent.document);
+          }
+          for (const doc of docs) {
+            const t = doc.getElementById("globalTingkatan")?.value;
+            const p = doc.getElementById("globalTP")?.value;
+            const s = doc.getElementById("globalSemester")?.value;
+            if (t) tingkatan = t;
+            if (p) tp = p.trim();
+            if (s) semester = s;
+            if (t || p || s) break;
+          }
+        } catch (_) {}
+        return { tingkatan, tp, semester };
+      }
+
+      function ambilDaftarMapelValid(db, tingkatan, tp, semester) {
+        const periodeKey = `${tingkatan}__${tp}__${semester}`;
+        const pData = db?.periodes?.[periodeKey];
+        const mapelSet = new Set();
+
+        if (Array.isArray(pData?.mapelList)) {
+          pData.mapelList.forEach(m => {
+            if (typeof m === "string" && m.trim()) mapelSet.add(m.trim());
+            else if (m && typeof m.nama === "string" && m.nama.trim()) mapelSet.add(m.nama.trim());
+          });
         }
-      });
-      const selesai = siswaList.length > 0 && terisi === siswaList.length;
-      return { terisi, total: siswaList.length, tuntas, selesai };
-    }
-    function kumpulkanMapelBelumDiisi(pData) {
-      const kelasOrder = Array.isArray(pData.kelasOrder) ? pData.kelasOrder : [];
-      const belumList = [];
-      kelasOrder.forEach(kelas => {
-        const cfg = pData.kelasConfig?.[kelas] || {};
-        const siswaList = Array.isArray(cfg.students) ? cfg.students : [];
-        const mapelList = Array.isArray(cfg.subjects) ? cfg.subjects : [];
-        const jmlSiswa = siswaList.length;
-        mapelList.forEach(mapel => {
-          const st = cekStatusMapelKelas(pData, kelas, mapel);
-          if (jmlSiswa > 0 && st.terisi === 0) {
-            belumList.push({
-              kelas,
-              mapel,
-              totalSiswa: jmlSiswa
+
+        if (pData?.kelasConfig && typeof pData.kelasConfig === "object") {
+          Object.values(pData.kelasConfig).forEach(cfg => {
+            if (Array.isArray(cfg?.mapelList)) {
+              cfg.mapelList.forEach(m => {
+                if (typeof m === "string" && m.trim()) mapelSet.add(m.trim());
+              });
+            }
+            if (Array.isArray(cfg?.subjects)) {
+              cfg.subjects.forEach(m => {
+                if (typeof m === "string" && m.trim()) mapelSet.add(m.trim());
+              });
+            }
+          });
+        }
+
+        return mapelSet;
+      }
+
+      function ambilDataSiswaPerKelas() {
+        const db = bacaDB();
+        const { tingkatan, tp, semester } = ambilKonteksPeriode();
+        const periodeKey = `${tingkatan}__${tp}__${semester}`;
+        const pData = db?.periodes?.[periodeKey];
+
+        if (pData && Array.isArray(pData.kelasOrder) && pData.kelasOrder.length) {
+          const daftar = pData.kelasOrder.filter(Boolean).map(kls => {
+            const siswa = pData.kelasConfig?.[kls]?.students;
+            const jml = Array.isArray(siswa) ? siswa.length : 0;
+            return {
+              nama: `SISWA KELAS ${kls}`,
+              jumlah: jml
+            };
+          });
+          return { tingkatan, tp, semester, kelas: daftar };
+        }
+
+        return { tingkatan, tp, semester, kelas: [] };
+      }
+
+      function renderStatistikKelas() {
+        const grid = document.getElementById("gridStatKelas");
+        const meta = document.getElementById("metaPeriodeBeranda");
+        if (!grid) return;
+
+        const info = ambilDataSiswaPerKelas();
+        const totalSiswa = info.kelas.reduce((acc, item) => acc + Number(item.jumlah || 0), 0);
+
+        if (meta) {
+          meta.textContent = `${info.tingkatan} • TP ${info.tp} (${info.semester}) • Total: ${totalSiswa} Siswa`;
+        }
+
+        if (!info.kelas.length) {
+          grid.innerHTML = `
+            <div style="grid-column:1/-1;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;padding:14px;font-size:12px;color:#64748b;font-weight:600;">
+              Belum ada data kelas tersimpan untuk ${info.tingkatan} (${info.tp} - ${info.semester}).
+            </div>
+          `;
+          return;
+        }
+
+        grid.innerHTML = info.kelas.map((item, idx) => {
+          const kelasWarna = KELAS_WARNA[idx % KELAS_WARNA.length];
+          return `
+            <div class="stat-kelas-card ${kelasWarna}">
+              <div class="stat-kelas-kiri">
+                <div class="stat-kelas-angka">${item.jumlah}</div>
+                <div class="stat-kelas-label">${item.nama}</div>
+              </div>
+              <div class="stat-kelas-ikon">${IKON_SISWA}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function formatWaktuRelatif(ts) {
+        const parsedTs = typeof ts === "string" ? Date.parse(ts) : Number(ts);
+        if (!parsedTs || Number.isNaN(parsedTs)) {
+          return { teks: "waktu tidak tercatat", kategori: "waktu-lama" };
+        }
+        const selisih = Math.max(0, Date.now() - parsedTs);
+        if (selisih < MENIT_MS) {
+          return { teks: "baru saja", kategori: "waktu-baru" };
+        }
+        if (selisih < JAM_MS) {
+          const m = Math.floor(selisih / MENIT_MS);
+          return { teks: `${m} menit lalu`, kategori: "waktu-baru" };
+        }
+        if (selisih < HARI_MS) {
+          const j = Math.floor(selisih / JAM_MS);
+          return { teks: `${j} jam lalu`, kategori: "waktu-baru" };
+        }
+        if (selisih < 30 * HARI_MS) {
+          const h = Math.floor(selisih / HARI_MS);
+          return { teks: `${h} hari lalu`, kategori: "waktu-sedang" };
+        }
+        if (selisih < TAHUN_MS) {
+          const bln = Math.floor(selisih / (30 * HARI_MS));
+          return { teks: `${bln} bulan lalu`, kategori: "waktu-lama" };
+        }
+        const thn = Math.floor(selisih / TAHUN_MS);
+        return { teks: thn === 1 ? "setahun lalu" : `${thn} tahun lalu`, kategori: "waktu-lama" };
+      }
+
+      function tarikAktifitasRealDariDB(db, tingkatanAktif) {
+        const hasil = [];
+        const analisisObj = db?.analisis;
+        if (!analisisObj || typeof analisisObj !== "object") return hasil;
+
+        Object.entries(analisisObj).forEach(([key, val]) => {
+          if (!val || typeof val !== "object") return;
+          const parts = String(key).split("__");
+          const tingkatan = String(val.tingkatan || parts[0] || "").trim();
+          const tp = String(val.tp || parts[1] || "").trim();
+          const semester = String(val.semester || parts[2] || "").trim();
+          const kelas = String(val.kelas || parts[3] || "").trim();
+          const mapel = String(val.mapel || parts[4] || "").trim();
+
+          if (tingkatan !== tingkatanAktif || !mapel) return;
+
+          const mapelValid = ambilDaftarMapelValid(db, tingkatan, tp, semester);
+          if (mapelValid.size > 0 && !mapelValid.has(mapel)) return;
+
+          const waktuSumber = val.updatedAt || val.lastInputAt || val.savedAt || Date.now();
+          const tsNum = typeof waktuSumber === "string" ? Date.parse(waktuSumber) : Number(waktuSumber);
+          if (!tsNum || Number.isNaN(tsNum)) return;
+
+          const namaGuru = String(val.namaGuru || val.guru || "").trim();
+          const pelaku = namaGuru
+            ? `Guru ${mapel} ${tingkatan} (${namaGuru})`
+            : `Guru ${mapel} ${tingkatan}`;
+          const ketKelas = kelas ? ` (${kelas})` : "";
+
+          hasil.push({
+            id: `db-${key}-${tsNum}`,
+            tingkatan,
+            user: `${pelaku} mengedit / menginput nilai ${mapel}${ketKelas}`,
+            level: "Guru",
+            ts: tsNum,
+            warna: "avatar-hijau"
+          });
+        });
+
+        return hasil;
+      }
+
+      function bacaLogAktifitasReal10() {
+        const db = bacaDB();
+        const { tingkatan: tingkatanAktif } = ambilKonteksPeriode();
+
+        let logTersimpan = [];
+        try {
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_AKTIFITAS) || "[]");
+          if (Array.isArray(raw)) {
+            logTersimpan = raw.filter(
+              item => item && item.user && item.ts && item.tingkatan === tingkatanAktif
+            );
+          }
+        } catch (_) {
+          logTersimpan = [];
+        }
+
+        const dariDB = tarikAktifitasRealDariDB(db, tingkatanAktif);
+        const petaUnik = new Map();
+
+        [...logTersimpan, ...dariDB].forEach(item => {
+          const tsNum = typeof item.ts === "string" ? Date.parse(item.ts) : Number(item.ts);
+          if (!tsNum || Number.isNaN(tsNum)) return;
+          const kunciDedupe = `${item.tingkatan}__${item.user}__${tsNum}`;
+          if (!petaUnik.has(kunciDedupe)) {
+            petaUnik.set(kunciDedupe, {
+              ...item,
+              ts: tsNum
             });
           }
         });
-      });
-      return belumList;
-    }
-    function sinkronkanLogMapelOnline(periodeKey, pData) {
-      const isOnline = typeof navigator !== "undefined" ? Boolean(navigator.onLine) : true;
-      const logAll = readOnlineLog();
-      if (!Array.isArray(logAll[periodeKey])) {
-        logAll[periodeKey] = [];
+
+        return Array.from(petaUnik.values())
+          .sort((a, b) => Number(b.ts) - Number(a.ts))
+          .slice(0, MAX_TAMPIL_BARIS);
       }
-      const listPeriode = logAll[periodeKey];
-      const kelasOrder = Array.isArray(pData.kelasOrder) ? pData.kelasOrder : [];
-      const nowStr = formatWaktuSingkat(new Date());
-      let changed = false;
-      kelasOrder.forEach(kelas => {
-        const cfg = pData.kelasConfig?.[kelas] || {};
-        const mapelList = Array.isArray(cfg.subjects) ? cfg.subjects : [];
-        mapelList.forEach(mapel => {
-          const st = cekStatusMapelKelas(pData, kelas, mapel);
-          const itemKey = `${kelas}__${mapel}`;
-          const existingIdx = listPeriode.findIndex(entry => entry.key === itemKey);
-          if (st.selesai) {
-            if (existingIdx !== -1) {
-              listPeriode.splice(existingIdx, 1);
-              changed = true;
-            }
-            return;
+
+      function catatAktifitasReal(tingkatan, tp, semester, kelas, mapel, namaGuru = "", tsInput = null) {
+        const db = bacaDB();
+        const konteks = ambilKonteksPeriode();
+        const tingkatanFinal = String(tingkatan || konteks.tingkatan || "MA").trim();
+        const tpFinal = String(tp || konteks.tp || "").trim();
+        const semFinal = String(semester || konteks.semester || "").trim();
+        const kelasFinal = String(kelas || "").trim();
+        const mapelBersih = String(mapel || "").trim();
+        if (!tingkatanFinal || !mapelBersih) return;
+
+        const mapelValid = ambilDaftarMapelValid(db, tingkatanFinal, tpFinal, semFinal);
+        if (mapelValid.size > 0 && !mapelValid.has(mapelBersih)) return;
+
+        try {
+          const now = tsInput ? Number(tsInput) : Date.now();
+          let list = JSON.parse(localStorage.getItem(STORAGE_KEY_AKTIFITAS) || "[]");
+          if (!Array.isArray(list)) list = [];
+
+          const guruBersih = String(namaGuru || "").trim();
+          const pelaku = guruBersih
+            ? `Guru ${mapelBersih} ${tingkatanFinal} (${guruBersih})`
+            : `Guru ${mapelBersih} ${tingkatanFinal}`;
+          const ketKelas = kelasFinal ? ` (${kelasFinal})` : "";
+          const teksUser = `${pelaku} mengedit / menginput nilai ${mapelBersih}${ketKelas}`;
+
+          const adaSamaBaru = list.some(
+            item =>
+              item.tingkatan === tingkatanFinal &&
+              item.user === teksUser &&
+              Math.abs(now - Number(item.ts || 0)) < 30 * 1000
+          );
+
+          if (!adaSamaBaru) {
+            list.unshift({
+              id: `real-${now}-${Math.random().toString(36).slice(2, 6)}`,
+              tingkatan: tingkatanFinal,
+              user: teksUser,
+              level: "Guru",
+              ts: now,
+              warna: "avatar-hijau"
+            });
+            list = list.slice(0, 60);
+            localStorage.setItem(STORAGE_KEY_AKTIFITAS, JSON.stringify(list));
           }
-          if (st.terisi > 0) {
-            if (existingIdx === -1) {
-              listPeriode.unshift({
-                key: itemKey,
-                kelas,
-                mapel,
-                waktu: nowStr,
-                onlineSaatInput: isOnline,
-                terisi: st.terisi,
-                total: st.total
-              });
-              changed = true;
-            } else {
-              const curr = listPeriode[existingIdx];
-              if (curr.terisi !== st.terisi || curr.total !== st.total) {
-                curr.terisi = st.terisi;
-                curr.total = st.total;
-                curr.waktu = nowStr;
-                if (isOnline) curr.onlineSaatInput = true;
-                changed = true;
-              }
-            }
-          } else if (existingIdx !== -1) {
-            listPeriode.splice(existingIdx, 1);
-            changed = true;
-          }
-        });
-      });
-      const validKeys = new Set();
-      kelasOrder.forEach(kelas => {
-        const mapelList = Array.isArray(pData.kelasConfig?.[kelas]?.subjects)
-          ? pData.kelasConfig[kelas].subjects
-          : [];
-        mapelList.forEach(mapel => validKeys.add(`${kelas}__${mapel}`));
-      });
-      const filtered = listPeriode.filter(entry => {
-        if (!validKeys.has(entry.key)) {
-          changed = true;
-          return false;
+        } catch (_) {}
+      }
+
+      function getBadgeLevelClass(level) {
+        const l = String(level || "").toLowerCase();
+        if (l.includes("guru")) return "level-guru";
+        if (l.includes("admin")) return "level-admin";
+        return "level-proktor";
+      }
+
+      function renderTabelAktifitas() {
+        const tbody = document.getElementById("tbodyAktifitas");
+        const infoEl = document.getElementById("infoEntriesAktifitas");
+        const pagEl = document.getElementById("paginationAktifitas");
+        const { tingkatan: tingkatanAktif } = ambilKonteksPeriode();
+        if (!tbody) return;
+
+        const semuaReal = bacaLogAktifitasReal10();
+        const q = aktifitasState.query.trim().toLowerCase();
+        const tersaring = q
+          ? semuaReal.filter(item =>
+              String(item.user || "").toLowerCase().includes(q) ||
+              String(item.level || "").toLowerCase().includes(q) ||
+              formatWaktuRelatif(item.ts).teks.toLowerCase().includes(q)
+            )
+          : semuaReal;
+
+        const total = tersaring.length;
+        const size = Math.min(MAX_TAMPIL_BARIS, Math.max(1, Number(aktifitasState.pageSize) || 10));
+        const totalPages = Math.max(1, Math.ceil(total / size));
+        if (aktifitasState.currentPage > totalPages) {
+          aktifitasState.currentPage = totalPages;
         }
-        const st = cekStatusMapelKelas(pData, entry.kelas, entry.mapel);
-        return !st.selesai && st.terisi > 0;
-      });
-      logAll[periodeKey] = filtered;
-      if (changed) {
-        writeOnlineLog(logAll, periodeKey);
-      }
-      return filtered.filter(item => item.onlineSaatInput !== false);
-    }
-    function getSlice5(list, offset) {
-      if (!Array.isArray(list) || list.length === 0) return [];
-      if (list.length <= VISIBLE_LIMIT) return [...list];
-      const hasil = [];
-      for (let i = 0; i < VISIBLE_LIMIT; i++) {
-        hasil.push(list[(offset + i) % list.length]);
-      }
-      return hasil;
-    }
-    function bukaDetailModal(item, tipe) {
-      const modal = document.getElementById("modalDetailBeranda");
-      const judul = document.getElementById("judulModalBeranda");
-      const isi = document.getElementById("isiModalBeranda");
-      if (!modal || !judul || !isi) return;
-      judul.textContent = tipe === "online"
-        ? `Detail Mapel Online — ${item.mapel}`
-        : `Detail Mapel Belum Diisi — ${item.mapel}`;
-      isi.innerHTML = tipe === "online"
-        ? `
-          <div><strong>Status:</strong> <span class="sedang-online-tag">Sedang Online</span></div>
-          <div><strong>Mata Pelajaran:</strong> ${item.mapel}</div>
-          <div><strong>Kelas:</strong> ${item.kelas}</div>
-          <div><strong>Periode:</strong> ${activeCtx.tingkatan} | ${activeCtx.tp} — ${activeCtx.semester}</div>
-          <div><strong>Progres Nilai:</strong> ${item.terisi}/${item.total} siswa</div>
-          <div><strong>Waktu Tercatat:</strong> ${item.waktu || "-"}</div>
-        `
-        : `
-          <div><strong>Status:</strong> <span style="color:#b91c1c;font-weight:700;">Belum Pernah Mengisi Nilai</span></div>
-          <div><strong>Mata Pelajaran:</strong> ${item.mapel}</div>
-          <div><strong>Kelas:</strong> ${item.kelas}</div>
-          <div><strong>Periode:</strong> ${activeCtx.tingkatan} | ${activeCtx.tp} — ${activeCtx.semester}</div>
-          <div><strong>Progres Nilai:</strong> 0/${item.totalSiswa} siswa</div>
-        `;
-      modal.classList.add("is-open");
-    }
-    function updateHeaderOnlineBanner() {
-      const strip = document.getElementById("stripStatusOnline");
-      const dot = document.getElementById("dotStripOnline");
-      const teks = document.getElementById("teksStripOnline");
-      const count = latestOnlineItems.length;
-      if (count > 0) {
-        const namaMapelUnik = [...new Set(latestOnlineItems.map(i => i.mapel).filter(Boolean))];
-        const daftarRingkas = namaMapelUnik.slice(0, 3).join(", ") + (namaMapelUnik.length > 3 ? ", ..." : "");
-        strip?.classList.remove("is-offline");
-        strip?.classList.add("is-online");
-        if (dot) dot.style.background = "#16a34a";
-        if (teks) teks.textContent = `Sedang Online • Mapel: ${daftarRingkas}`;
-      } else {
-        strip?.classList.remove("is-online");
-        strip?.classList.add("is-offline");
-        if (dot) dot.style.background = "#94a3b8";
-        if (teks) teks.textContent = "Sedang tidak ada mapel yang online saat ini";
-      }
-    }
-    function renderDaftarOnline(animateSlide = false) {
-      const listEl = document.getElementById("berandaMapelOnlineList");
-      const jmlOnlineEl = document.getElementById("berandaJumlahOnline");
-      const infoEl = document.getElementById("infoRotasiOnline");
-      const st = rotState.online;
-      if (jmlOnlineEl) jmlOnlineEl.textContent = String(latestOnlineItems.length);
-      updateHeaderOnlineBanner();
-      if (!listEl) return;
-      listEl.classList.toggle("is-manual", st.manual);
-      if (!latestOnlineItems.length) {
-        listEl.innerHTML = `
-          <div class="recent-empty-box">
-            <strong>Sedang tidak ada mapel yang online.</strong> Tidak ada mapel online yang sedang berjalan pada ${activeCtx.tingkatan} | ${activeCtx.tp} — ${activeCtx.semester}.
-          </div>
-        `;
-        if (infoEl) infoEl.textContent = "Tidak ada mapel online";
-        return;
-      }
-      const itemsRender = st.manual ? latestOnlineItems : getSlice5(latestOnlineItems, st.offset);
-      listEl.innerHTML = itemsRender.map((item, idx) => {
-        const avatarSvg = AVATAR_SVGS[idx % AVATAR_SVGS.length];
-        const animCls = animateSlide && !st.manual ? " soft-enter" : "";
-        const delayStyle = animateSlide && !st.manual ? `style="animation-delay:${idx * 70}ms;"` : "";
-        return `
-          <div class="recent-user-row${animCls}" ${delayStyle} title="Klik untuk melihat detail ${item.mapel}">
-            <div class="recent-user-left">
-              <div class="recent-avatar" aria-hidden="true">${avatarSvg}</div>
-              <div class="recent-text-col">
-                <div class="recent-title">${item.mapel}</div>
-                <div class="recent-subtitle">${item.kelas} • ${activeCtx.tingkatan} (${activeCtx.tp} ${activeCtx.semester}) — ${item.terisi}/${item.total} siswa</div>
-              </div>
-            </div>
-            <div class="recent-user-right">
-              <span class="sedang-online-tag">Sedang Online</span>
-              <div class="recent-time-box">
-                <span class="status-dot green"></span>
-                <span>${item.waktu}</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
-      listEl.querySelectorAll(".recent-user-row").forEach((rowEl, idx) => {
-        rowEl.addEventListener("click", () => {
-          const targetItem = itemsRender[idx];
-          if (targetItem) bukaDetailModal(targetItem, "online");
-        });
-      });
-      if (infoEl) {
-        infoEl.textContent = st.manual
-          ? `Mode Manual (${latestOnlineItems.length} nama)`
-          : `Berganti halus otomatis • ${Math.min(VISIBLE_LIMIT, latestOnlineItems.length)}/${latestOnlineItems.length} nama`;
-      }
-    }
-    function renderDaftarBelum(animateSlide = false) {
-      const belumListEl = document.getElementById("berandaMapelBelumList");
-      const jmlBelumEl = document.getElementById("berandaJumlahBelum");
-      const infoEl = document.getElementById("infoRotasiBelum");
-      const st = rotState.belum;
-      if (jmlBelumEl) jmlBelumEl.textContent = String(latestBelumItems.length);
-      if (!belumListEl) return;
-      belumListEl.classList.toggle("is-manual", st.manual);
-      if (!latestBelumItems.length) {
-        belumListEl.innerHTML = `
-          <div class="recent-empty-box">
-            Semua mapel pada ${activeCtx.tingkatan} | ${activeCtx.tp} — ${activeCtx.semester} sudah memiliki nilai masuk (atau belum ada siswa terdaftar).
-          </div>
-        `;
-        if (infoEl) infoEl.textContent = "0 item";
-        return;
-      }
-      const itemsRender = st.manual ? latestBelumItems : getSlice5(latestBelumItems, st.offset);
-      belumListEl.innerHTML = itemsRender.map((item, idx) => {
-        const animCls = animateSlide && !st.manual ? " soft-enter" : "";
-        const delayStyle = animateSlide && !st.manual ? `style="animation-delay:${idx * 70}ms;"` : "";
-        return `
-          <div class="recent-user-row${animCls}" ${delayStyle} title="Klik untuk melihat detail ${item.mapel}">
-            <div class="recent-user-left">
-              <div class="recent-avatar belum-avatar" aria-hidden="true">!</div>
-              <div class="recent-text-col">
-                <div class="recent-title">${item.mapel}</div>
-                <div class="recent-subtitle">${item.kelas} • ${activeCtx.tingkatan} (${activeCtx.tp} ${activeCtx.semester})</div>
-              </div>
-            </div>
-            <div class="recent-user-right">
-              <span class="belum-badge">
-                <span class="status-dot red"></span>
-                <span>0/${item.totalSiswa} siswa</span>
-              </span>
-            </div>
-          </div>
-        `;
-      }).join("");
-      belumListEl.querySelectorAll(".recent-user-row").forEach((rowEl, idx) => {
-        rowEl.addEventListener("click", () => {
-          const targetItem = itemsRender[idx];
-          if (targetItem) bukaDetailModal(targetItem, "belum");
-        });
-      });
-      if (infoEl) {
-        infoEl.textContent = st.manual
-          ? `Mode Manual (${latestBelumItems.length} nama)`
-          : `Berganti halus otomatis • ${Math.min(VISIBLE_LIMIT, latestBelumItems.length)}/${latestBelumItems.length} nama`;
-      }
-    }
-    function putarHalus(tipe) {
-      const isOnline = tipe === "online";
-      const st = isOnline ? rotState.online : rotState.belum;
-      const list = isOnline ? latestOnlineItems : latestBelumItems;
-      const listEl = document.getElementById(isOnline ? "berandaMapelOnlineList" : "berandaMapelBelumList");
-      if (st.manual || st.paused || st.transitioning || list.length <= VISIBLE_LIMIT || !listEl) return;
-      st.transitioning = true;
-      listEl.classList.add("is-fading");
-      setTimeout(() => {
-        st.offset = (st.offset + 1) % list.length;
-        if (isOnline) {
-          renderDaftarOnline(true);
-        } else {
-          renderDaftarBelum(true);
-        }
-        listEl.classList.remove("is-fading");
-        st.transitioning = false;
-      }, FADE_OUT_MS);
-    }
-    function renderBeranda() {
-      const ctx = readCtxFromParent();
-      const periodeKey = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}`;
-      const db = readDB();
-      const rawPeriode = db?.periodes?.[periodeKey];
-      const pData = (rawPeriode && rawPeriode.tingkatan === ctx.tingkatan)
-        ? rawPeriode
-        : {
-            tingkatan: ctx.tingkatan,
-            tp: ctx.tp,
-            semester: ctx.semester,
-            kelasOrder: [],
-            kelasConfig: {},
-            nilai: {}
-          };
-      const kelasOrder = Array.isArray(pData.kelasOrder) ? pData.kelasOrder : [];
-      let totalSelSemua = 0;
-      let terisiSelSemua = 0;
-      let tuntasSelSemua = 0;
-      const kelasStats = kelasOrder.map(kelas => {
-        const cfg = pData.kelasConfig?.[kelas] || {};
-        const siswaList = Array.isArray(cfg.students) ? cfg.students : [];
-        const mapelList = Array.isArray(cfg.subjects) ? cfg.subjects : [];
-        const kkm = Number(cfg.kkm ?? 70);
-        const totalKelas = siswaList.length * mapelList.length;
-        let terisiKelas = 0;
-        let tuntasKelas = 0;
-        siswaList.forEach(nama => {
-          mapelList.forEach(mapel => {
-            const v = pData.nilai?.[kelas]?.[nama]?.[mapel];
-            if (isNilaiTerisi(v)) {
-              terisiKelas++;
-              if (Number(v) >= kkm) tuntasKelas++;
-            }
-          });
-        });
-        totalSelSemua += totalKelas;
-        terisiSelSemua += terisiKelas;
-        tuntasSelSemua += tuntasKelas;
-        const persen = totalKelas > 0 ? Math.round((terisiKelas / totalKelas) * 100) : 0;
-        return { kelas, persen, terisi: terisiKelas, total: totalKelas };
-      });
-      const persenTotal = totalSelSemua > 0 ? Math.round((terisiSelSemua / totalSelSemua) * 100) : 0;
-      const persenTuntas = terisiSelSemua > 0 ? Math.round((tuntasSelSemua / terisiSelSemua) * 100) : 0;
-      const besarEl = document.getElementById("berandaPersenBesar");
-      const selisihEl = document.getElementById("berandaSelisihTuntas");
-      const barListEl = document.getElementById("berandaBarList");
-      const ketEl = document.getElementById("berandaKeteranganPeriode");
-      if (besarEl) besarEl.textContent = `${persenTotal}%`;
-      if (selisihEl) selisihEl.textContent = `${persenTuntas}%`;
-      if (barListEl) {
-        if (!kelasStats.length) {
-          barListEl.innerHTML = `
-            <div class="rating-bar-row">
-              <span class="rating-bar-label">0% <span class="rating-bar-star">&#9733;</span></span>
-              <div class="rating-progress-bg"><div class="rating-progress-fill" style="width:0%;"></div></div>
-              <span class="rating-bar-value">-</span>
-            </div>
+
+        const startIdx = (aktifitasState.currentPage - 1) * size;
+        const endIdx = Math.min(total, startIdx + size);
+        const potongan = tersaring.slice(startIdx, endIdx);
+
+        if (!potongan.length) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="4" style="text-align:center;padding:14px;color:#64748b;font-weight:600;">
+                ${q
+                  ? "Tidak ada aktifitas real yang cocok dengan pencarian."
+                  : `Belum ada aktifitas edit / input nilai real dari Menu Input Nilai untuk ${tingkatanAktif}.`}
+              </td>
+            </tr>
           `;
         } else {
-          barListEl.innerHTML = kelasStats.map(item => `
-            <div class="rating-bar-row" title="${item.kelas}: ${item.terisi}/${item.total} nilai terisi">
-              <span class="rating-bar-label">${item.persen}% <span class="rating-bar-star">&#9733;</span></span>
-              <div class="rating-progress-bg">
-                <div class="rating-progress-fill" style="width:${item.persen}%;"></div>
-              </div>
-              <span class="rating-bar-value">${item.kelas}</span>
-            </div>
-          `).join("");
+          tbody.innerHTML = potongan.map((item, i) => {
+            const waktu = formatWaktuRelatif(item.ts);
+            const avatarWarna = item.warna || KELAS_WARNA[i % 3].replace("kartu-", "avatar-");
+            const lvlClass = getBadgeLevelClass(item.level);
+            return `
+              <tr>
+                <td class="td-avatar-wrap">
+                  <span class="avatar-badge ${avatarWarna}">
+                    ${IKON_USER}
+                    <span class="avatar-status"></span>
+                  </span>
+                </td>
+                <td class="td-user-teks">${item.user}</td>
+                <td class="td-level">
+                  <span class="level-pill ${lvlClass}">${item.level || "Guru"}</span>
+                </td>
+                <td class="td-activity">
+                  <span class="act-sublabel">Aktifitas</span>
+                  <span class="act-waktu ${waktu.kategori}">${waktu.teks}</span>
+                </td>
+              </tr>
+            `;
+          }).join("");
+        }
+
+        if (infoEl) {
+          const showFrom = total === 0 ? 0 : startIdx + 1;
+          infoEl.textContent = `Showing ${showFrom} to ${endIdx} of ${total} entries`;
+        }
+
+        if (pagEl) {
+          let html = `<button type="button" class="page-btn" data-page="prev" ${aktifitasState.currentPage <= 1 ? "disabled" : ""}>Previous</button>`;
+          for (let p = 1; p <= totalPages; p++) {
+            html += `<button type="button" class="page-btn ${p === aktifitasState.currentPage ? "is-active" : ""}" data-page="${p}">${p}</button>`;
+          }
+          html += `<button type="button" class="page-btn" data-page="next" ${aktifitasState.currentPage >= totalPages ? "disabled" : ""}>Next</button>`;
+          pagEl.innerHTML = html;
+
+          pagEl.querySelectorAll(".page-btn").forEach(btn => {
+            btn.addEventListener("click", function () {
+              const target = this.dataset.page;
+              if (target === "prev" && aktifitasState.currentPage > 1) {
+                aktifitasState.currentPage--;
+              } else if (target === "next" && aktifitasState.currentPage < totalPages) {
+                aktifitasState.currentPage++;
+              } else if (!Number.isNaN(Number(target))) {
+                aktifitasState.currentPage = Number(target);
+              }
+              renderTabelAktifitas();
+            });
+          });
         }
       }
-      if (ketEl) {
-        ketEl.textContent = `${ctx.tingkatan} | ${ctx.tp} — ${ctx.semester} • ${terisiSelSemua}/${totalSelSemua} nilai masuk (${persenTuntas}% tuntas KKM)`;
+
+      function cekPerubahanDBBerkala() {
+        const rawBaru = bacaDBRaw();
+        if (rawBaru !== snapshotDBTerakhir) {
+          snapshotDBTerakhir = rawBaru;
+          renderStatistikKelas();
+          renderTabelAktifitas();
+        }
       }
-      latestOnlineItems = sinkronkanLogMapelOnline(periodeKey, pData);
-      latestBelumItems = kumpulkanMapelBelumDiisi(pData);
-      renderDaftarOnline(false);
-      renderDaftarBelum(false);
-      requestAnimationFrame(syncFrameHeight);
-    }
-    setInterval(() => {
-      putarHalus("online");
-      putarHalus("belum");
-    }, ROTATE_MS);
-    const kOnline = document.getElementById("kartuOnline");
-    const kBelum = document.getElementById("kartuBelum");
-    kOnline?.addEventListener("mouseenter", () => { rotState.online.paused = true; });
-    kOnline?.addEventListener("mouseleave", () => { rotState.online.paused = false; });
-    kBelum?.addEventListener("mouseenter", () => { rotState.belum.paused = true; });
-    kBelum?.addEventListener("mouseleave", () => { rotState.belum.paused = false; });
-    const btnModeOnline = document.getElementById("btnModeOnline");
-    btnModeOnline?.addEventListener("click", () => {
-      rotState.online.manual = !rotState.online.manual;
-      btnModeOnline.classList.toggle("is-active", rotState.online.manual);
-      btnModeOnline.textContent = rotState.online.manual ? "Auto" : "Manual";
-      renderDaftarOnline(false);
-    });
-    const btnSemuaOnline = document.getElementById("btnSemuaOnline");
-    btnSemuaOnline?.addEventListener("click", () => {
-      rotState.online.manual = true;
-      btnModeOnline?.classList.add("is-active");
-      if (btnModeOnline) btnModeOnline.textContent = "Auto";
-      renderDaftarOnline(false);
-    });
-    const btnModeBelum = document.getElementById("btnModeBelum");
-    btnModeBelum?.addEventListener("click", () => {
-      rotState.belum.manual = !rotState.belum.manual;
-      btnModeBelum.classList.toggle("is-active", rotState.belum.manual);
-      btnModeBelum.textContent = rotState.belum.manual ? "Auto" : "Manual";
-      renderDaftarBelum(false);
-    });
-    const btnSemuaBelum = document.getElementById("btnSemuaBelum");
-    btnSemuaBelum?.addEventListener("click", () => {
-      rotState.belum.manual = true;
-      btnModeBelum?.classList.add("is-active");
-      if (btnModeBelum) btnModeBelum.textContent = "Auto";
-      renderDaftarBelum(false);
-    });
-    document.getElementById("btnTutupModalBeranda")?.addEventListener("click", () => {
-      document.getElementById("modalDetailBeranda")?.classList.remove("is-open");
-    });
-    document.getElementById("modalDetailBeranda")?.addEventListener("click", (e) => {
-      if (e.target.id === "modalDetailBeranda") {
-        e.currentTarget.classList.remove("is-open");
-      }
-    });
-    window.addEventListener("message", function (event) {
-      if (event?.data?.type === "BERANDA_SYNC") {
-        if (event.data.tingkatan) activeCtx.tingkatan = event.data.tingkatan;
-        if (event.data.tp) activeCtx.tp = event.data.tp;
-        if (event.data.semester) activeCtx.semester = event.data.semester;
-        rotState.online.offset = 0;
-        rotState.belum.offset = 0;
-        renderBeranda();
-      }
-    });
-    window.addEventListener("storage", function (event) {
-      if (event.key === STORAGE_KEY || event.key === LOG_ONLINE_KEY) {
-        renderBeranda();
-      }
-    });
-    window.addEventListener("resize", function () {
-      requestAnimationFrame(syncFrameHeight);
-    });
-    window.addEventListener("online", renderBeranda);
-    window.addEventListener("offline", renderBeranda);
-    renderBeranda();
+
+      document.getElementById("selectShowEntries")?.addEventListener("change", function () {
+        aktifitasState.pageSize = Math.min(MAX_TAMPIL_BARIS, Number(this.value) || 10);
+        aktifitasState.currentPage = 1;
+        renderTabelAktifitas();
+      });
+
+      document.getElementById("inputSearchAktifitas")?.addEventListener("input", function () {
+        aktifitasState.query = this.value || "";
+        aktifitasState.currentPage = 1;
+        renderTabelAktifitas();
+      });
+
+      window.addEventListener("message", function (event) {
+        const data = event?.data;
+        if (!data || typeof data !== "object") return;
+
+        const tipeSinyal = String(data.type || "").toUpperCase();
+        if (
+          tipeSinyal === "ANALISIS_SAVED" ||
+          tipeSinyal === "NILAI_UPDATED" ||
+          tipeSinyal === "INPUT_NILAI_SAVED"
+        ) {
+          const payload = data.analisisData || data.payload || data;
+          const parts = typeof data.analisisKey === "string" ? data.analisisKey.split("__") : [];
+          const tingkatan = payload?.tingkatan || parts[0] || "";
+          const tp = payload?.tp || parts[1] || "";
+          const semester = payload?.semester || parts[2] || "";
+          const kelas = payload?.kelas || parts[3] || "";
+          const mapel = payload?.mapel || parts[4] || "";
+          const namaGuru = payload?.namaGuru || payload?.guru || "";
+          const tsInput = payload?.updatedAt || payload?.ts || Date.now();
+
+          if (mapel) {
+            catatAktifitasReal(tingkatan, tp, semester, kelas, mapel, namaGuru, tsInput);
+          }
+          snapshotDBTerakhir = bacaDBRaw();
+          renderStatistikKelas();
+          renderTabelAktifitas();
+        }
+
+        if (tipeSinyal === "ANALISIS_SYNC") {
+          renderStatistikKelas();
+          renderTabelAktifitas();
+        }
+      });
+
+      window.addEventListener("storage", function (e) {
+        if (e.key === DB_KEY || e.key === STORAGE_KEY_AKTIFITAS) {
+          snapshotDBTerakhir = bacaDBRaw();
+          renderStatistikKelas();
+          renderTabelAktifitas();
+        }
+      });
+
+      snapshotDBTerakhir = bacaDBRaw();
+      renderStatistikKelas();
+      renderTabelAktifitas();
+      setInterval(cekPerubahanDBBerkala, 3000);
+      setInterval(renderTabelAktifitas, 60000);
+    })();
   </script>
 </body>
 </html>
