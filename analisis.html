@@ -16,14 +16,14 @@
       font-family: Arial, Helvetica, sans-serif;
     }
 
-    html,
-    body {
+    html, body {
       margin: 0;
       padding: 0;
       background: #f4f7fa;
       color: #111111;
       width: 100%;
       overflow-x: hidden;
+      scroll-behavior: smooth;
     }
 
     .analisis-wrap {
@@ -36,8 +36,10 @@
     .analisis-sheet {
       background: #ffffff;
       border: 1px solid #d9e0e8;
+      border-radius: 10px;
       padding: 16px 20px;
-      box-shadow: 0 1px 8px rgba(17, 24, 39, 0.05);
+      box-shadow: 0 2px 10px rgba(17, 24, 39, 0.05);
+      transition: padding 0.2s ease;
     }
 
     /* PANEL KONTROL TERPISAH & TERATUR (TIDAK DICETAK) */
@@ -53,19 +55,19 @@
     }
 
     .analisis-toolbar-row {
-      display: flex;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
       gap: 10px 12px;
-      align-items: flex-end;
+      align-items: end;
     }
 
     .analisis-toolbar-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 8px 10px;
       align-items: center;
       justify-content: space-between;
-      padding-top: 8px;
+      padding-top: 10px;
       border-top: 1px dashed #cbd5e1;
     }
 
@@ -80,13 +82,7 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
-      flex: 1 1 140px;
-      min-width: 115px;
-    }
-
-    .analisis-field.field-kecil {
-      flex: 0 0 88px;
-      min-width: 82px;
+      min-width: 0;
     }
 
     .analisis-field label {
@@ -94,22 +90,33 @@
       font-weight: 700;
       color: #334155;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .analisis-field select,
     .analisis-field input[type="number"],
     .analisis-field input[type="text"] {
       width: 100%;
-      padding: 7px 9px;
+      min-height: 36px;
+      padding: 7px 10px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 12px;
+      font-size: 13px;
       background: #ffffff;
       color: #0f172a;
       font-weight: 600;
     }
 
+    .analisis-field select:focus,
+    .analisis-field input:focus {
+      outline: none;
+      border-color: #15803d;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
+    }
+
     .analisis-btn {
+      min-height: 36px;
       padding: 7px 13px;
       border-radius: 8px;
       border: 1px solid #15803d;
@@ -121,10 +128,11 @@
     }
 
     .analisis-btn:hover {
-      background: linear-gradient(180deg, #15803d 0%, #14532d 100%);
+      filter: brightness(0.96);
     }
 
     .analisis-btn-secondary {
+      min-height: 36px;
       padding: 7px 12px;
       border-radius: 8px;
       border: 1px solid #cbd5e1;
@@ -165,6 +173,7 @@
 
     .analisis-kop-teks {
       flex: 1;
+      min-width: 0;
       text-align: center;
       padding-right: 58px;
     }
@@ -200,25 +209,25 @@
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.3px;
-      margin-bottom: 8px;
+      margin-bottom: 10px;
     }
 
     /* KETERANGAN 2 KOLOM SEJAJAR DI BAWAH KOP */
     .analisis-info-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 3px 36px;
+      gap: 4px 36px;
       font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     .analisis-info-kiri,
     .analisis-info-kanan {
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       min-width: 0;
     }
 
@@ -226,7 +235,7 @@
       display: grid;
       grid-template-columns: 155px 10px minmax(0, 1fr);
       align-items: center;
-      padding: 1px 0;
+      padding: 1.5px 0;
     }
 
     .analisis-info-label {
@@ -244,26 +253,30 @@
       font-weight: 700;
       color: #111111;
       min-width: 0;
-      padding-left: 4px;
-      word-break: break-word;
+      padding-left: 6px;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
 
-    /* TABEL UTAMA ANALISIS */
+    /* TABEL UTAMA ANALISIS (LEGA DI HP & LAPTOP) */
     .analisis-table-wrap {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
-      margin-bottom: 12px;
+      scroll-behavior: smooth;
+      margin-bottom: 14px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
     }
 
     table.analisis-table {
-      width: 100%;
+      width: max-content;
+      min-width: 100%;
       border-collapse: collapse;
-      font-size: 10.5px;
-      table-layout: fixed;
+      font-size: 11px;
+      table-layout: auto;
     }
 
-    /* Mode PG + Esai dibuat lebih leluasa memanjang ke samping */
     table.analisis-table.mode-pgesai {
       width: max-content;
       min-width: 100%;
@@ -273,66 +286,69 @@
     table.analisis-table th,
     table.analisis-table td {
       border: 1px solid #111111;
-      padding: 2.5px 2px;
+      padding: 4px 3px;
       text-align: center;
+      vertical-align: middle;
     }
 
     table.analisis-table thead th {
       background: #e5e7eb;
       font-weight: 700;
-      line-height: 1.15;
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     table.analisis-table th.col-no,
     table.analisis-table td.col-no {
-      width: 26px;
+      width: 32px;
+      min-width: 32px;
       font-weight: 700;
     }
 
     table.analisis-table th.col-nama,
     table.analisis-table td.col-nama {
-      width: 175px;
+      width: 185px;
       min-width: 175px;
       text-align: left;
-      padding-left: 5px;
+      padding-left: 7px;
       font-weight: 600;
       white-space: nowrap;
     }
 
     table.analisis-table th.col-soal,
     table.analisis-table td.col-soal {
-      width: 24px;
-      min-width: 24px;
+      width: 44px;
+      min-width: 44px;
     }
 
     table.analisis-table.mode-pgesai th.col-soal,
     table.analisis-table.mode-pgesai td.col-soal {
-      width: 28px;
-      min-width: 28px;
+      width: 44px;
+      min-width: 44px;
     }
 
     table.analisis-table th.col-jml,
     table.analisis-table td.col-jml {
-      width: 46px;
-      min-width: 46px;
+      width: 72px;
+      min-width: 72px;
     }
 
     table.analisis-table th.col-persen,
     table.analisis-table td.col-persen {
-      width: 68px;
-      min-width: 68px;
+      width: 92px;
+      min-width: 92px;
     }
 
     table.analisis-table th.col-tuntas,
     table.analisis-table td.col-tuntas {
-      width: 66px;
-      min-width: 66px;
+      width: 92px;
+      min-width: 92px;
     }
 
     table.analisis-table th.col-rem,
     table.analisis-table td.col-rem {
-      width: 30px;
-      min-width: 30px;
+      width: 46px;
+      min-width: 46px;
     }
 
     th.max-skor-cell,
@@ -343,7 +359,7 @@
     }
 
     th.max-skor-cell {
-      padding: 0 !important;
+      padding: 2px !important;
     }
 
     th.blok-pg-hdr {
@@ -357,14 +373,17 @@
     }
 
     input.max-skor-input {
-      width: 100%;
-      border: none;
+      width: 38px;
+      min-width: 38px;
+      min-height: 24px;
+      border: 1px solid rgba(5, 46, 22, 0.25);
+      border-radius: 4px;
       background: #22c55e;
       color: #052e16;
       font-weight: 700;
-      font-size: 9.5px;
+      font-size: 11px;
       text-align: center;
-      padding: 1.5px 0.5px;
+      padding: 2px;
       outline: none;
       appearance: textfield;
       -moz-appearance: textfield;
@@ -379,13 +398,15 @@
 
     input.skor-siswa-input,
     input.rem-input {
-      width: 100%;
-      border: 1px solid #cbd5e1;
-      border-radius: 3px;
-      font-size: 9.5px;
-      font-weight: 600;
+      width: 38px;
+      min-width: 38px;
+      min-height: 28px;
+      border: 1px solid #94a3b8;
+      border-radius: 5px;
+      font-size: 12px;
+      font-weight: 700;
       text-align: center;
-      padding: 1px 0.5px;
+      padding: 2px;
       background: #ffffff;
       color: #0f172a;
       appearance: textfield;
@@ -402,15 +423,17 @@
     }
 
     input.skor-siswa-input:focus,
-    input.rem-input:focus {
+    input.rem-input:focus,
+    input.max-skor-input:focus {
       border-color: #15803d;
       outline: none;
+      box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.2);
       background: #f0fdf4;
     }
 
     tr.rekap-summary-row td {
       font-weight: 700;
-      background: #ffffff;
+      background: #f8fafc;
     }
 
     tr.rekap-summary-row td.rekap-label {
@@ -443,7 +466,7 @@
       font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
-      margin-bottom: 4px;
+      margin-bottom: 5px;
     }
 
     table.rekap-bawah-table {
@@ -456,22 +479,22 @@
     table.rekap-bawah-table th,
     table.rekap-bawah-table td {
       border: 1px solid #111111;
-      padding: 3px 5px;
+      padding: 4px 6px;
       text-align: center;
     }
 
     table.rekap-bawah-table td.label-kiri {
       text-align: left;
       font-weight: 700;
-      white-space: nowrap;
       width: 185px;
     }
 
     .bentuk-remedi-input {
       width: 100%;
+      min-height: 24px;
       border: none;
       background: transparent;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
       color: #0f172a;
       outline: none;
@@ -512,39 +535,152 @@
       }
 
       .analisis-ttd {
-        gap: 24px;
-        padding: 4px 0;
+        flex-direction: column;
+        gap: 18px;
+        padding: 4px 2px;
+      }
+
+      .analisis-ttd-box {
+        width: 100%;
       }
     }
 
     @media (max-width: 768px) {
+      .analisis-wrap {
+        padding: 4px 2px 16px;
+      }
+
       .analisis-sheet {
-        padding: 14px;
+        padding: 12px;
+        border-radius: 8px;
+      }
+
+      .analisis-toolbar {
+        padding: 10px 12px;
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .analisis-toolbar-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .analisis-btn-group {
+        width: 100%;
+      }
+
+      .analisis-btn-group button {
+        flex: 1 1 calc(50% - 4px);
+        min-height: 38px;
       }
 
       .analisis-kop {
         flex-direction: column;
-        gap: 8px;
+        gap: 6px;
+      }
+
+      .analisis-kop-logo {
+        width: 48px;
+        height: 48px;
       }
 
       .analisis-kop-teks {
         padding-right: 0;
+        width: 100%;
+      }
+
+      .analisis-kop-judul {
+        font-size: 14px;
+      }
+
+      .analisis-kop-sekolah {
+        font-size: 12.5px;
       }
 
       .analisis-info-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 3px 12px;
+        grid-template-columns: 1fr;
+        gap: 4px;
+        margin-bottom: 10px;
       }
 
       .analisis-info-baris {
-        grid-template-columns: 110px 8px minmax(0, 1fr);
-        font-size: 10.5px;
+        grid-template-columns: 122px 10px minmax(0, 1fr);
+        font-size: 11px;
+        padding: 2px 0;
+      }
+
+      .analisis-info-label {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+      }
+
+      /* KOLOM NO & NAMA STICKY DI KIRI SAAT TABEL DIGESER DI HP */
+      table.analisis-table th.col-no,
+      table.analisis-table td.col-no {
+        position: sticky;
+        left: 0;
+        z-index: 2;
+        background: #ffffff;
+        width: 30px;
+        min-width: 30px;
+      }
+
+      table.analisis-table thead th.col-no {
+        background: #e5e7eb;
+        z-index: 4;
+      }
+
+      table.analisis-table th.col-nama,
+      table.analisis-table td.col-nama {
+        position: sticky;
+        left: 30px;
+        z-index: 2;
+        background: #ffffff;
+        width: 132px;
+        min-width: 132px;
+        max-width: 132px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
+      }
+
+      table.analisis-table thead th.col-nama {
+        background: #e5e7eb;
+        z-index: 4;
+      }
+
+      input.skor-siswa-input,
+      input.rem-input {
+        width: 40px;
+        min-width: 40px;
+        min-height: 32px;
+        font-size: 14px;
+      }
+
+      input.max-skor-input {
+        width: 40px;
+        min-width: 40px;
+        min-height: 28px;
+        font-size: 13px;
+      }
+
+      table.rekap-bawah-table td.label-kiri {
+        width: 58%;
+        white-space: normal;
+      }
+
+      .analisis-field select,
+      .analisis-field input[type="number"],
+      .analisis-field input[type="text"] {
+        font-size: 16px;
+        min-height: 40px;
       }
     }
 
     @media print {
-      html,
-      body {
+      html, body {
         background: #ffffff !important;
         width: 100% !important;
         height: auto !important;
@@ -588,7 +724,46 @@
       .analisis-table-wrap {
         overflow: visible !important;
         width: 100% !important;
+        border: none !important;
         margin-bottom: 10px !important;
+      }
+
+      table.analisis-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: fixed !important;
+      }
+
+      table.analisis-table th.col-no,
+      table.analisis-table td.col-no,
+      table.analisis-table th.col-nama,
+      table.analisis-table td.col-nama {
+        position: static !important;
+        box-shadow: none !important;
+      }
+
+      table.analisis-table th.col-no,
+      table.analisis-table td.col-no {
+        width: 24px !important;
+        min-width: 0 !important;
+      }
+
+      table.analisis-table th.col-soal,
+      table.analisis-table td.col-soal,
+      table.analisis-table th.col-jml,
+      table.analisis-table td.col-jml,
+      table.analisis-table th.col-persen,
+      table.analisis-table td.col-persen,
+      table.analisis-table th.col-tuntas,
+      table.analisis-table td.col-tuntas,
+      table.analisis-table th.col-rem,
+      table.analisis-table td.col-rem {
+        width: auto !important;
+        min-width: 0 !important;
+      }
+
+      table.analisis-table thead th {
+        white-space: normal !important;
       }
 
       table.analisis-table.mode-pgesai {
@@ -617,11 +792,13 @@
       table.analisis-table.mode-pgesai input.skor-siswa-input,
       table.analisis-table.mode-pgesai input.rem-input {
         font-size: 8px !important;
-        width: 20px;
+        width: 20px !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
       }
 
       table.analisis-table.mode-pgesai input.rem-input {
-        width: 22px;
+        width: 22px !important;
       }
 
       .analisis-kop-logo {
@@ -676,6 +853,7 @@
       table.analisis-table:not(.mode-pgesai) th.col-nama,
       table.analisis-table:not(.mode-pgesai) td.col-nama {
         width: 165px !important;
+        min-width: 0 !important;
       }
 
       table.analisis-table:not(.mode-pgesai) th.col-persen,
@@ -698,6 +876,8 @@
       }
 
       .analisis-bawah-grid {
+        display: grid !important;
+        grid-template-columns: 1.45fr 1fr !important;
         gap: 12px !important;
         margin-bottom: 14px !important;
       }
@@ -711,6 +891,9 @@
       input.skor-siswa-input,
       input.rem-input,
       .bentuk-remedi-input {
+        width: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
         border: none !important;
         background: transparent !important;
         padding: 0 !important;
@@ -718,6 +901,7 @@
       }
 
       .analisis-ttd {
+        flex-direction: row !important;
         margin-top: 14px !important;
         padding: 4px 10px !important;
         gap: 48px !important;
@@ -802,7 +986,6 @@
           <div class="analisis-kop-sekolah" id="analisisNamaMadrasah">MTs. AS'ADIYAH ERENG-ERENG</div>
         </div>
       </div>
-
       <hr class="analisis-kop-garis" />
       <div class="analisis-kop-tp" id="kopTahunPelajaran">TAHUN PELAJARAN 2026/2027</div>
 
@@ -893,6 +1076,7 @@
         MA: "MA. AS'ADIYAH ERENG-ERENG",
         MTs: "MTs. AS'ADIYAH ERENG-ERENG"
       };
+
       const DEFAULT_MAX_SKOR = [5, 3, 5, 7, 5, 3, 7];
       const OPSI_SUMATIF = [
         "SUMATIF 1",
@@ -935,6 +1119,15 @@
         } catch (_) {}
       }
 
+      function syncFrameHeight() {
+        try {
+          if (window.frameElement) {
+            const h = Math.max(640, document.documentElement.scrollHeight + 16);
+            window.frameElement.style.minHeight = h + "px";
+          }
+        } catch (_) {}
+      }
+
       function isKelasAkhir(kelasStr) {
         const k = String(kelasStr || "").toUpperCase().trim();
         return k.startsWith("XII") || k.startsWith("IX");
@@ -963,12 +1156,10 @@
       function syncDropdownJenisAnalisis(kelasAktif, preferModePGESAI = false) {
         const sel = byId("pilihJenisAnalisis");
         if (!sel) return;
-
         const akhir = isKelasAkhir(kelasAktif);
         const options = akhir
           ? ["PILIHAN GANDA + ESAI", ...OPSI_SUMATIF]
           : [...OPSI_SUMATIF];
-
         const prevVal = state.jenisAnalisis || sel.value;
         sel.innerHTML = "";
         options.forEach(optVal => {
@@ -977,7 +1168,6 @@
           opt.textContent = optVal;
           sel.appendChild(opt);
         });
-
         if (akhir && preferModePGESAI) {
           sel.value = "PILIHAN GANDA + ESAI";
         } else if (options.includes(prevVal)) {
@@ -985,7 +1175,6 @@
         } else {
           sel.value = akhir ? "PILIHAN GANDA + ESAI" : "SUMATIF 1";
         }
-
         state.jenisAnalisis = sel.value;
         state.modePGESAI = akhir && sel.value === "PILIHAN GANDA + ESAI";
 
@@ -1000,10 +1189,12 @@
         if (tabel) {
           tabel.classList.toggle("mode-pgesai", state.modePGESAI);
         }
+
         const btnCetak = byId("btnCetakAnalisis");
         if (btnCetak) {
           btnCetak.textContent = state.modePGESAI ? "Cetak F4 Landscape" : "Cetak F4";
         }
+
         terapkanOrientasiCetakOtomatis();
       }
 
@@ -1043,7 +1234,6 @@
         const esaiN = Math.max(0, Math.min(20, Number(jumlahEsai) || 0));
         const totalN = Math.max(1, pgN + esaiN);
         const items = [];
-
         for (let i = 1; i <= pgN; i++) {
           items.push({ tipe: "PG", label: `${i}`, defMax: 1 });
         }
@@ -1054,7 +1244,6 @@
           const idx = items.length + 1;
           items.push({ tipe: "PG", label: `${idx}`, defMax: 1 });
         }
-
         return items.map((it, idx) => {
           const hasSaved = Array.isArray(savedMax) && savedMax[idx] !== undefined && Number(savedMax[idx]) > 0;
           return {
@@ -1148,7 +1337,6 @@
         if (!db.analisis || typeof db.analisis !== "object") {
           db.analisis = {};
         }
-
         const kelas = byId("pilihKelasAnalisis")?.value || "";
         const mapel = byId("pilihMapelAnalisis")?.value || "";
         const jenisAktif = getJenisAnalisisAktif();
@@ -1160,7 +1348,6 @@
         const maxInputs = Array.from(document.querySelectorAll("input.max-skor-input"));
         const jumlahSoal = maxInputs.length;
         const maxPerSoal = maxInputs.map(inp => Math.max(1, Number(inp.value) || 1));
-
         const jumlahPG = Math.max(0, parseInt(byId("inputJumlahPG")?.value || "10", 10) || 0);
         const jumlahEsai = Math.max(0, parseInt(byId("inputJumlahEsai")?.value || "5", 10) || 0);
 
@@ -1173,7 +1360,6 @@
             const num = Number(inp.value);
             return Number.isNaN(num) ? "" : num;
           });
-
           const r1El = document.querySelector(`input.rem-input[data-row="${rIdx}"][data-type="r1"]`);
           const r2El = document.querySelector(`input.rem-input[data-row="${rIdx}"][data-type="r2"]`);
           const akhEl = document.querySelector(`input.rem-input[data-row="${rIdx}"][data-type="akhir"]`);
@@ -1199,8 +1385,8 @@
           namaKepsek: (byId("inputNamaKepsek")?.value || "").trim(),
           updatedAt: new Date().toISOString()
         };
-        simpanDB(db);
 
+        simpanDB(db);
         if (showStatus) {
           const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
           setStatus(`${jenisAktif} tersimpan • ${jam}`);
@@ -1215,7 +1401,6 @@
 
         if (byId("ttdGuru")) byId("ttdGuru").textContent = guru || "(........................................)";
         if (byId("ttdKepsek")) byId("ttdKepsek").textContent = kepsek || "(........................................)";
-
         if (byId("ttdTanggal")) {
           if (!ttbRaw) {
             byId("ttdTanggal").textContent = `Ereng-Ereng, ............ ${tahunAktif}`;
@@ -1230,7 +1415,6 @@
       function hitungUlang() {
         const kkm = Number(byId("infoKKM")?.textContent || 70);
         const isPGESAI = Boolean(state.modePGESAI);
-
         const maxInputs = Array.from(document.querySelectorAll("input.max-skor-input"));
         const jumlahSoal = maxInputs.length;
         const maxPerSoal = maxInputs.map(inp => Math.max(1, Number(inp.value) || 1));
@@ -1246,8 +1430,8 @@
         const rows = Array.from(document.querySelectorAll("tr.siswa-baris"));
         const jumlahPeserta = rows.length;
         const perSoalJumlah = new Array(jumlahSoal).fill(0);
-
         const persenList = [];
+
         let jumlahPersenKelas = 0;
         let jumlahTuntas = 0;
         let jumlahTidakTuntas = 0;
@@ -1278,7 +1462,6 @@
               skorSiswaTotal += num;
               perSoalJumlah[cIdx] += num;
               adaSkor = true;
-
               if (isPGESAI) {
                 if (cIdx < jumlahPG) jmlPG += num;
                 else jmlEsai += num;
@@ -1456,20 +1639,15 @@
           });
         }
 
-        try {
-          if (window.frameElement) {
-            const h = Math.max(680, document.documentElement.scrollHeight + 20);
-            window.frameElement.style.minHeight = h + "px";
-          }
-        } catch (_) {}
+        requestAnimationFrame(syncFrameHeight);
       }
 
       function renderTabelDanInfo(forceCounts = null, syncInputValue = false, preferModePGESAI = false) {
         const db = bacaDB();
         const periodeKey = `${state.tingkatan}__${state.tp}__${state.semester}`;
         const pData = db?.periodes?.[periodeKey] || null;
-
         const kelasList = Array.isArray(pData?.kelasOrder) ? pData.kelasOrder : [];
+
         const selKelas = byId("pilihKelasAnalisis");
         if (selKelas) {
           const currentVal = state.kelas && kelasList.includes(state.kelas)
@@ -1495,14 +1673,13 @@
         const kelasAktif = selKelas?.value || "-";
         const kelasBerubah = state.kelas !== kelasAktif;
         state.kelas = kelasAktif;
-
         syncDropdownJenisAnalisis(kelasAktif, preferModePGESAI || kelasBerubah);
 
         const cfg = (kelasAktif !== "-" && pData?.kelasConfig?.[kelasAktif])
           ? pData.kelasConfig[kelasAktif]
           : null;
-
         const mapelList = Array.isArray(cfg?.subjects) ? cfg.subjects : [];
+
         const selMapel = byId("pilihMapelAnalisis");
         if (selMapel) {
           const currentMapel = state.mapel && mapelList.includes(state.mapel)
@@ -1576,6 +1753,7 @@
         if (byId("kopTahunPelajaran")) {
           byId("kopTahunPelajaran").textContent = `TAHUN PELAJARAN ${state.tp}`;
         }
+
         if (byId("infoMapel")) byId("infoMapel").textContent = mapelAktif;
         if (byId("infoKelasSemester")) {
           byId("infoKelasSemester").textContent = `${kelasAktif} / ${state.semester}`;
@@ -1598,7 +1776,6 @@
         if (state.modePGESAI) {
           let soalLabelCells = "";
           let maxHeaderCells = "";
-
           pgesaiItems.forEach((it, idx) => {
             soalLabelCells += `<th class="col-soal">${it.label}</th>`;
             maxHeaderCells += `
@@ -1721,7 +1898,7 @@
               <tr>
                 <th rowspan="3" class="col-no">NO</th>
                 <th rowspan="3" class="col-nama">NAMA PESERTA DIDIK</th>
-                <th colspan="${jumlahSoal}">NO.SOAL/SKOR MAKSIMUN</th>
+                <th colspan="${jumlahSoal}">NO.SOAL / SKOR MAKSIMUM</th>
                 <th rowspan="2" class="col-jml">JUMLAH SKOR</th>
                 <th rowspan="3" class="col-persen">% KETERCAPAIAN</th>
                 <th rowspan="3" class="col-tuntas">TUNTAS (YA/TIDAK)</th>
@@ -1755,6 +1932,7 @@
               siswaList.forEach((nama, rIdx) => {
                 const savedScores = analisisData.skorSiswa[nama] || [];
                 const savedRem = analisisData.remedData[nama] || { r1: "", r2: "", akhir: "" };
+
                 let scoreCells = "";
                 for (let cIdx = 0; cIdx < jumlahSoal; cIdx++) {
                   const v = savedScores[cIdx] !== undefined && savedScores[cIdx] !== "" ? savedScores[cIdx] : "";
@@ -1889,7 +2067,6 @@
             const currentDB = bacaDB() || { periodes: {}, analisis: {} };
             if (!currentDB.periodes || typeof currentDB.periodes !== "object") currentDB.periodes = {};
             if (!currentDB.analisis || typeof currentDB.analisis !== "object") currentDB.analisis = {};
-
             if (parsed.periodes && typeof parsed.periodes === "object") {
               currentDB.periodes = { ...currentDB.periodes, ...parsed.periodes };
             }
@@ -1944,26 +2121,24 @@
       byId("inputJumlahEsai")?.addEventListener("change", terapkanSoalDariInput);
 
       byId("btnTerapkanSoal")?.addEventListener("click", terapkanSoalDariInput);
-
       byId("btnSimpanAnalisis")?.addEventListener("click", function () {
         simpanKeStorage(true);
       });
-
       byId("btnEksporJSON")?.addEventListener("click", eksporBackupJSON);
-
       byId("btnImporJSON")?.addEventListener("click", function () {
         byId("fileImporJSON")?.click();
       });
-
       byId("fileImporJSON")?.addEventListener("change", function () {
         const f = this.files && this.files[0];
         if (f) imporBackupJSON(f);
         this.value = "";
       });
-
       byId("btnCetakAnalisis")?.addEventListener("click", cetakLembarLegal);
 
       window.addEventListener("afterprint", resetPrintScale);
+      window.addEventListener("resize", function () {
+        requestAnimationFrame(syncFrameHeight);
+      });
 
       window.addEventListener("message", function (event) {
         const data = event?.data;
