@@ -5,62 +5,100 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Beranda — Rekap Nilai</title>
   <style>
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     }
-
     html, body {
       margin: 0;
       padding: 0;
-      background: #f4f7fa;
+      background: #eef3f8;
       color: #3f4d67;
       width: 100%;
       overflow-x: hidden;
       scroll-behavior: smooth;
     }
-
     .beranda-wrap {
       width: 100%;
       max-width: 1440px;
       margin: 0 auto;
-      padding: 4px 2px 16px;
+      padding: 6px 2px 18px;
     }
-
     .beranda-grid {
       display: grid;
       grid-template-columns: minmax(290px, 1.05fr) minmax(290px, 1.15fr) minmax(290px, 1.15fr);
-      gap: 18px;
-      align-items: start;
+      gap: 20px;
+      align-items: stretch;
     }
-
+    /* KARTU UTAMA DENGAN KESAN TIMBUL & WARNA PEMBEDA */
     .da-card {
-      background: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 2px 12px 0 rgba(69, 90, 100, 0.08);
-      border: 1px solid #e2e8f0;
+      background: linear-gradient(180deg, #ffffff 0%, #fcfdfe 100%);
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      box-shadow:
+        0 10px 24px -6px rgba(15, 23, 42, 0.14),
+        0 4px 10px -2px rgba(15, 23, 42, 0.07),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.95);
       overflow: hidden;
       min-width: 0;
+      display: flex;
+      flex-direction: column;
+      height: 465px;
+      position: relative;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease;
     }
-
+    .da-card:hover {
+      transform: translateY(-4px);
+      border-color: #94a3b8;
+      box-shadow:
+        0 18px 34px -8px rgba(15, 23, 42, 0.2),
+        0 8px 16px -4px rgba(15, 23, 42, 0.1),
+        inset 0 1px 0 0 rgba(255, 255, 255, 1);
+    }
+    .card-theme-nilai {
+      border-top: 4px solid #0d9488;
+    }
+    .card-theme-online {
+      border-top: 4px solid #16a34a;
+    }
+    .card-theme-belum {
+      border-top: 4px solid #dc2626;
+    }
     .da-card-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid #f1f5f9;
+      padding: 13px 18px;
+      border-bottom: 1px solid #e2e8f0;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      background: #ffffff;
+      gap: 8px;
+      flex-shrink: 0;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.8);
     }
-
+    .card-theme-nilai .da-card-header {
+      background: linear-gradient(180deg, #f0fdfa 0%, #ffffff 100%);
+    }
+    .card-theme-online .da-card-header {
+      background: linear-gradient(180deg, #f0fdf4 0%, #ffffff 100%);
+    }
+    .card-theme-belum .da-card-header {
+      background: linear-gradient(180deg, #fef2f2 0%, #ffffff 100%);
+    }
     .da-card-title {
       margin: 0;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
-      color: #111827;
+      color: #0f172a;
       line-height: 1.25;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
     }
-
+    .card-header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
     .card-count-pill {
       display: inline-flex;
       align-items: center;
@@ -71,180 +109,315 @@
       font-weight: 700;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
+    .da-card:hover .card-count-pill {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
     .pill-online {
       background: #dcfce7;
       color: #15803d;
-      border: 1px solid #bbf7d0;
+      border: 1px solid #86efac;
     }
-
     .pill-belum {
       background: #fee2e2;
       color: #b91c1c;
-      border: 1px solid #fecaca;
+      border: 1px solid #fca5a5;
     }
-
+    /* TOMBOL TIMBUL (MANUAL / SEMUA / TUTUP) */
+    .mon-btn-mini {
+      border: 1px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      color: #334155;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      box-shadow:
+        0 3px 6px rgba(15, 23, 42, 0.1),
+        0 1px 2px rgba(15, 23, 42, 0.06),
+        inset 0 1px 0 #ffffff;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .mon-btn-mini:hover {
+      background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%);
+      border-color: #64748b;
+      color: #0f172a;
+      transform: translateY(-2px);
+      box-shadow:
+        0 7px 14px -3px rgba(15, 23, 42, 0.18),
+        0 3px 5px -1px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 #ffffff;
+    }
+    .mon-btn-mini:active {
+      transform: translateY(0px) scale(0.96);
+      box-shadow: inset 0 2px 4px rgba(15, 23, 42, 0.22);
+    }
+    .mon-btn-mini.is-active {
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #ffffff;
+      border-color: #0f172a;
+      box-shadow: 0 3px 7px rgba(15, 23, 42, 0.25), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+    .online-status-strip {
+      padding: 7px 18px;
+      font-size: 11.5px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      border-bottom: 1px solid #e2e8f0;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .online-status-strip.is-online {
+      background: linear-gradient(90deg, #dcfce7 0%, #f0fdf4 100%);
+      color: #14532d;
+    }
+    .online-status-strip.is-offline {
+      background: linear-gradient(90deg, #f1f5f9 0%, #f8fafc 100%);
+      color: #64748b;
+    }
+    .online-strip-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
     /* KARTU KIRI: PERSENTASE PENGISIAN NILAI */
     .rating-card-body {
-      padding: 18px 20px 20px;
+      padding: 16px 18px 14px;
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-
     .rating-summary-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
     }
-
     .rating-score-group {
       display: inline-flex;
       align-items: center;
       gap: 10px;
     }
-
     .rating-score-big {
-      font-size: 42px;
+      font-size: 40px;
       font-weight: 300;
-      color: #111111;
+      color: #0f172a;
       line-height: 1;
       letter-spacing: -1px;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
     }
-
     .rating-star-gold {
       color: #f4c22b;
       font-size: 20px;
       line-height: 1;
       transform: translateY(-2px);
+      filter: drop-shadow(0 1px 1px rgba(180, 130, 0, 0.25));
     }
-
     .rating-trend-group {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      font-size: 15.5px;
-      font-weight: 600;
-      color: #111111;
+      font-size: 15px;
+      font-weight: 700;
+      color: #0f766e;
       font-variant-numeric: tabular-nums;
     }
-
     .trend-triangle-up {
       width: 0;
       height: 0;
       border-left: 6px solid transparent;
       border-right: 6px solid transparent;
-      border-bottom: 9px solid #1de9b6;
+      border-bottom: 9px solid #14b8a6;
       display: inline-block;
     }
-
     .rating-bars-list {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      max-height: 360px;
+      gap: 8px;
+      flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding-right: 2px;
+      padding: 2px 4px 2px 2px;
     }
-
     .rating-bar-row {
       display: grid;
       grid-template-columns: 46px minmax(0, 1fr) 68px;
       align-items: center;
       gap: 10px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.95);
       font-size: 12.5px;
-      color: #111111;
+      color: #111827;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
     }
-
+    .rating-bar-row:hover {
+      transform: translateY(-3px);
+      border-color: #5eead4;
+      background: #ffffff;
+      box-shadow:
+        0 8px 16px -4px rgba(13, 148, 136, 0.18),
+        0 3px 6px -2px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
     .rating-bar-label {
       display: inline-flex;
       align-items: center;
       gap: 4px;
       font-weight: 600;
-      color: #111111;
+      color: #111827;
       white-space: nowrap;
     }
-
     .rating-bar-star {
       color: #f4c22b;
       font-size: 12px;
       line-height: 1;
     }
-
     .rating-progress-bg {
       width: 100%;
-      height: 7px;
-      background: #eef2f6;
+      height: 8px;
+      background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.12);
     }
-
     .rating-progress-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(-90deg, #1de9b6 0%, #1dc4e9 100%);
+      background: linear-gradient(90deg, #0d9488 0%, #1de9b6 55%, #1dc4e9 100%);
       border-radius: 999px;
-      transition: width 0.35s ease;
+      box-shadow: 0 1px 3px rgba(13, 148, 136, 0.35);
+      transition: width 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
     }
-
     .rating-bar-value {
       text-align: right;
-      font-weight: 600;
-      color: #111111;
+      font-weight: 700;
+      color: #0f172a;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .rating-empty-note {
-      font-size: 12px;
+      font-size: 11.5px;
       color: #64748b;
-      margin-top: 14px;
-      padding-top: 10px;
-      border-top: 1px dashed #e2e8f0;
-      line-height: 1.45;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      line-height: 1.4;
+      flex-shrink: 0;
     }
-
-    /* DAFTAR ITEM KARTU TENGAH & KANAN */
+    /* DAFTAR ITEM KARTU TENGAH & KANAN DENGAN KESAN TIMBUL & TERANGKAT SAAT HOVER */
     .recent-users-body {
-      padding: 0;
-      max-height: 455px;
+      padding: 8px 12px;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: #f8fafc;
+      transition: opacity 0.35s ease;
+    }
+    .recent-users-body.is-manual {
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
     }
-
+    .recent-users-body.is-fading {
+      opacity: 0.45;
+    }
     .recent-user-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 12px 18px;
-      border-bottom: 1px solid #f1f5f9;
-      background: #ffffff;
-      transition: background 0.15s ease;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      box-shadow:
+        0 4px 8px -2px rgba(15, 23, 42, 0.09),
+        0 1px 3px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.96);
+      cursor: pointer;
+      min-height: 56px;
+      transition:
+        transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        border-color 0.22s ease,
+        background 0.22s ease;
     }
-
-    .recent-user-row:last-child {
-      border-bottom: none;
+    .card-theme-online .recent-user-row {
+      border-left: 4px solid #16a34a;
     }
-
+    .card-theme-belum .recent-user-row {
+      border-left: 4px solid #dc2626;
+    }
     .recent-user-row:hover {
-      background: #f8fafc;
+      transform: translateY(-4px) scale(1.008);
+      border-color: #64748b;
+      background: #ffffff;
+      box-shadow:
+        0 14px 24px -6px rgba(15, 23, 42, 0.18),
+        0 6px 12px -3px rgba(15, 23, 42, 0.09),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
     }
-
+    .card-theme-online .recent-user-row:hover {
+      border-left-color: #15803d;
+      box-shadow:
+        0 14px 24px -6px rgba(21, 128, 61, 0.2),
+        0 6px 12px -3px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .card-theme-belum .recent-user-row:hover {
+      border-left-color: #b91c1c;
+      box-shadow:
+        0 14px 24px -6px rgba(185, 28, 28, 0.2),
+        0 6px 12px -3px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 1);
+    }
+    .recent-user-row:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+    .recent-user-row.soft-enter {
+      animation: softGlideUp 0.68s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes softGlideUp {
+      0% {
+        opacity: 0;
+        transform: translateY(10px) scale(0.992);
+      }
+      60% {
+        opacity: 0.92;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
     .recent-user-left {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       min-width: 0;
       flex: 1;
     }
-
     .recent-avatar {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       flex-shrink: 0;
       display: inline-flex;
@@ -252,80 +425,90 @@
       justify-content: center;
       overflow: hidden;
       background: #e9eef5;
-      border: 1px solid #e2e8f0;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 2px 5px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      transition: transform 0.22s ease;
     }
-
+    .recent-user-row:hover .recent-avatar {
+      transform: scale(1.06);
+    }
     .recent-avatar.belum-avatar {
-      background: #fef2f2;
-      border-color: #fecaca;
+      background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
+      border-color: #fca5a5;
       color: #dc2626;
       font-size: 13px;
       font-weight: 800;
     }
-
     .recent-avatar svg {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       display: block;
     }
-
     .recent-text-col {
       min-width: 0;
       flex: 1;
     }
-
     .recent-title {
-      font-size: 13.5px;
+      font-size: 12.8px;
       font-weight: 700;
-      color: #111827;
-      line-height: 1.3;
+      color: #0f172a;
+      line-height: 1.25;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .recent-subtitle {
-      font-size: 12px;
+      font-size: 11.2px;
       font-weight: 400;
       color: #64748b;
-      line-height: 1.35;
+      line-height: 1.3;
       margin-top: 2px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
     .recent-user-right {
       display: flex;
-      align-items: center;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
       flex-shrink: 0;
     }
-
+    .sedang-online-tag {
+      font-size: 10px;
+      font-weight: 700;
+      color: #15803d;
+      background: linear-gradient(180deg, #f0fdf4 0%, #dcfce7 100%);
+      border: 1px solid #86efac;
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 2px 4px rgba(21, 128, 61, 0.14);
+    }
     .recent-time-box {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      font-size: 12px;
+      gap: 6px;
+      font-size: 11px;
       font-weight: 600;
       color: #475569;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
     }
-
     .belum-badge {
       display: inline-flex;
       align-items: center;
       gap: 6px;
       padding: 4px 8px;
       border-radius: 7px;
-      background: #fef2f2;
-      border: 1px solid #fecaca;
+      background: linear-gradient(180deg, #fff5f5 0%, #fee2e2 100%);
+      border: 1px solid #fca5a5;
       color: #b91c1c;
       font-size: 11px;
       font-weight: 700;
       white-space: nowrap;
+      box-shadow: 0 2px 5px rgba(185, 28, 28, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.85);
     }
-
     .status-dot {
       width: 8px;
       height: 8px;
@@ -333,76 +516,119 @@
       display: inline-block;
       flex-shrink: 0;
     }
-
     .status-dot.green {
-      background: #1de9b6;
+      background: #16a34a;
+      box-shadow: 0 0 0 2px rgba(22, 163, 74, 0.18);
     }
-
     .status-dot.red {
       background: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.16);
     }
-
     .recent-empty-box {
-      padding: 22px 18px;
+      padding: 20px 16px;
       font-size: 12.5px;
       line-height: 1.5;
       color: #64748b;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 1px dashed #cbd5e1;
     }
-
+    .card-footer-hint {
+      padding: 7px 16px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11px;
+      color: #64748b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    }
+    /* MODAL DETAIL MANUAL */
+    .mon-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+    .mon-modal-backdrop.is-open {
+      display: flex;
+    }
+    .mon-modal-box {
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      width: min(520px, 100%);
+      overflow: hidden;
+      box-shadow: 0 22px 48px rgba(15, 23, 42, 0.28);
+    }
+    .mon-modal-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .mon-modal-body {
+      padding: 14px 16px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #1e293b;
+    }
     @media (max-width: 1180px) {
       .beranda-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 14px;
       }
-
       .beranda-grid > section:last-child {
         grid-column: 1 / -1;
       }
     }
-
     @media (max-width: 760px) {
       .beranda-grid {
         grid-template-columns: 1fr;
         gap: 12px;
       }
-
       .beranda-grid > section:last-child {
         grid-column: auto;
       }
-
+      .da-card {
+        height: auto;
+        min-height: 360px;
+      }
       .beranda-wrap {
         padding: 2px 0 12px;
       }
-
       .da-card {
         border-radius: 10px;
       }
-
       .da-card-header {
-        padding: 13px 15px;
+        padding: 12px 14px;
       }
-
       .da-card-title {
-        font-size: 15px;
+        font-size: 14.5px;
       }
-
       .rating-card-body {
         padding: 15px;
       }
-
       .rating-score-big {
         font-size: 36px;
       }
-
       .recent-user-row {
         flex-direction: column;
         align-items: flex-start;
-        padding: 12px 15px;
+        padding: 10px 12px;
         gap: 6px;
       }
-
       .recent-user-right {
-        padding-left: 50px;
+        padding-left: 44px;
+        align-items: flex-start;
       }
     }
   </style>
@@ -411,68 +637,105 @@
   <div class="beranda-wrap">
     <div class="beranda-grid">
       <!-- KARTU 1: PERSENTASE PENGISIAN NILAI -->
-      <section class="da-card" aria-label="Persentase Pengisian Nilai">
+      <section class="da-card card-theme-nilai" aria-label="Persentase Pengisian Nilai">
         <div class="da-card-header">
           <h3 class="da-card-title">Pengisian Nilai</h3>
         </div>
         <div class="rating-card-body">
-          <div class="rating-summary-top">
-            <div class="rating-score-group">
-              <span id="berandaPersenBesar" class="rating-score-big">0%</span>
-              <span class="rating-star-gold" aria-hidden="true">&#9733;</span>
+          <div>
+            <div class="rating-summary-top">
+              <div class="rating-score-group">
+                <span id="berandaPersenBesar" class="rating-score-big">0%</span>
+                <span class="rating-star-gold" aria-hidden="true">&#9733;</span>
+              </div>
+              <div class="rating-trend-group">
+                <span id="berandaSelisihTuntas">0%</span>
+                <span class="trend-triangle-up" aria-hidden="true"></span>
+              </div>
             </div>
-            <div class="rating-trend-group">
-              <span id="berandaSelisihTuntas">0%</span>
-              <span class="trend-triangle-up" aria-hidden="true"></span>
-            </div>
+            <div id="berandaBarList" class="rating-bars-list"></div>
           </div>
-
-          <div id="berandaBarList" class="rating-bars-list"></div>
           <div id="berandaKeteranganPeriode" class="rating-empty-note"></div>
         </div>
       </section>
-
       <!-- KARTU 2: MAPEL YANG SEDANG DIISI WAKTU ONLINE -->
-      <section class="da-card" aria-label="Mapel Diisi Waktu Online">
+      <section class="da-card card-theme-online" id="kartuOnline" aria-label="Mapel Diisi Waktu Online">
         <div class="da-card-header">
-          <h3 class="da-card-title">Mapel Online</h3>
-          <span id="berandaJumlahOnline" class="card-count-pill pill-online">0</span>
+          <h3 class="da-card-title">
+            <span>Mapel Online</span>
+            <span id="berandaJumlahOnline" class="card-count-pill pill-online">0</span>
+          </h3>
+          <div class="card-header-right">
+            <button type="button" class="mon-btn-mini" id="btnModeOnline">Manual</button>
+            <button type="button" class="mon-btn-mini" id="btnSemuaOnline">Semua</button>
+          </div>
+        </div>
+        <div id="stripStatusOnline" class="online-status-strip is-offline">
+          <span class="status-dot" id="dotStripOnline" style="background:#94a3b8;"></span>
+          <span class="online-strip-text" id="teksStripOnline">Sedang tidak ada mapel yang online</span>
         </div>
         <div id="berandaMapelOnlineList" class="recent-users-body"></div>
+        <div class="card-footer-hint">
+          <span id="infoRotasiOnline">Berganti halus otomatis (5 nama)</span>
+          <span>Klik item untuk detail</span>
+        </div>
       </section>
-
       <!-- KARTU 3: MAPEL YANG BELUM PERNAH MENGISI NILAI -->
-      <section class="da-card" aria-label="Mapel Belum Pernah Mengisi Nilai">
+      <section class="da-card card-theme-belum" id="kartuBelum" aria-label="Mapel Belum Pernah Mengisi Nilai">
         <div class="da-card-header">
-          <h3 class="da-card-title">Mapel Belum Diisi</h3>
-          <span id="berandaJumlahBelum" class="card-count-pill pill-belum">0</span>
+          <h3 class="da-card-title">
+            <span>Mapel Belum Diisi</span>
+            <span id="berandaJumlahBelum" class="card-count-pill pill-belum">0</span>
+          </h3>
+          <div class="card-header-right">
+            <button type="button" class="mon-btn-mini" id="btnModeBelum">Manual</button>
+            <button type="button" class="mon-btn-mini" id="btnSemuaBelum">Semua</button>
+          </div>
         </div>
         <div id="berandaMapelBelumList" class="recent-users-body"></div>
+        <div class="card-footer-hint">
+          <span id="infoRotasiBelum">Berganti halus otomatis (5 nama)</span>
+          <span>Klik item untuk detail</span>
+        </div>
       </section>
     </div>
   </div>
-
+  <!-- MODAL DETAIL SAAT ITEM DIKLIK -->
+  <div class="mon-modal-backdrop" id="modalDetailBeranda">
+    <div class="mon-modal-box">
+      <div class="mon-modal-head">
+        <strong id="judulModalBeranda" style="font-size:14px;color:#0f172a;">Detail</strong>
+        <button type="button" class="mon-btn-mini" id="btnTutupModalBeranda">Tutup</button>
+      </div>
+      <div class="mon-modal-body" id="isiModalBeranda"></div>
+    </div>
+  </div>
   <script>
     const STORAGE_KEY = "db_nilai_asadiyah_v4";
     const LOG_ONLINE_KEY = "log_mapel_online_asadiyah_v1";
-
+    const VISIBLE_LIMIT = 5;
+    const ROTATE_MS = 3600;
+    const FADE_OUT_MS = 220;
     const AVATAR_SVGS = [
       `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#d9edf7"/><circle cx="20" cy="15" r="6.5" fill="#f1c29b"/><path d="M19.5 8.5c-4 0-6.5 2.6-6.5 6 1.5-.8 3.5-1.5 6.5-1.5 3 0 5 .7 6.5 1.5 0-3.4-2.5-6-6.5-6z" fill="#2c3e50"/><path d="M9 35c1.5-6.5 5.8-10 11-10s9.5 3.5 11 10" fill="#1e88e5"/></svg>`,
       `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#e8eaf6"/><circle cx="20" cy="15.5" r="6.2" fill="#e0ac84"/><path d="M12.5 15c0-4.8 3.2-8 7.5-8s7.5 3.2 7.5 8c0 2.2-.8 4.2-2.2 5.6-1-2.5-3.1-4.1-5.3-4.1-2.2 0-4.3 1.6-5.3 4.1-1.4-1.4-2.2-3.4-2.2-5.6z" fill="#3949ab"/><path d="M9.5 35c1.5-6.2 5.7-9.6 10.5-9.6s9 3.4 10.5 9.6" fill="#5c6bc0"/></svg>`,
       `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><circle cx="20" cy="20" r="20" fill="#e0f2f1"/><circle cx="20" cy="15.5" r="6.2" fill="#8d5524"/><path d="M13.5 13.5c0-3.8 2.8-6.5 6.5-6.5s6.5 2.7 6.5 6.5c-1.8-.9-4.1-1.4-6.5-1.4s-4.7.5-6.5 1.4z" fill="#1b263b"/><path d="M9.5 35c1.5-6.2 5.7-9.6 10.5-9.6s9 3.4 10.5 9.6" fill="#cfd8dc"/></svg>`
     ];
-
     let activeCtx = { tingkatan: "MA", tp: "2026/2027", semester: "GANJIL" };
-
+    let latestOnlineItems = [];
+    let latestBelumItems = [];
+    const rotState = {
+      online: { offset: 0, manual: false, paused: false, transitioning: false },
+      belum: { offset: 0, manual: false, paused: false, transitioning: false }
+    };
     function syncFrameHeight() {
       try {
         if (window.frameElement) {
-          const h = Math.max(380, document.documentElement.scrollHeight + 14);
+          const h = Math.max(475, document.documentElement.scrollHeight + 14);
           window.frameElement.style.minHeight = h + "px";
         }
       } catch (_) {}
     }
-
     function readCtxFromParent() {
       try {
         if (window.parent && window.parent !== window && window.parent.document) {
@@ -485,7 +748,6 @@
       } catch (_) {}
       return activeCtx;
     }
-
     function readDB() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
@@ -493,7 +755,6 @@
         return null;
       }
     }
-
     function readOnlineLog() {
       try {
         const parsed = JSON.parse(localStorage.getItem(LOG_ONLINE_KEY) || "{}");
@@ -502,13 +763,18 @@
         return {};
       }
     }
-
-    function writeOnlineLog(logObj) {
+    function writeOnlineLog(logObj, periodeKeyToSync = "") {
       try {
         localStorage.setItem(LOG_ONLINE_KEY, JSON.stringify(logObj));
+        if (periodeKeyToSync && window.parent && window.parent !== window) {
+          window.parent.postMessage({
+            type: "ONLINE_LOG_SAVED",
+            periodeKey: periodeKeyToSync,
+            logs: Array.isArray(logObj[periodeKeyToSync]) ? logObj[periodeKeyToSync] : []
+          }, "*");
+        }
       } catch (_) {}
     }
-
     function formatWaktuSingkat(dateObj = new Date()) {
       const bulan = ["JAN", "FEB", "MAR", "APR", "MEI", "JUN", "JUL", "AGT", "SEP", "OKT", "NOV", "DES"];
       const tgl = String(dateObj.getDate()).padStart(2, "0");
@@ -517,11 +783,9 @@
       const mnt = String(dateObj.getMinutes()).padStart(2, "0");
       return `${tgl} ${bln} ${jam}:${mnt}`;
     }
-
     function isNilaiTerisi(v) {
       return v !== "" && v !== null && v !== undefined && !Number.isNaN(Number(v));
     }
-
     function cekStatusMapelKelas(pData, kelas, mapel) {
       const cfg = pData?.kelasConfig?.[kelas] || {};
       const siswaList = Array.isArray(cfg.students) ? cfg.students : [];
@@ -541,17 +805,14 @@
       const selesai = siswaList.length > 0 && terisi === siswaList.length;
       return { terisi, total: siswaList.length, tuntas, selesai };
     }
-
     function kumpulkanMapelBelumDiisi(pData) {
       const kelasOrder = Array.isArray(pData.kelasOrder) ? pData.kelasOrder : [];
       const belumList = [];
-
       kelasOrder.forEach(kelas => {
         const cfg = pData.kelasConfig?.[kelas] || {};
         const siswaList = Array.isArray(cfg.students) ? cfg.students : [];
         const mapelList = Array.isArray(cfg.subjects) ? cfg.subjects : [];
         const jmlSiswa = siswaList.length;
-
         mapelList.forEach(mapel => {
           const st = cekStatusMapelKelas(pData, kelas, mapel);
           if (jmlSiswa > 0 && st.terisi === 0) {
@@ -563,10 +824,8 @@
           }
         });
       });
-
       return belumList;
     }
-
     function sinkronkanLogMapelOnline(periodeKey, pData) {
       const isOnline = typeof navigator !== "undefined" ? Boolean(navigator.onLine) : true;
       const logAll = readOnlineLog();
@@ -577,7 +836,6 @@
       const kelasOrder = Array.isArray(pData.kelasOrder) ? pData.kelasOrder : [];
       const nowStr = formatWaktuSingkat(new Date());
       let changed = false;
-
       kelasOrder.forEach(kelas => {
         const cfg = pData.kelasConfig?.[kelas] || {};
         const mapelList = Array.isArray(cfg.subjects) ? cfg.subjects : [];
@@ -585,7 +843,6 @@
           const st = cekStatusMapelKelas(pData, kelas, mapel);
           const itemKey = `${kelas}__${mapel}`;
           const existingIdx = listPeriode.findIndex(entry => entry.key === itemKey);
-
           if (st.selesai) {
             if (existingIdx !== -1) {
               listPeriode.splice(existingIdx, 1);
@@ -593,7 +850,6 @@
             }
             return;
           }
-
           if (st.terisi > 0) {
             if (existingIdx === -1) {
               listPeriode.unshift({
@@ -622,7 +878,6 @@
           }
         });
       });
-
       const validKeys = new Set();
       kelasOrder.forEach(kelas => {
         const mapelList = Array.isArray(pData.kelasConfig?.[kelas]?.subjects)
@@ -630,7 +885,6 @@
           : [];
         mapelList.forEach(mapel => validKeys.add(`${kelas}__${mapel}`));
       });
-
       const filtered = listPeriode.filter(entry => {
         if (!validKeys.has(entry.key)) {
           changed = true;
@@ -639,15 +893,190 @@
         const st = cekStatusMapelKelas(pData, entry.kelas, entry.mapel);
         return !st.selesai && st.terisi > 0;
       });
-
       logAll[periodeKey] = filtered;
       if (changed) {
-        writeOnlineLog(logAll);
+        writeOnlineLog(logAll, periodeKey);
       }
-
       return filtered.filter(item => item.onlineSaatInput !== false);
     }
-
+    function getSlice5(list, offset) {
+      if (!Array.isArray(list) || list.length === 0) return [];
+      if (list.length <= VISIBLE_LIMIT) return [...list];
+      const hasil = [];
+      for (let i = 0; i < VISIBLE_LIMIT; i++) {
+        hasil.push(list[(offset + i) % list.length]);
+      }
+      return hasil;
+    }
+    function bukaDetailModal(item, tipe) {
+      const modal = document.getElementById("modalDetailBeranda");
+      const judul = document.getElementById("judulModalBeranda");
+      const isi = document.getElementById("isiModalBeranda");
+      if (!modal || !judul || !isi) return;
+      judul.textContent = tipe === "online"
+        ? `Detail Mapel Online — ${item.mapel}`
+        : `Detail Mapel Belum Diisi — ${item.mapel}`;
+      isi.innerHTML = tipe === "online"
+        ? `
+          <div><strong>Status:</strong> <span class="sedang-online-tag">Sedang Online</span></div>
+          <div><strong>Mata Pelajaran:</strong> ${item.mapel}</div>
+          <div><strong>Kelas:</strong> ${item.kelas}</div>
+          <div><strong>Periode:</strong> ${activeCtx.tingkatan} | ${activeCtx.tp} — ${activeCtx.semester}</div>
+          <div><strong>Progres Nilai:</strong> ${item.terisi}/${item.total} siswa</div>
+          <div><strong>Waktu Tercatat:</strong> ${item.waktu || "-"}</div>
+        `
+        : `
+          <div><strong>Status:</strong> <span style="color:#b91c1c;font-weight:700;">Belum Pernah Mengisi Nilai</span></div>
+          <div><strong>Mata Pelajaran:</strong> ${item.mapel}</div>
+          <div><strong>Kelas:</strong> ${item.kelas}</div>
+          <div><strong>Periode:</strong> ${activeCtx.tingkatan} | ${activeCtx.tp} — ${activeCtx.semester}</div>
+          <div><strong>Progres Nilai:</strong> 0/${item.totalSiswa} siswa</div>
+        `;
+      modal.classList.add("is-open");
+    }
+    function updateHeaderOnlineBanner() {
+      const strip = document.getElementById("stripStatusOnline");
+      const dot = document.getElementById("dotStripOnline");
+      const teks = document.getElementById("teksStripOnline");
+      const count = latestOnlineItems.length;
+      if (count > 0) {
+        const namaMapelUnik = [...new Set(latestOnlineItems.map(i => i.mapel).filter(Boolean))];
+        const daftarRingkas = namaMapelUnik.slice(0, 3).join(", ") + (namaMapelUnik.length > 3 ? ", ..." : "");
+        strip?.classList.remove("is-offline");
+        strip?.classList.add("is-online");
+        if (dot) dot.style.background = "#16a34a";
+        if (teks) teks.textContent = `Sedang Online • Mapel: ${daftarRingkas}`;
+      } else {
+        strip?.classList.remove("is-online");
+        strip?.classList.add("is-offline");
+        if (dot) dot.style.background = "#94a3b8";
+        if (teks) teks.textContent = "Sedang tidak ada mapel yang online saat ini";
+      }
+    }
+    function renderDaftarOnline(animateSlide = false) {
+      const listEl = document.getElementById("berandaMapelOnlineList");
+      const jmlOnlineEl = document.getElementById("berandaJumlahOnline");
+      const infoEl = document.getElementById("infoRotasiOnline");
+      const st = rotState.online;
+      if (jmlOnlineEl) jmlOnlineEl.textContent = String(latestOnlineItems.length);
+      updateHeaderOnlineBanner();
+      if (!listEl) return;
+      listEl.classList.toggle("is-manual", st.manual);
+      if (!latestOnlineItems.length) {
+        listEl.innerHTML = `
+          <div class="recent-empty-box">
+            <strong>Sedang tidak ada mapel yang online.</strong> Tidak ada mapel online yang sedang berjalan pada ${activeCtx.tingkatan} | ${activeCtx.tp} — ${activeCtx.semester}.
+          </div>
+        `;
+        if (infoEl) infoEl.textContent = "Tidak ada mapel online";
+        return;
+      }
+      const itemsRender = st.manual ? latestOnlineItems : getSlice5(latestOnlineItems, st.offset);
+      listEl.innerHTML = itemsRender.map((item, idx) => {
+        const avatarSvg = AVATAR_SVGS[idx % AVATAR_SVGS.length];
+        const animCls = animateSlide && !st.manual ? " soft-enter" : "";
+        const delayStyle = animateSlide && !st.manual ? `style="animation-delay:${idx * 70}ms;"` : "";
+        return `
+          <div class="recent-user-row${animCls}" ${delayStyle} title="Klik untuk melihat detail ${item.mapel}">
+            <div class="recent-user-left">
+              <div class="recent-avatar" aria-hidden="true">${avatarSvg}</div>
+              <div class="recent-text-col">
+                <div class="recent-title">${item.mapel}</div>
+                <div class="recent-subtitle">${item.kelas} • ${activeCtx.tingkatan} (${activeCtx.tp} ${activeCtx.semester}) — ${item.terisi}/${item.total} siswa</div>
+              </div>
+            </div>
+            <div class="recent-user-right">
+              <span class="sedang-online-tag">Sedang Online</span>
+              <div class="recent-time-box">
+                <span class="status-dot green"></span>
+                <span>${item.waktu}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join("");
+      listEl.querySelectorAll(".recent-user-row").forEach((rowEl, idx) => {
+        rowEl.addEventListener("click", () => {
+          const targetItem = itemsRender[idx];
+          if (targetItem) bukaDetailModal(targetItem, "online");
+        });
+      });
+      if (infoEl) {
+        infoEl.textContent = st.manual
+          ? `Mode Manual (${latestOnlineItems.length} nama)`
+          : `Berganti halus otomatis • ${Math.min(VISIBLE_LIMIT, latestOnlineItems.length)}/${latestOnlineItems.length} nama`;
+      }
+    }
+    function renderDaftarBelum(animateSlide = false) {
+      const belumListEl = document.getElementById("berandaMapelBelumList");
+      const jmlBelumEl = document.getElementById("berandaJumlahBelum");
+      const infoEl = document.getElementById("infoRotasiBelum");
+      const st = rotState.belum;
+      if (jmlBelumEl) jmlBelumEl.textContent = String(latestBelumItems.length);
+      if (!belumListEl) return;
+      belumListEl.classList.toggle("is-manual", st.manual);
+      if (!latestBelumItems.length) {
+        belumListEl.innerHTML = `
+          <div class="recent-empty-box">
+            Semua mapel pada ${activeCtx.tingkatan} | ${activeCtx.tp} — ${activeCtx.semester} sudah memiliki nilai masuk (atau belum ada siswa terdaftar).
+          </div>
+        `;
+        if (infoEl) infoEl.textContent = "0 item";
+        return;
+      }
+      const itemsRender = st.manual ? latestBelumItems : getSlice5(latestBelumItems, st.offset);
+      belumListEl.innerHTML = itemsRender.map((item, idx) => {
+        const animCls = animateSlide && !st.manual ? " soft-enter" : "";
+        const delayStyle = animateSlide && !st.manual ? `style="animation-delay:${idx * 70}ms;"` : "";
+        return `
+          <div class="recent-user-row${animCls}" ${delayStyle} title="Klik untuk melihat detail ${item.mapel}">
+            <div class="recent-user-left">
+              <div class="recent-avatar belum-avatar" aria-hidden="true">!</div>
+              <div class="recent-text-col">
+                <div class="recent-title">${item.mapel}</div>
+                <div class="recent-subtitle">${item.kelas} • ${activeCtx.tingkatan} (${activeCtx.tp} ${activeCtx.semester})</div>
+              </div>
+            </div>
+            <div class="recent-user-right">
+              <span class="belum-badge">
+                <span class="status-dot red"></span>
+                <span>0/${item.totalSiswa} siswa</span>
+              </span>
+            </div>
+          </div>
+        `;
+      }).join("");
+      belumListEl.querySelectorAll(".recent-user-row").forEach((rowEl, idx) => {
+        rowEl.addEventListener("click", () => {
+          const targetItem = itemsRender[idx];
+          if (targetItem) bukaDetailModal(targetItem, "belum");
+        });
+      });
+      if (infoEl) {
+        infoEl.textContent = st.manual
+          ? `Mode Manual (${latestBelumItems.length} nama)`
+          : `Berganti halus otomatis • ${Math.min(VISIBLE_LIMIT, latestBelumItems.length)}/${latestBelumItems.length} nama`;
+      }
+    }
+    function putarHalus(tipe) {
+      const isOnline = tipe === "online";
+      const st = isOnline ? rotState.online : rotState.belum;
+      const list = isOnline ? latestOnlineItems : latestBelumItems;
+      const listEl = document.getElementById(isOnline ? "berandaMapelOnlineList" : "berandaMapelBelumList");
+      if (st.manual || st.paused || st.transitioning || list.length <= VISIBLE_LIMIT || !listEl) return;
+      st.transitioning = true;
+      listEl.classList.add("is-fading");
+      setTimeout(() => {
+        st.offset = (st.offset + 1) % list.length;
+        if (isOnline) {
+          renderDaftarOnline(true);
+        } else {
+          renderDaftarBelum(true);
+        }
+        listEl.classList.remove("is-fading");
+        st.transitioning = false;
+      }, FADE_OUT_MS);
+    }
     function renderBeranda() {
       const ctx = readCtxFromParent();
       const periodeKey = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}`;
@@ -663,12 +1092,10 @@
             kelasConfig: {},
             nilai: {}
           };
-
       const kelasOrder = Array.isArray(pData.kelasOrder) ? pData.kelasOrder : [];
       let totalSelSemua = 0;
       let terisiSelSemua = 0;
       let tuntasSelSemua = 0;
-
       const kelasStats = kelasOrder.map(kelas => {
         const cfg = pData.kelasConfig?.[kelas] || {};
         const siswaList = Array.isArray(cfg.students) ? cfg.students : [];
@@ -677,7 +1104,6 @@
         const totalKelas = siswaList.length * mapelList.length;
         let terisiKelas = 0;
         let tuntasKelas = 0;
-
         siswaList.forEach(nama => {
           mapelList.forEach(mapel => {
             const v = pData.nilai?.[kelas]?.[nama]?.[mapel];
@@ -687,25 +1113,20 @@
             }
           });
         });
-
         totalSelSemua += totalKelas;
         terisiSelSemua += terisiKelas;
         tuntasSelSemua += tuntasKelas;
         const persen = totalKelas > 0 ? Math.round((terisiKelas / totalKelas) * 100) : 0;
         return { kelas, persen, terisi: terisiKelas, total: totalKelas };
       });
-
       const persenTotal = totalSelSemua > 0 ? Math.round((terisiSelSemua / totalSelSemua) * 100) : 0;
       const persenTuntas = terisiSelSemua > 0 ? Math.round((tuntasSelSemua / terisiSelSemua) * 100) : 0;
-
       const besarEl = document.getElementById("berandaPersenBesar");
       const selisihEl = document.getElementById("berandaSelisihTuntas");
       const barListEl = document.getElementById("berandaBarList");
       const ketEl = document.getElementById("berandaKeteranganPeriode");
-
       if (besarEl) besarEl.textContent = `${persenTotal}%`;
       if (selisihEl) selisihEl.textContent = `${persenTuntas}%`;
-
       if (barListEl) {
         if (!kelasStats.length) {
           barListEl.innerHTML = `
@@ -727,112 +1148,81 @@
           `).join("");
         }
       }
-
       if (ketEl) {
         ketEl.textContent = `${ctx.tingkatan} | ${ctx.tp} — ${ctx.semester} • ${terisiSelSemua}/${totalSelSemua} nilai masuk (${persenTuntas}% tuntas KKM)`;
       }
-
-      const activeOnlineItems = sinkronkanLogMapelOnline(periodeKey, pData);
-      const listEl = document.getElementById("berandaMapelOnlineList");
-      const jmlOnlineEl = document.getElementById("berandaJumlahOnline");
-      if (jmlOnlineEl) jmlOnlineEl.textContent = String(activeOnlineItems.length);
-
-      if (listEl) {
-        if (!activeOnlineItems.length) {
-          listEl.innerHTML = `
-            <div class="recent-empty-box">
-              Tidak ada mapel online yang sedang berjalan pada ${ctx.tingkatan} | ${ctx.tp} — ${ctx.semester}. Mapel yang sudah selesai terisi akan otomatis hilang dari daftar.
-            </div>
-          `;
-        } else {
-          listEl.innerHTML = activeOnlineItems.map((item, idx) => {
-            const avatarSvg = AVATAR_SVGS[idx % AVATAR_SVGS.length];
-            const dotClass = item.terisi > 0 ? "green" : "red";
-            return `
-              <div class="recent-user-row">
-                <div class="recent-user-left">
-                  <div class="recent-avatar" aria-hidden="true">${avatarSvg}</div>
-                  <div class="recent-text-col">
-                    <div class="recent-title">${item.mapel}</div>
-                    <div class="recent-subtitle">${item.kelas} • ${ctx.tingkatan} (${ctx.tp} ${ctx.semester}) — ${item.terisi}/${item.total} siswa</div>
-                  </div>
-                </div>
-                <div class="recent-user-right">
-                  <div class="recent-time-box">
-                    <span class="status-dot ${dotClass}"></span>
-                    <span>${item.waktu}</span>
-                  </div>
-                </div>
-              </div>
-            `;
-          }).join("");
-        }
-      }
-
-      const belumItems = kumpulkanMapelBelumDiisi(pData);
-      const belumListEl = document.getElementById("berandaMapelBelumList");
-      const jmlBelumEl = document.getElementById("berandaJumlahBelum");
-      if (jmlBelumEl) jmlBelumEl.textContent = String(belumItems.length);
-
-      if (belumListEl) {
-        if (!kelasOrder.length) {
-          belumListEl.innerHTML = `
-            <div class="recent-empty-box">
-              Belum ada data kelas pada ${ctx.tingkatan} | ${ctx.tp} — ${ctx.semester}.
-            </div>
-          `;
-        } else if (!belumItems.length) {
-          belumListEl.innerHTML = `
-            <div class="recent-empty-box">
-              Semua mapel pada ${ctx.tingkatan} | ${ctx.tp} — ${ctx.semester} sudah memiliki nilai masuk (atau belum ada siswa terdaftar).
-            </div>
-          `;
-        } else {
-          belumListEl.innerHTML = belumItems.map(item => `
-            <div class="recent-user-row">
-              <div class="recent-user-left">
-                <div class="recent-avatar belum-avatar" aria-hidden="true">!</div>
-                <div class="recent-text-col">
-                  <div class="recent-title">${item.mapel}</div>
-                  <div class="recent-subtitle">${item.kelas} • ${ctx.tingkatan} (${ctx.tp} ${ctx.semester})</div>
-                </div>
-              </div>
-              <div class="recent-user-right">
-                <span class="belum-badge">
-                  <span class="status-dot red"></span>
-                  <span>0/${item.totalSiswa} siswa</span>
-                </span>
-              </div>
-            </div>
-          `).join("");
-        }
-      }
-
+      latestOnlineItems = sinkronkanLogMapelOnline(periodeKey, pData);
+      latestBelumItems = kumpulkanMapelBelumDiisi(pData);
+      renderDaftarOnline(false);
+      renderDaftarBelum(false);
       requestAnimationFrame(syncFrameHeight);
     }
-
+    setInterval(() => {
+      putarHalus("online");
+      putarHalus("belum");
+    }, ROTATE_MS);
+    const kOnline = document.getElementById("kartuOnline");
+    const kBelum = document.getElementById("kartuBelum");
+    kOnline?.addEventListener("mouseenter", () => { rotState.online.paused = true; });
+    kOnline?.addEventListener("mouseleave", () => { rotState.online.paused = false; });
+    kBelum?.addEventListener("mouseenter", () => { rotState.belum.paused = true; });
+    kBelum?.addEventListener("mouseleave", () => { rotState.belum.paused = false; });
+    const btnModeOnline = document.getElementById("btnModeOnline");
+    btnModeOnline?.addEventListener("click", () => {
+      rotState.online.manual = !rotState.online.manual;
+      btnModeOnline.classList.toggle("is-active", rotState.online.manual);
+      btnModeOnline.textContent = rotState.online.manual ? "Auto" : "Manual";
+      renderDaftarOnline(false);
+    });
+    const btnSemuaOnline = document.getElementById("btnSemuaOnline");
+    btnSemuaOnline?.addEventListener("click", () => {
+      rotState.online.manual = true;
+      btnModeOnline?.classList.add("is-active");
+      if (btnModeOnline) btnModeOnline.textContent = "Auto";
+      renderDaftarOnline(false);
+    });
+    const btnModeBelum = document.getElementById("btnModeBelum");
+    btnModeBelum?.addEventListener("click", () => {
+      rotState.belum.manual = !rotState.belum.manual;
+      btnModeBelum.classList.toggle("is-active", rotState.belum.manual);
+      btnModeBelum.textContent = rotState.belum.manual ? "Auto" : "Manual";
+      renderDaftarBelum(false);
+    });
+    const btnSemuaBelum = document.getElementById("btnSemuaBelum");
+    btnSemuaBelum?.addEventListener("click", () => {
+      rotState.belum.manual = true;
+      btnModeBelum?.classList.add("is-active");
+      if (btnModeBelum) btnModeBelum.textContent = "Auto";
+      renderDaftarBelum(false);
+    });
+    document.getElementById("btnTutupModalBeranda")?.addEventListener("click", () => {
+      document.getElementById("modalDetailBeranda")?.classList.remove("is-open");
+    });
+    document.getElementById("modalDetailBeranda")?.addEventListener("click", (e) => {
+      if (e.target.id === "modalDetailBeranda") {
+        e.currentTarget.classList.remove("is-open");
+      }
+    });
     window.addEventListener("message", function (event) {
       if (event?.data?.type === "BERANDA_SYNC") {
         if (event.data.tingkatan) activeCtx.tingkatan = event.data.tingkatan;
         if (event.data.tp) activeCtx.tp = event.data.tp;
         if (event.data.semester) activeCtx.semester = event.data.semester;
+        rotState.online.offset = 0;
+        rotState.belum.offset = 0;
         renderBeranda();
       }
     });
-
     window.addEventListener("storage", function (event) {
       if (event.key === STORAGE_KEY || event.key === LOG_ONLINE_KEY) {
         renderBeranda();
       }
     });
-
     window.addEventListener("resize", function () {
       requestAnimationFrame(syncFrameHeight);
     });
-
     window.addEventListener("online", renderBeranda);
     window.addEventListener("offline", renderBeranda);
-
     renderBeranda();
   </script>
 </body>
