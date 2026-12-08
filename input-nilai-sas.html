@@ -1436,6 +1436,7 @@
         `;
         const inp = tr.querySelector("input.nilai-input");
         inp.addEventListener("input", function () {
+          frameState.nilaiMap[nama] = inp.value === "" ? "" : Number(inp.value);
           updateRowStatus(inp, kkm);
         });
         inp.addEventListener("keydown", onNilaiKeyDown);
@@ -1459,7 +1460,13 @@
       requestAnimationFrame(laporkanTinggiKeParent);
       if (window.parent && window.parent !== window) {
         try {
-          window.parent.postMessage({ type: "INPUT_NILAI_KELAS_CHANGE", kelas }, "*");
+          window.parent.postMessage({
+            type: "INPUT_NILAI_KELAS_CHANGE",
+            kelas,
+            tingkatan: frameState.tingkatan,
+            tp: frameState.tp,
+            semester: frameState.semester
+          }, "*");
         } catch (_) {}
       }
       if (previewVisible) {
@@ -1477,7 +1484,14 @@
       }
       if (window.parent && window.parent !== window) {
         try {
-          window.parent.postMessage({ type: "INPUT_NILAI_MAPEL_CHANGE", kelas, mapel }, "*");
+          window.parent.postMessage({
+            type: "INPUT_NILAI_MAPEL_CHANGE",
+            kelas,
+            mapel,
+            tingkatan: frameState.tingkatan,
+            tp: frameState.tp,
+            semester: frameState.semester
+          }, "*");
         } catch (_) {}
       }
       if (previewVisible) {
@@ -1524,6 +1538,10 @@
       }
       const mapel = byId("selMapelInput")?.value || "";
       const kkm = Number(byId("inputKKM")?.value || 70);
+      frameState.kelas = kelas;
+      frameState.mapel = mapel;
+      frameState.kkm = kkm;
+
       const siswaList = Array.isArray(frameState.students) ? frameState.students : [];
       const rows = document.querySelectorAll("#tbodyInput tr");
       const entries = [];
@@ -1557,6 +1575,16 @@
           };
         }
         const pData = db.periodes[pKey];
+        if (!pData.kelasConfig || typeof pData.kelasConfig !== "object") pData.kelasConfig = {};
+        if (!pData.kelasConfig[kelas]) {
+          pData.kelasConfig[kelas] = {
+            kkm,
+            subjects: Array.isArray(frameState.subjects) ? [...frameState.subjects] : [...(MAPEL_DEFAULT_TINGKATAN[tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
+            students: [...siswaList]
+          };
+        } else {
+          pData.kelasConfig[kelas].kkm = kkm;
+        }
         if (!pData.nilai || typeof pData.nilai !== "object") pData.nilai = {};
         if (!pData.nilai[kelas] || typeof pData.nilai[kelas] !== "object") pData.nilai[kelas] = {};
         if (!frameState.nilaiMap || typeof frameState.nilaiMap !== "object") frameState.nilaiMap = {};
@@ -1623,7 +1651,15 @@
         localStorage.setItem(LOG_KEY, JSON.stringify(logList.slice(0, 80)));
       } catch (_) {}
 
-      if (window.parent && window.parent !== window) {
+      const now = new Date();
+      const jam = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit"
+      });
+
+      const hasParent = Boolean(window.parent && window.parent !== window);
+      if (hasParent) {
         try {
           window.parent.postMessage({
             type: "INPUT_NILAI_SAVE",
@@ -1647,12 +1683,13 @@
         setTimeout(renderRekapPreview, 120);
       }
 
-      const now = new Date();
-      const jam = now.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit"
-      });
+      if (hasParent && APPS_SCRIPT_URL) {
+        setPesanSimpanNilai(
+          `Tersimpan & disinkronkan: nilai ${mapel || "-"} (${kelas}) pada pukul ${jam}.`,
+          "sukses"
+        );
+        return;
+      }
 
       if (!APPS_SCRIPT_URL) {
         setPesanSimpanNilai(
@@ -1888,6 +1925,9 @@
       db.lastSaved = jam;
       try {
         localStorage.setItem(DB_KEY, JSON.stringify(db));
+        if (window.parent && window.parent !== window && window.parent.appDB) {
+          window.parent.appDB = db;
+        }
       } catch (_) {}
       const sumatifPayload = {
         sumatifKey: sKey,
@@ -1906,10 +1946,12 @@
         ...sumatifPayload,
         updatedAt: jam
       });
-      try {
-        if (window.parent && window.parent !== window) {
+      const hasParent = Boolean(window.parent && window.parent !== window);
+      if (hasParent) {
+        try {
           window.parent.postMessage({
-            type: "REKAP_TTD_UPDATED",
+            type: "SUMATIF_SAVED",
+            sumatifPayload,
             periodeKey: pKey,
             tingkatan,
             tp,
@@ -1918,8 +1960,17 @@
             ttd: pData.ttdPerKelas[kelas],
             lastSaved: jam
           }, "*");
-        }
-      } catch (_) {}
+          if (APPS_SCRIPT_URL) {
+            simpanSumatifLocal(sKey, {
+              ...sumatifPayload,
+              updatedAt: jam,
+              serverSyncedAt: jam
+            });
+            setNotifNip(`Tersimpan & disinkronkan ke server (${jam})`, "sukses");
+            return;
+          }
+        } catch (_) {}
+      }
       if (!APPS_SCRIPT_URL) {
         setNotifNip(`Tersimpan lokal (${jam}) — URL server kosong`, "draft");
         return;
