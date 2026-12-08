@@ -1232,13 +1232,13 @@
 
     function muatUlangSnapshotLokal() {
       const latest = bacaDBSnapshot();
-      appDB.periodes = { ...(latest.periodes || {}), ...(appDB.periodes || {}) };
+      appDB.periodes = mergePeriodesData(latest.periodes || {}, appDB.periodes || {});
       appDB.analisis = mergeAnalisisData(latest.analisis || {}, appDB.analisis || {});
       if (latest.lastSaved) {
         appDB.lastSaved = latest.lastSaved;
       }
       if (latest.logoKop && typeof latest.logoKop === "object") {
-        appDB.logoKop = { ...appDB.logoKop, ...latest.logoKop };
+        appDB.logoKop = { ...(latest.logoKop || {}), ...(appDB.logoKop || {}) };
       }
     }
 
@@ -1540,20 +1540,26 @@
       } catch (_) {}
     }
 
-    function notifyAnalisisFrame() {
+    function notifyAnalisisFrame(extraPayload = {}) {
       const frame = byId("analisisFrame");
-      if (frame && frame.contentWindow) {
-        try {
-          frame.contentWindow.postMessage({
-            type: "ANALISIS_SYNC",
-            tingkatan: getTingkatan(),
-            tp: getTP(),
-            semester: getSemester(),
-            kelas: getActiveKelasValue(),
-            mapel: getActiveMapelValue()
-          }, "*");
-        } catch (_) {}
-      }
+      if (!frame || !frame.contentWindow) return;
+      muatUlangSnapshotLokal();
+      try {
+        frame.contentWindow.postMessage({
+          type: "ANALISIS_SYNC",
+          tingkatan: getTingkatan(),
+          tp: getTP(),
+          semester: getSemester(),
+          kelas: getActiveKelasValue(),
+          mapel: getActiveMapelValue(),
+          db: {
+            periodes: appDB.periodes || {},
+            analisis: appDB.analisis || {},
+            logoKop: appDB.logoKop || {}
+          },
+          ...extraPayload
+        }, "*");
+      } catch (_) {}
     }
 
     function notifyBerandaFrame() {
@@ -2553,6 +2559,30 @@
       }
     }
 
+    async function pushSumatifToCloud(sumatifPayload) {
+      if (!APPS_SCRIPT_URL || !sumatifPayload) return;
+      setSyncBadge("Menyimpan sumatif...");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_sumatif",
+            sumatifPayload,
+            lastSaved: appDB.lastSaved || ""
+          })
+        });
+        const json = await res.json();
+        if (json && json.ok) {
+          setSyncBadge(`Sumatif Sinkron • ${appDB.lastSaved || "OK"}`, false);
+        } else {
+          setSyncBadge("Sumatif tersimpan lokal", true);
+        }
+      } catch (_) {
+        setSyncBadge("Sumatif tersimpan lokal", true);
+      }
+    }
+
     async function pushOnlineLogToCloud(periodeKey, logs) {
       if (!APPS_SCRIPT_URL || !periodeKey) return;
       try {
@@ -2638,6 +2668,18 @@
         }
       } else if (msg.type === "ONLINE_LOG_SAVED" && msg.periodeKey && Array.isArray(msg.logs)) {
         pushOnlineLogToCloud(msg.periodeKey, msg.logs);
+      } else if (msg.type === "SUMATIF_SAVED" && msg.sumatifPayload) {
+        saveAppDB(true, false);
+        pushSumatifToCloud(msg.sumatifPayload);
+      } else if (msg.type === "BERANDA_UPDATED") {
+        muatUlangSnapshotLokal();
+        if (msg.periodeKey && appDB.periodes?.[msg.periodeKey]) {
+          saveAppDB(true, true, msg.periodeKey);
+        } else {
+          saveAppDB(true, false);
+        }
+        notifyInputNilaiFrame(getActiveKelasValue(), aktifMapelTerpilih);
+        notifyAnalisisFrame();
       } else if (msg.type === "BERANDA_RESIZE") {
         setFrameHeight("berandaFrame", msg.height);
       }
