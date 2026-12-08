@@ -19,7 +19,7 @@
       --ctrl-h: clamp(34px, 3vw, 38px);
       --pad-card: clamp(10px, 1.2vw, 14px);
     }
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       font-family: Arial, Helvetica, sans-serif;
     }
@@ -102,7 +102,7 @@
       background: rgba(255, 255, 255, 0.3);
     }
 
-    /* PANEL KONTROL 2 SISI DINAMIS: KIRI 4 INPUT, KANAN 3 INPUT (TIDAK DICETAK) */
+    /* PANEL KONTROL 2 SISI DINAMIS */
     .analisis-toolbar {
       display: flex;
       flex-direction: column;
@@ -168,8 +168,6 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-
-    /* SEMBUNYIKAN SELECT ASLI NAMUN TETAP AKTIF SEBAGAI SUMBER DATA */
     .analisis-field select.native-select-hidden {
       position: absolute;
       opacity: 0;
@@ -178,7 +176,7 @@
       height: 1px;
     }
 
-    /* DROPDOWN KUSTOM DINAMIS & RINGKAS */
+    /* DROPDOWN KUSTOM DINAMIS */
     .custom-dd {
       position: relative;
       width: 100%;
@@ -266,7 +264,6 @@
     .custom-dd.is-open .custom-dd-arrow {
       transform: rotate(180deg);
     }
-
     .custom-dd-menu {
       position: absolute;
       top: calc(100% + 4px);
@@ -277,6 +274,7 @@
       z-index: 90;
       max-height: 195px;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       padding: 5px;
       border-radius: 12px;
       background: rgba(15, 23, 42, 0.96);
@@ -330,7 +328,7 @@
       box-shadow: 0 0 0 1.5px rgba(249, 115, 22, 0.55);
     }
 
-    /* INPUT ANGKA & TEKS DINAMIS */
+    /* INPUT ANGKA & TEKS */
     .analisis-field input[type="number"],
     .analisis-field input[type="text"] {
       width: 100%;
@@ -1188,10 +1186,10 @@
 
   <div class="analisis-wrap">
     <div class="analisis-sheet" id="sheetAnalisis">
-      <!-- PANEL KONTROL 2 SISI DINAMIS: KIRI 4 INPUT, KANAN 3 INPUT (TIDAK DICETAK) -->
+      <!-- PANEL KONTROL 2 SISI DINAMIS -->
       <div class="analisis-toolbar no-print">
         <div class="analisis-sides-grid">
-          <!-- SISI KIRI: 4 INPUT -->
+          <!-- SISI KIRI -->
           <div class="analisis-side-card">
             <div class="analisis-field">
               <label for="pilihKelasAnalisis">Kelas</label>
@@ -1249,7 +1247,7 @@
             </div>
           </div>
 
-          <!-- SISI KANAN: 3 INPUT -->
+          <!-- SISI KANAN -->
           <div class="analisis-side-card">
             <div class="analisis-field">
               <label for="inputNamaKepsek">Kepala Madrasah</label>
@@ -1278,7 +1276,7 @@
 
       <!-- KOP -->
       <div class="analisis-kop">
-        <img src="./logoaser.jpg" alt="Logo Madrasah" class="analisis-kop-logo" />
+        <img src="./logoaser.jpg" alt="Logo Madrasah" class="analisis-kop-logo" id="kopLogoAnalisis" />
         <div class="analisis-kop-teks">
           <div class="analisis-kop-judul" id="analisisJudulPenilaian">ANALISIS SUMATIF 1</div>
           <div class="analisis-kop-sekolah" id="analisisNamaMadrasah">MTs. AS'ADIYAH ERENG-ERENG</div>
@@ -1377,6 +1375,8 @@
 
   <script>
     (function () {
+      const DB_KEY = "db_nilai_asadiyah_v4";
+      const PILIHAN_AKTIF_STORAGE_KEY = "analisis_pilihan_aktif_v1";
       const NAMA_TINGKATAN = {
         MA: "MA. AS'ADIYAH ERENG-ERENG",
         MTs: "MTs. AS'ADIYAH ERENG-ERENG"
@@ -1403,7 +1403,6 @@
         { bg: "#fbcfe8", color: "#831843" },
         { bg: "#c7d2fe", color: "#312e81" }
       ];
-      const PILIHAN_AKTIF_STORAGE_KEY = "analisis_pilihan_aktif_v1";
 
       let state = {
         tingkatan: "MA",
@@ -1423,6 +1422,14 @@
 
       function byId(id) {
         return document.getElementById(id);
+      }
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
       function getPeriodeKey() {
         return `${state.tingkatan}__${state.tp}__${state.semester}`;
@@ -1479,7 +1486,6 @@
           if (trig) trig.setAttribute("aria-expanded", "false");
         });
       }
-
       function sinkronkanTampilanCustomDropdown(selectId) {
         const sel = byId(selectId);
         const wrapper = document.querySelector(`.custom-dd[data-select-id="${selectId}"]`);
@@ -1496,11 +1502,9 @@
           dotEl.style.background = palet.color;
         }
       }
-
       function sinkronkanSemuaCustomDropdown() {
         ["pilihKelasAnalisis", "pilihMapelAnalisis", "pilihJenisAnalisis"].forEach(sinkronkanTampilanCustomDropdown);
       }
-
       function isiOpsiMenuCustomDropdown(wrapper) {
         if (!wrapper) return;
         const selectId = wrapper.dataset.selectId;
@@ -1583,7 +1587,9 @@
           if (arahkanFokus) {
             const targetSelect = !kelasAktif ? selKelas : selMapel;
             if (targetSelect) {
-              targetSelect.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              try {
+                targetSelect.scrollIntoView({ behavior: "smooth", block: "nearest" });
+              } catch (_) {}
             }
           }
           return false;
@@ -1594,17 +1600,59 @@
       }
 
       function bacaDB() {
+        let localDb = { periodes: {}, analisis: {}, logoKop: {} };
         try {
-          return JSON.parse(localStorage.getItem("db_nilai_asadiyah_v4") || "null");
-        } catch (_) {
-          return null;
-        }
+          const raw = localStorage.getItem(DB_KEY) || "";
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed && typeof parsed === "object") {
+            localDb = parsed;
+          }
+        } catch (_) {}
+
+        try {
+          if (window.parent && window.parent !== window && window.parent.appDB && typeof window.parent.appDB === "object") {
+            const parentDb = window.parent.appDB;
+            const mergedPeriodes = {
+              ...(localDb.periodes || {}),
+              ...(parentDb.periodes || {})
+            };
+            Object.keys(mergedPeriodes).forEach(pKey => {
+              const lp = localDb.periodes?.[pKey];
+              const pp = parentDb.periodes?.[pKey];
+              if (lp && pp) {
+                mergedPeriodes[pKey] = {
+                  ...lp,
+                  ...pp,
+                  kelasConfig: { ...(lp.kelasConfig || {}), ...(pp.kelasConfig || {}) },
+                  nilai: { ...(lp.nilai || {}), ...(pp.nilai || {}) },
+                  ttdPerKelas: { ...(lp.ttdPerKelas || {}), ...(pp.ttdPerKelas || {}) }
+                };
+              }
+            });
+            return {
+              ...localDb,
+              ...parentDb,
+              logoKop: { ...(localDb.logoKop || {}), ...(parentDb.logoKop || {}) },
+              analisis: { ...(localDb.analisis || {}), ...(parentDb.analisis || {}) },
+              periodes: mergedPeriodes
+            };
+          }
+        } catch (_) {}
+
+        return localDb;
       }
+
       function simpanDB(db) {
         try {
-          localStorage.setItem("db_nilai_asadiyah_v4", JSON.stringify(db));
+          localStorage.setItem(DB_KEY, JSON.stringify(db));
+        } catch (_) {}
+        try {
+          if (window.parent && window.parent !== window && window.parent.appDB) {
+            window.parent.appDB = db;
+          }
         } catch (_) {}
       }
+
       function kirimKeParentCloud(analisisKey, analisisData, immediate = false) {
         if (!window.parent || window.parent === window) return;
         const dispatch = () => {
@@ -1624,18 +1672,29 @@
           cloudSyncTimer = setTimeout(dispatch, 450);
         }
       }
+
       function syncFrameHeight() {
         try {
+          const sheet = byId("sheetAnalisis");
+          const h = Math.max(
+            580,
+            sheet ? Math.ceil(sheet.getBoundingClientRect().height) + 28 : 0,
+            (document.documentElement && document.documentElement.scrollHeight) ? document.documentElement.scrollHeight + 14 : 0
+          );
           if (window.frameElement) {
-            const h = Math.max(580, document.documentElement.scrollHeight + 14);
             window.frameElement.style.minHeight = h + "px";
+          }
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "ANALISIS_RESIZE", height: h }, "*");
           }
         } catch (_) {}
       }
+
       function isKelasAkhir(kelasStr) {
         const k = String(kelasStr || "").toUpperCase().trim();
         return k.startsWith("XII") || k.startsWith("IX");
       }
+
       function terapkanProporsiKolomDinamis(jumlahSoal = 7, siswaList = [], isPGESAI = false) {
         const tabel = byId("tabelAnalisis");
         if (!tabel) return;
@@ -1664,6 +1723,7 @@
         tabel.style.setProperty("--print-rem-w", `${printRemW}px`);
         tabel.style.setProperty("--print-nama-w", `${printNamaW}px`);
       }
+
       function terapkanOrientasiCetakOtomatis(jumlahSoal = null) {
         const styleEl = byId("dynamicPrintStyle");
         if (!styleEl) return;
@@ -1687,6 +1747,7 @@
           `;
         }
       }
+
       function syncDropdownJenisAnalisis(kelasAktif, preferModePGESAI = false) {
         const sel = byId("pilihJenisAnalisis");
         if (!sel) return;
@@ -1728,10 +1789,12 @@
         sinkronkanTampilanCustomDropdown("pilihJenisAnalisis");
         terapkanOrientasiCetakOtomatis();
       }
+
       function getJenisAnalisisAktif() {
         const val = byId("pilihJenisAnalisis")?.value || state.jenisAnalisis || "SUMATIF 1";
         return String(val).trim().toUpperCase();
       }
+
       function getJudulKopDariJenis(jenis) {
         if (jenis === "PILIHAN GANDA + ESAI") {
           return "ANALISIS PILIHAN GANDA + ESAI";
@@ -1744,10 +1807,12 @@
         }
         return `ANALISIS ${jenis}`;
       }
+
       function getAnalisisKey(kelas, mapel, jenis = null) {
         const j = jenis || getJenisAnalisisAktif();
         return `${state.tingkatan}__${state.tp}__${state.semester}__${kelas}__${mapel}__${j}`;
       }
+
       function getDefaultMaxList(jumlahSoal) {
         const arr = [];
         for (let i = 0; i < jumlahSoal; i++) {
@@ -1755,6 +1820,7 @@
         }
         return arr;
       }
+
       function buildPGESAIItems(jumlahPG, jumlahEsai, savedMax = null) {
         const pgN = Math.max(0, Math.min(50, Number(jumlahPG) || 0));
         const esaiN = Math.max(0, Math.min(20, Number(jumlahEsai) || 0));
@@ -1778,10 +1844,12 @@
           };
         });
       }
+
       function formatDesimal(num) {
         const rounded = Math.round(num * 10) / 10;
         return Number.isInteger(rounded) ? String(rounded) : String(rounded).replace(".", ",");
       }
+
       function getTahunDariPeriode(tpStr) {
         const matches = String(tpStr || "").match(/\b(19|20)\d{2}\b/g);
         if (matches && matches.length) {
@@ -1791,6 +1859,7 @@
         }
         return "2026";
       }
+
       function formatTeksTanggalTTD(rawTgl, tpStr) {
         const tahunTtd = getTahunDariPeriode(tpStr);
         const bersih = String(rawTgl || "").trim();
@@ -1798,7 +1867,6 @@
         return /\b(19|20)\d{2}\b/.test(bersih) ? bersih : `${bersih} ${tahunTtd}`;
       }
 
-      /* PARSER BLOK ANGKA DARI EXCEL (TAB / SPASI / KOMA / BARIS BARU) */
       function parseBlokAngkaExcel(rawText) {
         const lines = String(rawText || "")
           .split(/\r?\n/)
@@ -1828,7 +1896,6 @@
         }).filter(row => row.length > 0);
       }
 
-      /* PASTE LANGSUNG CTRL+V UNTUK SKOR MAKSIMAL (BARIS HIJAU) */
       function terapkanBlokSkorMaksimal(rawText, startSoalIdx = 0) {
         if (!pastikanKelasMapelTerpilih(true)) return false;
         const rows = parseBlokAngkaExcel(rawText);
@@ -1880,7 +1947,6 @@
         return true;
       }
 
-      /* PASTE LANGSUNG CTRL+V UNTUK NILAI SISWA */
       function terapkanBlokAngkaKeSiswa(rawText, startStudentIdx = 0, startSoalIdx = 0) {
         if (!pastikanKelasMapelTerpilih(true)) return false;
         const rows = parseBlokAngkaExcel(rawText);
@@ -1952,7 +2018,6 @@
         return true;
       }
 
-      /* KOSONGKAN NILAI SISWA SAJA TANPA MENGHAPUS SKOR MAX / REKAP / REMEDIAL */
       function kosongkanNilaiSiswaSaja(dataA, siswaList, kkm) {
         const jmlSoal = Math.max(1, Number(dataA?.jumlahSoal) || 7);
         const skorKosong = {};
@@ -2031,7 +2096,7 @@
           remedial,
           bentukRemedi: existing?.bentukRemedi || "",
           keteranganAnalisis: existing?.keteranganAnalisis || "",
-          tempatTanggalBulan: existing?.tempatTanggalBulan || ttdKelas.tanggalBulan || "",
+          tempatTanggalBulan: existing?.tempatTanggalBulan || ttdKelas.tanggalBulan || ttdKelas.tanggalLengkap || "",
           namaGuru: existing?.namaGuru || "",
           namaKepsek: existing?.namaKepsek || ttdKelas.kepalaMadrasah || ""
         };
@@ -2099,17 +2164,22 @@
         try {
           if (window.parent && window.parent !== window && window.parent.document) {
             const pDoc = window.parent.document;
-            state.tingkatan = pDoc.getElementById("globalTingkatan")?.value || state.tingkatan;
-            state.tp = (pDoc.getElementById("globalTP")?.value || state.tp).trim();
-            state.semester = pDoc.getElementById("globalSemester")?.value || state.semester;
+            const t = pDoc.getElementById("globalTingkatan")?.value;
+            const tp = pDoc.getElementById("globalTP")?.value;
+            const s = pDoc.getElementById("globalSemester")?.value;
+            if (t) state.tingkatan = String(t).trim();
+            if (tp && String(tp).trim()) state.tp = String(tp).trim();
+            if (s) state.semester = String(s).trim().toUpperCase();
           }
         } catch (_) {}
       }
+
       function getDaftarKelasAktif(pData) {
         const dariDB = Array.isArray(pData?.kelasOrder) ? pData.kelasOrder.filter(Boolean) : [];
         if (dariDB.length) return dariDB;
         return KELAS_FALLBACK[state.tingkatan] || KELAS_FALLBACK.MA;
       }
+
       function getDaftarMapelAktif(pData, kelas) {
         if (!kelas) return [];
         const dariDB = Array.isArray(pData?.kelasConfig?.[kelas]?.subjects)
@@ -2117,6 +2187,28 @@
           : [];
         if (dariDB.length) return dariDB;
         return ["Biologi", "Matematika", "Bahasa Indonesia", "Bahasa Inggris", "Fiqih", "Al-Qur'an Hadits"];
+      }
+
+      function renderLogoKopAnalisis(db) {
+        const img = byId("kopLogoAnalisis");
+        if (!img) return;
+        const logo = db?.logoKop || {};
+        if (logo.disabled) {
+          img.style.display = "none";
+          return;
+        }
+        img.style.display = "";
+        const targetSrc = logo.dataUrl || logo.previewUrl || "./logoaser.jpg";
+        img.onerror = function () {
+          if (img.getAttribute("src") !== "./logoaser.jpg") {
+            img.src = "./logoaser.jpg";
+          } else {
+            img.style.display = "none";
+          }
+        };
+        if (img.getAttribute("src") !== targetSrc) {
+          img.src = targetSrc;
+        }
       }
 
       function muatDropdownKelasDanMapel(preferModePGESAI = false) {
@@ -2184,6 +2276,7 @@
 
       function renderHalamanAnalisis() {
         const db = bacaDB();
+        renderLogoKopAnalisis(db);
         const pData = db?.periodes?.[getPeriodeKey()] || {};
         const kelas = state.kelas;
         const mapel = state.mapel;
@@ -2251,10 +2344,10 @@
               <th colspan="3">REMEDIAL</th>
             </tr>
           `;
-          const nomorCells = dataA.pgesaiItems.map(it => `<th class="col-soal">${it.label}</th>`).join("");
+          const nomorCells = dataA.pgesaiItems.map(it => `<th class="col-soal">${escapeHtml(it.label)}</th>`).join("");
           const maxCells = dataA.pgesaiItems.map((it, idx) => `
             <th class="col-soal max-skor-cell">
-              <input type="number" class="max-skor-input" data-max-idx="${idx}" min="1" max="100" value="${it.maxSkor}" title="Skor maksimal ${it.tipe} ${it.label} (bisa Ctrl+V dari Excel)" />
+              <input type="number" class="max-skor-input" data-max-idx="${idx}" min="1" max="100" value="${escapeHtml(it.maxSkor)}" title="Skor maksimal ${escapeHtml(it.tipe)} ${escapeHtml(it.label)} (bisa Ctrl+V dari Excel)" />
             </th>
           `).join("");
           thead.innerHTML = `
@@ -2279,7 +2372,7 @@
             soalHeaders += `<th class="col-soal">${i + 1}</th>`;
             maxSkorHeaders += `
               <th class="col-soal max-skor-cell">
-                <input type="number" class="max-skor-input" data-max-idx="${i}" min="1" max="100" value="${maxPerSoal[i]}" title="Skor maksimal soal nomor ${i + 1} (bisa Ctrl+V dari Excel)" />
+                <input type="number" class="max-skor-input" data-max-idx="${i}" min="1" max="100" value="${escapeHtml(maxPerSoal[i])}" title="Skor maksimal soal nomor ${i + 1} (bisa Ctrl+V dari Excel)" />
               </th>
             `;
           }
@@ -2315,27 +2408,28 @@
         daftarRenderSiswa.forEach((nama, sIdx) => {
           const skorArr = dataA.skorSiswa[nama] || [];
           const remObj = dataA.remedial[nama] || { r1: "", r2: "", akhir: "" };
+          const encNama = encodeURIComponent(nama);
           let selSoalHtml = "";
           for (let qIdx = 0; qIdx < jmlSoal; qIdx++) {
             const val = skorArr[qIdx] !== "" && skorArr[qIdx] !== undefined ? skorArr[qIdx] : "";
             const labelSoal = isPGESAI && dataA.pgesaiItems[qIdx] ? dataA.pgesaiItems[qIdx].label : `Soal ${qIdx + 1}`;
             selSoalHtml += `
               <td class="col-soal">
-                <input type="number" class="skor-siswa-input" data-siswa="${encodeURIComponent(nama)}" data-siswa-idx="${sIdx}" data-soal="${qIdx}" min="0" max="${maxPerSoal[qIdx]}" step="any" value="${val}" title="${nama} — ${labelSoal}" />
+                <input type="number" class="skor-siswa-input" data-siswa="${encNama}" data-siswa-idx="${sIdx}" data-soal="${qIdx}" min="0" max="${escapeHtml(maxPerSoal[qIdx])}" step="any" value="${escapeHtml(val)}" title="${escapeHtml(nama)} — ${escapeHtml(labelSoal)}" />
               </td>
             `;
           }
           rowsHtml += `
-            <tr data-row-siswa="${encodeURIComponent(nama)}">
+            <tr data-row-siswa="${encNama}">
               <td class="col-no">${sIdx + 1}</td>
-              <td class="col-nama">${siswaList.length ? nama : ""}</td>
+              <td class="col-nama">${siswaList.length ? escapeHtml(nama) : ""}</td>
               ${selSoalHtml}
               <td class="col-jml cell-jml-skor">0</td>
               <td class="col-persen cell-persen-capai">0%</td>
               <td class="col-tuntas cell-ketuntasan">TIDAK</td>
-              <td class="col-rem"><input type="number" class="rem-input" data-siswa="${encodeURIComponent(nama)}" data-rem="r1" min="0" max="100" value="${remObj.r1}" /></td>
-              <td class="col-rem"><input type="number" class="rem-input" data-siswa="${encodeURIComponent(nama)}" data-rem="r2" min="0" max="100" value="${remObj.r2}" /></td>
-              <td class="col-rem"><input type="number" class="rem-input" data-siswa="${encodeURIComponent(nama)}" data-rem="akhir" min="0" max="100" value="${remObj.akhir}" /></td>
+              <td class="col-rem"><input type="number" class="rem-input" data-siswa="${encNama}" data-rem="r1" min="0" max="100" value="${escapeHtml(remObj.r1)}" /></td>
+              <td class="col-rem"><input type="number" class="rem-input" data-siswa="${encNama}" data-rem="r2" min="0" max="100" value="${escapeHtml(remObj.r2)}" /></td>
+              <td class="col-rem"><input type="number" class="rem-input" data-siswa="${encNama}" data-rem="akhir" min="0" max="100" value="${escapeHtml(remObj.akhir)}" /></td>
             </tr>
           `;
         });
@@ -2526,7 +2620,7 @@
           <tr>
             <td class="label-kiri">2. BENTUK REMEDI</td>
             <td colspan="2" style="text-align:left;padding:2px 6px;">
-              <input type="text" id="inputBentukRemedi" class="bentuk-remedi-input" value="${String(dataA.bentukRemedi || "").replace(/"/g, "&quot;")}" placeholder="Ketik bentuk remedi (misal: Bimbingan ulang & tes perbaikan)..." />
+              <input type="text" id="inputBentukRemedi" class="bentuk-remedi-input" value="${escapeHtml(dataA.bentukRemedi || "")}" placeholder="Ketik bentuk remedi (misal: Bimbingan ulang & tes perbaikan)..." />
             </td>
           </tr>
         `;
@@ -2534,7 +2628,7 @@
           <tr>
             <td class="label-kiri">1. Perlu Perbaikan Secara Klasikal</td>
             <td colspan="2" style="text-align:left;padding-left:8px;">
-              Nomor Soal : <strong>${tidakTuntasPerSoal.length ? tidakTuntasPerSoal.join(", ") : "-"}</strong>
+              Nomor Soal : <strong>${tidakTuntasPerSoal.length ? escapeHtml(tidakTuntasPerSoal.join(", ")) : "-"}</strong>
             </td>
           </tr>
           <tr>
@@ -2546,7 +2640,7 @@
           <tr>
             <td class="label-kiri">3. Soal Yang Tuntas</td>
             <td colspan="2" style="text-align:left;padding-left:8px;">
-              Nomor Soal : <strong>${tuntasPerSoal.length ? tuntasPerSoal.join(", ") : "-"}</strong>
+              Nomor Soal : <strong>${tuntasPerSoal.length ? escapeHtml(tuntasPerSoal.join(", ")) : "-"}</strong>
             </td>
           </tr>
         `;
@@ -2862,7 +2956,6 @@
         }
       }
 
-      /* HAPUS NILAI SISWA (TERHUBUNG KE NOTIFIKASI TENGAH LAYAR DI INDEX.HTML + FALLBACK LANGSUNG) */
       byId("btnHapusNilaiAnalisis").addEventListener("click", function () {
         if (!pastikanKelasMapelTerpilih(true)) return;
         const jenisAktif = getJenisAnalisisAktif();
@@ -2899,12 +2992,30 @@
         const data = event?.data;
         if (!data || typeof data !== "object") return;
         if (data.type === "ANALISIS_SYNC") {
-          if (data.tingkatan) state.tingkatan = data.tingkatan;
-          if (data.tp) state.tp = data.tp;
-          if (data.semester) state.semester = data.semester;
+          const prevPeriode = getPeriodeKey();
+          if (data.tingkatan) state.tingkatan = String(data.tingkatan).trim();
+          if (data.tp) state.tp = String(data.tp).trim();
+          if (data.semester) state.semester = String(data.semester).trim().toUpperCase();
+
+          if (data.db && typeof data.db === "object") {
+            const currentDb = bacaDB() || { periodes: {}, analisis: {} };
+            const mergedDb = {
+              ...currentDb,
+              ...data.db,
+              periodes: { ...(currentDb.periodes || {}), ...(data.db.periodes || {}) },
+              analisis: { ...(currentDb.analisis || {}), ...(data.db.analisis || {}) },
+              logoKop: { ...(currentDb.logoKop || {}), ...(data.db.logoKop || {}) }
+            };
+            simpanDB(mergedDb);
+          }
+
+          if (prevPeriode !== getPeriodeKey()) {
+            state.kelas = "";
+            state.mapel = "";
+          }
           const tersimpan = bacaPilihanTerakhir();
-          state.kelas = tersimpan?.kelas || "";
-          state.mapel = tersimpan?.mapel || "";
+          if (!state.kelas && tersimpan?.kelas) state.kelas = tersimpan.kelas;
+          if (!state.mapel && tersimpan?.mapel) state.mapel = tersimpan.mapel;
           if (tersimpan?.jenisAnalisis && !data.preferPGESAI) {
             state.jenisAnalisis = tersimpan.jenisAnalisis;
           }
@@ -2922,7 +3033,7 @@
       });
 
       window.addEventListener("storage", function (event) {
-        if (event.key === "db_nilai_asadiyah_v4" || event.key === PILIHAN_AKTIF_STORAGE_KEY) {
+        if (event.key === DB_KEY || event.key === PILIHAN_AKTIF_STORAGE_KEY) {
           muatDropdownKelasDanMapel();
           renderHalamanAnalisis();
         }
@@ -2931,6 +3042,12 @@
       window.addEventListener("resize", function () {
         requestAnimationFrame(syncFrameHeight);
       });
+
+      if (window.parent && window.parent !== window) {
+        try {
+          window.parent.postMessage({ type: "ANALISIS_READY" }, "*");
+        } catch (_) {}
+      }
 
       muatDropdownKelasDanMapel();
       renderHalamanAnalisis();
