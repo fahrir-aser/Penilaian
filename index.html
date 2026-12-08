@@ -1118,6 +1118,7 @@
     let halamanSiswaAktif = 1;
     let aktifKelasTerpilih = "";
     let aktifMapelTerpilih = "";
+    let lastRemoteSyncAt = 0;
 
     const ICON_EDIT = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1230,9 +1231,60 @@
 
     let appDB = bacaDBSnapshot();
 
+    function mergeNilaiMapDeep(baseNilai = {}, overrideNilai = {}, isRemoteSync = false) {
+      const res = {};
+      const baseObj = baseNilai && typeof baseNilai === "object" ? baseNilai : {};
+      const overObj = overrideNilai && typeof overrideNilai === "object" ? overrideNilai : {};
+      const allKelas = Array.from(new Set([...Object.keys(baseObj), ...Object.keys(overObj)]));
+
+      allKelas.forEach(kls => {
+        const bSiswaMap = baseObj[kls] && typeof baseObj[kls] === "object" ? baseObj[kls] : {};
+        const oSiswaMap = overObj[kls] && typeof overObj[kls] === "object" ? overObj[kls] : {};
+        const allSiswa = Array.from(new Set([...Object.keys(bSiswaMap), ...Object.keys(oSiswaMap)]));
+        res[kls] = {};
+
+        allSiswa.forEach(siswa => {
+          const bMapelMap = bSiswaMap[siswa] && typeof bSiswaMap[siswa] === "object" ? bSiswaMap[siswa] : {};
+          const oMapelMap = oSiswaMap[siswa] && typeof oSiswaMap[siswa] === "object" ? oSiswaMap[siswa] : {};
+          const allMapel = Array.from(new Set([...Object.keys(bMapelMap), ...Object.keys(oMapelMap)]));
+          res[kls][siswa] = {};
+
+          allMapel.forEach(mapel => {
+            const hasBase = Object.prototype.hasOwnProperty.call(bMapelMap, mapel);
+            const hasOver = Object.prototype.hasOwnProperty.call(oMapelMap, mapel);
+            const bVal = hasBase ? bMapelMap[mapel] : "";
+            const oVal = hasOver ? oMapelMap[mapel] : "";
+            const bFilled = bVal !== "" && bVal !== null && bVal !== undefined && !Number.isNaN(Number(bVal));
+            const oFilled = oVal !== "" && oVal !== null && oVal !== undefined && !Number.isNaN(Number(oVal));
+
+            if (isRemoteSync) {
+              // Saat pull dari server, utamakan nilai terisi dari server; jika server kosong tapi lokal punya nilai terisi, pertahankan lokal
+              if (oFilled) {
+                res[kls][siswa][mapel] = oVal;
+              } else if (bFilled) {
+                res[kls][siswa][mapel] = bVal;
+              } else {
+                res[kls][siswa][mapel] = hasOver ? oVal : bVal;
+              }
+            } else {
+              if (oFilled) {
+                res[kls][siswa][mapel] = oVal;
+              } else if (bFilled) {
+                res[kls][siswa][mapel] = bVal;
+              } else {
+                res[kls][siswa][mapel] = hasOver ? oVal : bVal;
+              }
+            }
+          });
+        });
+      });
+
+      return res;
+    }
+
     function muatUlangSnapshotLokal() {
       const latest = bacaDBSnapshot();
-      appDB.periodes = mergePeriodesData(latest.periodes || {}, appDB.periodes || {});
+      appDB.periodes = mergePeriodesData(latest.periodes || {}, appDB.periodes || {}, false);
       appDB.analisis = mergeAnalisisData(latest.analisis || {}, appDB.analisis || {});
       if (latest.lastSaved) {
         appDB.lastSaved = latest.lastSaved;
@@ -1685,18 +1737,7 @@
       return merged;
     }
 
-    function hasFilledNilaiPeriode(pData) {
-      if (!pData || typeof pData !== "object" || !pData.nilai || typeof pData.nilai !== "object") return false;
-      return Object.values(pData.nilai).some(mapSiswa => {
-        if (!mapSiswa || typeof mapSiswa !== "object") return false;
-        return Object.values(mapSiswa).some(mapMapel => {
-          if (!mapMapel || typeof mapMapel !== "object") return false;
-          return Object.values(mapMapel).some(v => v !== "" && v !== null && v !== undefined);
-        });
-      });
-    }
-
-    function mergePeriodesData(localPeriodes = {}, remotePeriodes = {}) {
+    function mergePeriodesData(localPeriodes = {}, remotePeriodes = {}, isRemoteSync = false) {
       const merged = { ...(localPeriodes && typeof localPeriodes === "object" ? localPeriodes : {}) };
       if (!remotePeriodes || typeof remotePeriodes !== "object") return merged;
       Object.entries(remotePeriodes).forEach(([pKey, remoteP]) => {
@@ -1706,37 +1747,78 @@
           merged[pKey] = remoteP;
           return;
         }
-        const localHasNilai = hasFilledNilaiPeriode(localP);
-        const remoteHasNilai = hasFilledNilaiPeriode(remoteP);
-        const localKelasCount = Array.isArray(localP.kelasOrder) ? localP.kelasOrder.length : 0;
-        const remoteKelasCount = Array.isArray(remoteP.kelasOrder) ? remoteP.kelasOrder.length : 0;
 
-        if (localHasNilai && !remoteHasNilai) {
-          merged[pKey] = {
-            ...remoteP,
-            kelasOrder: Array.from(new Set([...(remoteP.kelasOrder || []), ...(localP.kelasOrder || [])])),
-            kelasConfig: { ...(remoteP.kelasConfig || {}), ...(localP.kelasConfig || {}) },
-            nilai: { ...(remoteP.nilai || {}), ...(localP.nilai || {}) },
-            ttdPerKelas: { ...(remoteP.ttdPerKelas || {}), ...(localP.ttdPerKelas || {}) }
+        const mergedOrder = isRemoteSync
+          ? Array.from(new Set([...(remoteP.kelasOrder || []), ...(localP.kelasOrder || [])]))
+          : Array.from(new Set([...(localP.kelasOrder || []), ...(remoteP.kelasOrder || [])]));
+
+        const mergedConfig = {};
+        const allKelasCfg = Array.from(new Set([
+          ...Object.keys(localP.kelasConfig || {}),
+          ...Object.keys(remoteP.kelasConfig || {})
+        ]));
+        allKelasCfg.forEach(kls => {
+          const lCfg = localP.kelasConfig?.[kls] || {};
+          const rCfg = remoteP.kelasConfig?.[kls] || {};
+          const lStudents = Array.isArray(lCfg.students) ? lCfg.students : [];
+          const rStudents = Array.isArray(rCfg.students) ? rCfg.students : [];
+          const students = isRemoteSync
+            ? (rStudents.length ? rStudents : lStudents)
+            : (lStudents.length ? lStudents : rStudents);
+          const subjects = Array.isArray(rCfg.subjects) && rCfg.subjects.length
+            ? rCfg.subjects
+            : (Array.isArray(lCfg.subjects) && lCfg.subjects.length ? lCfg.subjects : []);
+          const kkm = (rCfg.kkm !== undefined && rCfg.kkm !== null && rCfg.kkm !== "")
+            ? Number(rCfg.kkm)
+            : Number(lCfg.kkm ?? 70);
+          mergedConfig[kls] = {
+            ...lCfg,
+            ...rCfg,
+            kkm,
+            subjects,
+            students
           };
-          return;
-        }
+        });
 
-        if (localKelasCount > 0 && remoteKelasCount === 0) {
-          merged[pKey] = localP;
-          return;
-        }
+        const mergedNilai = mergeNilaiMapDeep(localP.nilai || {}, remoteP.nilai || {}, isRemoteSync);
 
         merged[pKey] = {
           ...localP,
           ...remoteP,
-          kelasOrder: Array.from(new Set([...(localP.kelasOrder || []), ...(remoteP.kelasOrder || [])])),
-          kelasConfig: { ...(remoteP.kelasConfig || {}), ...(localP.kelasConfig || {}) },
-          nilai: { ...(remoteP.nilai || {}), ...(localP.nilai || {}) },
-          ttdPerKelas: { ...(remoteP.ttdPerKelas || {}), ...(localP.ttdPerKelas || {}) }
+          kelasOrder: mergedOrder,
+          kelasConfig: mergedConfig,
+          nilai: mergedNilai,
+          ttdPerKelas: { ...(localP.ttdPerKelas || {}), ...(remoteP.ttdPerKelas || {}) }
         };
       });
       return merged;
+    }
+
+    async function pushNilaiGranularToCloud(payloadObj) {
+      if (!APPS_SCRIPT_URL || !payloadObj) return;
+      setSyncBadge("Menyimpan nilai...");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({
+            action: "save_nilai",
+            ...payloadObj
+          })
+        });
+        const json = await res.json();
+        if (json && json.ok) {
+          if (json.data && json.data.periodes) {
+            appDB.periodes = mergePeriodesData(appDB.periodes, json.data.periodes, true);
+            localStorage.setItem(DB_KEY, JSON.stringify(appDB));
+          }
+          setSyncBadge(`Sheet Sinkron • ${appDB.lastSaved || "OK"}`, false);
+        } else {
+          setSyncBadge("Gagal ke Sheet", true);
+        }
+      } catch (_) {
+        setSyncBadge("Offline / Cek Koneksi", true);
+      }
     }
 
     async function pushPeriodeToCloud(periodeKey) {
@@ -1774,9 +1856,7 @@
       if (!APPS_SCRIPT_URL) return;
       setSyncBadge("Menyinkronkan...");
       try {
-        muatUlangSnapshotLokal();
-
-        const res = await fetch(`${APPS_SCRIPT_URL}?action=sync_all`, { cache: "no-store" });
+        const res = await fetch(`${APPS_SCRIPT_URL}?action=sync_all&_t=${Date.now()}`, { cache: "no-store" });
         const json = await res.json();
         if (!json || !json.ok || !json.data) {
           setSyncBadge("Gagal sinkron", true);
@@ -1785,9 +1865,8 @@
         const remote = json.data;
         const remotePeriodes = remote.periodes || {};
         const hasRemoteData = Object.keys(remotePeriodes).length > 0;
-        const hasLocalData = Object.values(appDB.periodes || {}).some(p => (p.kelasOrder || []).length > 0);
         if (hasRemoteData) {
-          appDB.periodes = mergePeriodesData(appDB.periodes, remotePeriodes);
+          appDB.periodes = mergePeriodesData(appDB.periodes, remotePeriodes, true);
           if (remote.analisis && typeof remote.analisis === "object") {
             appDB.analisis = mergeAnalisisData(appDB.analisis, remote.analisis);
           }
@@ -1797,7 +1876,7 @@
               localStorage.setItem("log_mapel_online_asadiyah_v1", JSON.stringify({ ...currLog, ...remote.onlineLog }));
             } catch (_) {}
           }
-          if (!appDB.lastSaved && remote.lastSaved) {
+          if (remote.lastSaved) {
             appDB.lastSaved = remote.lastSaved;
           }
           if (Array.isArray(remote.media)) {
@@ -1812,30 +1891,11 @@
               };
             }
           }
+          lastRemoteSyncAt = Date.now();
           localStorage.setItem(DB_KEY, JSON.stringify(appDB));
           updateStorageBadge();
           refreshAllViews();
           setSyncBadge(`Sheet Sinkron • ${appDB.lastSaved || "OK"}`, false);
-        } else if (hasLocalData) {
-          const pushRes = await fetch(APPS_SCRIPT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "save_all_db",
-              appDB,
-              metaState: {
-                active_tingkatan: getTingkatan(),
-                active_tp: getTP(),
-                active_semester: getSemester()
-              }
-            })
-          });
-          const pushJson = await pushRes.json();
-          if (pushJson && pushJson.ok) {
-            setSyncBadge(`Terkirim ke Sheet • ${appDB.lastSaved || "OK"}`, false);
-          } else {
-            setSyncBadge("Gagal kirim ke Sheet", true);
-          }
         } else {
           setSyncBadge("Sheet Siap (Kosong)", false);
         }
@@ -1866,7 +1926,6 @@
     }
 
     function switchPage(page) {
-      muatUlangSnapshotLokal();
       const pages = {
         beranda: "pageBeranda",
         kelas: "pageKelas",
@@ -2087,11 +2146,28 @@
           if (!Number.isNaN(numVal)) terisi++;
         }
       });
-      saveAppDB(true);
+
+      const now = new Date();
+      appDB.lastSaved = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      localStorage.setItem(DB_KEY, JSON.stringify(appDB));
+      updateStorageBadge();
+
+      pushNilaiGranularToCloud({
+        periodeKey: getPeriodeKey(tingkatan, tp, sem),
+        tingkatan,
+        tp,
+        semester: sem,
+        kelas,
+        mapel,
+        kkm,
+        entries,
+        lastSaved: appDB.lastSaved
+      });
+
       notifyInputNilaiFrame(
         kelas,
         mapel,
-        `Tersimpan di browser & disinkronkan: ${terisi} nilai "${mapel}" (${tingkatan} ${kelas} | ${tp} — ${sem}) pada pukul ${appDB.lastSaved}.`
+        `Tersimpan & disinkronkan: ${terisi} nilai "${mapel}" (${tingkatan} ${kelas} | ${tp} — ${sem}) pada pukul ${appDB.lastSaved}.`
       );
     }
 
