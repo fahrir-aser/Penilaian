@@ -623,6 +623,26 @@
       let snapshotGabunganTerakhir = "";
       let snapshotKonteksTerakhir = "";
 
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function laporPerubahanKeInduk(periodeKey = "") {
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({
+              type: "BERANDA_UPDATED",
+              periodeKey
+            }, "*");
+          }
+        } catch (_) {}
+      }
+
       function hitungTinggiKonten() {
         const root = document.getElementById("berandaRoot");
         if (!root) return 0;
@@ -704,6 +724,12 @@
         if (clean === "MA") return "MA";
         return clean;
       }
+      function normalisasiSemester(s) {
+        const clean = String(s || "").trim().toUpperCase();
+        if (clean === "GENAP" || clean === "2" || clean === "SEMESTER 2") return "GENAP";
+        if (clean === "GANJIL" || clean === "1" || clean === "SEMESTER 1") return "GANJIL";
+        return clean || "GANJIL";
+      }
       function ambilKonteksPeriode() {
         let tingkatan = "";
         let tp = "";
@@ -758,15 +784,33 @@
         }
         return {
           tingkatan: tingkatan || "MA",
-          tp: tp || "2026/2027",
-          semester: semester || "GANJIL"
+          tp: (tp || "2026/2027").trim(),
+          semester: normalisasiSemester(semester || "GANJIL")
         };
+      }
+      function cariDataPeriodeCocok(db, tingkatan, tp, semester) {
+        const periodes = db?.periodes;
+        if (!periodes || typeof periodes !== "object") return null;
+        const exactKey = `${tingkatan}__${tp}__${semester}`;
+        if (periodes[exactKey]) return periodes[exactKey];
+
+        const targetTing = normalisasiTingkatan(tingkatan);
+        const targetSem = normalisasiSemester(semester);
+        const targetTp = String(tp || "").trim();
+
+        const foundEntry = Object.entries(periodes).find(([k, p]) => {
+          if (!p || typeof p !== "object") return false;
+          const pTing = normalisasiTingkatan(p.tingkatan || String(k).split("__")[0] || "");
+          const pTp = String(p.tp || String(k).split("__")[1] || "").trim();
+          const pSem = normalisasiSemester(p.semester || String(k).split("__")[2] || "");
+          return pTing === targetTing && pTp === targetTp && pSem === targetSem;
+        });
+        return foundEntry ? foundEntry[1] : null;
       }
       function ambilDataSiswaPerKelas() {
         const db = bacaDB();
         const { tingkatan, tp, semester } = ambilKonteksPeriode();
-        const periodeKey = `${tingkatan}__${tp}__${semester}`;
-        const pData = db?.periodes?.[periodeKey];
+        const pData = cariDataPeriodeCocok(db, tingkatan, tp, semester);
         if (pData && Array.isArray(pData.kelasOrder) && pData.kelasOrder.length) {
           const daftar = pData.kelasOrder.filter(Boolean).map(kls => {
             const siswa = pData.kelasConfig?.[kls]?.students;
@@ -792,7 +836,7 @@
         if (!info.kelas.length) {
           grid.innerHTML = `
             <div style="grid-column:1/-1;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:14px;font-size:12px;color:#64748b;font-weight:600;">
-              Belum ada data kelas tersimpan untuk ${info.tingkatan} (${info.tp} - ${info.semester}).
+              Belum ada data kelas tersimpan untuk ${escapeHtml(info.tingkatan)} (${escapeHtml(info.tp)} - ${escapeHtml(info.semester)}).
             </div>
           `;
           requestAnimationFrame(laporTinggiIframe);
@@ -803,8 +847,8 @@
           return `
             <div class="stat-kelas-card ${kelasWarna}">
               <div class="stat-kelas-kiri">
-                <div class="stat-kelas-angka">${item.jumlah}</div>
-                <div class="stat-kelas-label">${item.nama}</div>
+                <div class="stat-kelas-angka">${Number(item.jumlah || 0)}</div>
+                <div class="stat-kelas-label">${escapeHtml(item.nama)}</div>
               </div>
               <div class="stat-kelas-ikon">${IKON_SISWA}</div>
             </div>
@@ -931,6 +975,8 @@
       function catatAktifitasReal(tingkatan, tp, semester, kelas, mapel, namaGuru = "", tsInput = null) {
         const konteks = ambilKonteksPeriode();
         const tingkatanFinal = String(tingkatan || konteks.tingkatan || "MA").trim();
+        const tpFinal = String(tp || konteks.tp || "").trim();
+        const semFinal = normalisasiSemester(semester || konteks.semester || "GANJIL");
         const kelasFinal = String(kelas || "").trim();
         const mapelBersih = String(mapel || "").trim();
         if (!tingkatanFinal || !mapelBersih) return;
@@ -957,8 +1003,8 @@
           list.unshift({
             id: `real-${now}-${Math.random().toString(36).slice(2, 6)}`,
             tingkatan: tingkatanFinal,
-            tp: String(tp || konteks.tp || "").trim(),
-            semester: String(semester || konteks.semester || "").trim(),
+            tp: tpFinal,
+            semester: semFinal,
             kelas: kelasFinal,
             mapel: mapelBersih,
             user: teksUser,
@@ -968,6 +1014,8 @@
           });
           list = list.slice(0, 80);
           localStorage.setItem(STORAGE_KEY_AKTIFITAS, JSON.stringify(list));
+          const pKey = tpFinal ? `${tingkatanFinal}__${tpFinal}__${semFinal}` : "";
+          laporPerubahanKeInduk(pKey);
         } catch (_) {}
       }
       function getBadgeLevelClass(level) {
@@ -1006,7 +1054,7 @@
               <td colspan="4" style="text-align:center;padding:14px;color:#64748b;font-weight:600;">
                 ${q
                   ? "Tidak ada aktifitas real yang cocok dengan pencarian."
-                  : `Belum ada aktifitas edit / input nilai real dari Menu Input Nilai untuk ${tingkatanAktif}.`}
+                  : `Belum ada aktifitas edit / input nilai real dari Menu Input Nilai untuk ${escapeHtml(tingkatanAktif)}.`}
               </td>
             </tr>
           `;
@@ -1023,13 +1071,13 @@
                     <span class="avatar-status"></span>
                   </span>
                 </td>
-                <td class="td-user-teks">${item.user}</td>
+                <td class="td-user-teks">${escapeHtml(item.user)}</td>
                 <td class="td-level">
-                  <span class="level-pill ${lvlClass}">${item.level || "Guru"}</span>
+                  <span class="level-pill ${lvlClass}">${escapeHtml(item.level || "Guru")}</span>
                 </td>
                 <td class="td-activity">
                   <span class="act-sublabel">Aktifitas</span>
-                  <span class="act-waktu ${waktu.kategori}">${waktu.teks}</span>
+                  <span class="act-waktu ${waktu.kategori}">${escapeHtml(waktu.teks)}</span>
                 </td>
               </tr>
             `;
@@ -1080,6 +1128,7 @@
       }
       document.getElementById("btnRefreshAktifitas")?.addEventListener("click", function () {
         renderSemuaBeranda();
+        laporPerubahanKeInduk();
       });
       document.getElementById("selectShowEntries")?.addEventListener("change", function () {
         aktifitasState.pageSize = Math.min(MAX_TAMPIL_BARIS, Number(this.value) || 10);
@@ -1120,7 +1169,7 @@
             konteksPesan = {
               tingkatan: String(data.tingkatan).trim(),
               tp: String(data.tp || "").trim(),
-              semester: String(data.semester || "").trim()
+              semester: normalisasiSemester(data.semester || "GANJIL")
             };
           }
           aktifitasState.currentPage = 1;
