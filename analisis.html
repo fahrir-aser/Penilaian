@@ -267,7 +267,6 @@
       transform: rotate(180deg);
     }
 
-    /* MENU POPUP KUSTOM: RINGKAS, TIDAK MENUTUPI BERLEBIHAN, TIAP PILIHAN WARNA BEDA & MEMBESAR SAAT HOVER */
     .custom-dd-menu {
       position: absolute;
       top: calc(100% + 4px);
@@ -368,7 +367,7 @@
       box-shadow: 0 0 0 2.5px rgba(232, 122, 46, 0.22);
     }
 
-    /* TOMBOL AKSI: SIMPAN GRADASI ORANYE HANGAT & CETAK DINAMIS */
+    /* TOMBOL AKSI */
     .analisis-btn {
       min-height: var(--ctrl-h);
       padding: 5px 16px;
@@ -407,6 +406,26 @@
       border-color: #0f766e;
       box-shadow: 0 7px 14px rgba(13, 148, 136, 0.25);
     }
+    .analisis-btn-danger {
+      min-height: var(--ctrl-h);
+      padding: 5px 15px;
+      border-radius: 10px;
+      border: 1.5px solid #b91c1c;
+      background: linear-gradient(135deg, #fee2e2 0%, #fca5a5 100%);
+      color: #7f1d1d;
+      font-size: var(--fs-btn);
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 3px 9px rgba(185, 28, 28, 0.18);
+      transition: transform 0.15s ease, box-shadow 0.16s ease, background 0.16s ease;
+    }
+    .analisis-btn-danger:hover {
+      transform: scale(1.03) translateY(-1px);
+      background: linear-gradient(135deg, #fecaca 0%, #f87171 100%);
+      border-color: #991b1b;
+      color: #450a0a;
+      box-shadow: 0 7px 14px rgba(185, 28, 28, 0.25);
+    }
     .analisis-status {
       font-size: var(--fs-label);
       font-weight: 700;
@@ -430,7 +449,7 @@
       display: none;
     }
 
-    /* KOP SESUAI REFERENSI: TAHUN PELAJARAN DI ATAS GARIS */
+    /* KOP */
     .analisis-kop {
       display: flex;
       align-items: center;
@@ -483,7 +502,7 @@
       margin: 6px 0 10px;
     }
 
-    /* KETERANGAN 2 KOLOM RATA KIRI & RATA KANAN DI BAWAH GARIS KOP */
+    /* KETERANGAN */
     .analisis-info-grid {
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(220px, 340px);
@@ -774,7 +793,7 @@
       outline: none;
     }
 
-    /* TANDA TANGAN + TEMPAT TANGGAL BULAN TAHUN EDITABLE LANGSUNG */
+    /* TANDA TANGAN */
     .analisis-ttd {
       display: flex;
       justify-content: space-between;
@@ -1166,12 +1185,13 @@
     <span id="popupNotifTeks"></span>
     <button type="button" class="analisis-popup-close" id="btnTutupPopupNotif" aria-label="Tutup notifikasi">&times;</button>
   </div>
+
   <div class="analisis-wrap">
     <div class="analisis-sheet" id="sheetAnalisis">
       <!-- PANEL KONTROL 2 SISI DINAMIS: KIRI 4 INPUT, KANAN 3 INPUT (TIDAK DICETAK) -->
       <div class="analisis-toolbar no-print">
         <div class="analisis-sides-grid">
-          <!-- SISI KIRI: 4 INPUT (Kelas, Mata Pelajaran, Jenis Analisis/Sumatif, Jumlah Soal) -->
+          <!-- SISI KIRI: 4 INPUT -->
           <div class="analisis-side-card">
             <div class="analisis-field">
               <label for="pilihKelasAnalisis">Kelas</label>
@@ -1229,7 +1249,7 @@
             </div>
           </div>
 
-          <!-- SISI KANAN: 3 INPUT (Kepala Madrasah, Guru Bidang Studi, Keterangan Analisis) -->
+          <!-- SISI KANAN: 3 INPUT -->
           <div class="analisis-side-card">
             <div class="analisis-field">
               <label for="inputNamaKepsek">Kepala Madrasah</label>
@@ -1249,13 +1269,14 @@
         <div class="analisis-toolbar-actions">
           <div class="analisis-btn-group">
             <button type="button" class="analisis-btn" id="btnSimpanAnalisis">Simpan</button>
+            <button type="button" class="analisis-btn-danger" id="btnHapusNilaiAnalisis">Hapus Nilai</button>
             <button type="button" class="analisis-btn-secondary" id="btnCetakAnalisis">Cetak</button>
           </div>
           <div class="analisis-status" id="statusAnalisis" role="status" aria-live="polite"></div>
         </div>
       </div>
 
-      <!-- KOP: TAHUN PELAJARAN DI ATAS GARIS -->
+      <!-- KOP -->
       <div class="analisis-kop">
         <img src="./logoaser.jpg" alt="Logo Madrasah" class="analisis-kop-logo" />
         <div class="analisis-kop-teks">
@@ -1266,7 +1287,7 @@
       </div>
       <hr class="analisis-kop-garis" />
 
-      <!-- KETERANGAN 2 KOLOM RATA KIRI & RATA KANAN DI BAWAH GARIS KOP -->
+      <!-- KETERANGAN -->
       <div class="analisis-info-grid">
         <div class="analisis-info-kiri">
           <div class="analisis-info-baris">
@@ -1328,7 +1349,7 @@
         </div>
       </div>
 
-      <!-- TANDA TANGAN: TEMPAT, TANGGAL, BULAN, TAHUN BISA DIEDIT LANGSUNG -->
+      <!-- TANDA TANGAN -->
       <div class="analisis-ttd">
         <div class="analisis-ttd-box">
           <div>Mengetahui,</div>
@@ -1382,6 +1403,7 @@
         { bg: "#fbcfe8", color: "#831843" },
         { bg: "#c7d2fe", color: "#312e81" }
       ];
+      const PILIHAN_AKTIF_STORAGE_KEY = "analisis_pilihan_aktif_v1";
 
       let state = {
         tingkatan: "MA",
@@ -1392,12 +1414,37 @@
         jenisAnalisis: "SUMATIF 1",
         modePGESAI: false
       };
+      let activeDataA = null;
+      let activeSiswaList = [];
+      let activeKKM = 70;
       let cloudSyncTimer = null;
       let popupTimer = null;
       let lastPopupTriggerTs = 0;
 
       function byId(id) {
         return document.getElementById(id);
+      }
+      function getPeriodeKey() {
+        return `${state.tingkatan}__${state.tp}__${state.semester}`;
+      }
+      function simpanPilihanTerakhir() {
+        try {
+          const tersimpan = JSON.parse(localStorage.getItem(PILIHAN_AKTIF_STORAGE_KEY) || "{}");
+          tersimpan[getPeriodeKey()] = {
+            kelas: state.kelas || "",
+            mapel: state.mapel || "",
+            jenisAnalisis: getJenisAnalisisAktif()
+          };
+          localStorage.setItem(PILIHAN_AKTIF_STORAGE_KEY, JSON.stringify(tersimpan));
+        } catch (_) {}
+      }
+      function bacaPilihanTerakhir() {
+        try {
+          const tersimpan = JSON.parse(localStorage.getItem(PILIHAN_AKTIF_STORAGE_KEY) || "{}");
+          return tersimpan[getPeriodeKey()] || null;
+        } catch (_) {
+          return null;
+        }
       }
       function setStatus(msg = "", isWarning = false) {
         const el = byId("statusAnalisis");
@@ -1519,8 +1566,8 @@
       function pastikanKelasMapelTerpilih(arahkanFokus = true) {
         const selKelas = byId("pilihKelasAnalisis");
         const selMapel = byId("pilihMapelAnalisis");
-        const kelasAktif = String(selKelas?.value || "").trim();
-        const mapelAktif = String(selMapel?.value || "").trim();
+        const kelasAktif = String(selKelas?.value || state.kelas || "").trim();
+        const mapelAktif = String(selMapel?.value || state.mapel || "").trim();
         if (!kelasAktif || !mapelAktif) {
           const pesan = !kelasAktif && !mapelAktif
             ? "Silakan pilih Kelas dan Mata Pelajaran terlebih dahulu sebelum mengisi nilai."
@@ -1545,6 +1592,7 @@
         state.mapel = mapelAktif;
         return true;
       }
+
       function bacaDB() {
         try {
           return JSON.parse(localStorage.getItem("db_nilai_asadiyah_v4") || "null");
@@ -1749,6 +1797,188 @@
         if (!bersih) return `Ereng-Ereng, ............ ${tahunTtd}`;
         return /\b(19|20)\d{2}\b/.test(bersih) ? bersih : `${bersih} ${tahunTtd}`;
       }
+
+      /* PARSER BLOK ANGKA DARI EXCEL (TAB / SPASI / KOMA / BARIS BARU) */
+      function parseBlokAngkaExcel(rawText) {
+        const lines = String(rawText || "")
+          .split(/\r?\n/)
+          .map(line => line.trim())
+          .filter(Boolean);
+
+        return lines.map(line => {
+          const rawCells = line.split("\t");
+          const tokens = [];
+          rawCells.forEach(cell => {
+            const trimmed = cell.trim();
+            if (!trimmed) return;
+            const bySpace = trimmed.split(/\s+/).filter(Boolean);
+            if (bySpace.length > 1) {
+              tokens.push(...bySpace);
+            } else {
+              tokens.push(trimmed);
+            }
+          });
+
+          return tokens.map(tok => {
+            const clean = tok.replace(",", ".").trim();
+            if (clean === "" || clean === "-") return "";
+            const num = Number(clean);
+            return Number.isNaN(num) ? "" : num;
+          });
+        }).filter(row => row.length > 0);
+      }
+
+      /* PASTE LANGSUNG CTRL+V UNTUK SKOR MAKSIMAL (BARIS HIJAU) */
+      function terapkanBlokSkorMaksimal(rawText, startSoalIdx = 0) {
+        if (!pastikanKelasMapelTerpilih(true)) return false;
+        const rows = parseBlokAngkaExcel(rawText);
+        const flatVals = rows.flat().filter(v => v !== "");
+        if (!flatVals.length) return false;
+
+        const db = bacaDB() || { periodes: {}, analisis: {} };
+        const siswaList = db?.periodes?.[getPeriodeKey()]?.kelasConfig?.[state.kelas]?.students || [];
+        const jenisAktif = getJenisAnalisisAktif();
+        const dataA = kumpulkanDataDariForm(
+          activeDataA || ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif),
+          siswaList
+        );
+
+        const maxColsNeeded = startSoalIdx + flatVals.length;
+        if (!state.modePGESAI && maxColsNeeded > dataA.jumlahSoal && maxColsNeeded <= 50) {
+          const jmlBaru = maxColsNeeded;
+          dataA.jumlahSoal = jmlBaru;
+          dataA.maxPerSoal = getDefaultMaxList(jmlBaru).map((defVal, idx) => dataA.maxPerSoal[idx] ?? defVal);
+          siswaList.forEach(nama => {
+            const lama = dataA.skorSiswa[nama] || [];
+            dataA.skorSiswa[nama] = Array.from({ length: jmlBaru }, (_, i) => (lama[i] !== undefined ? lama[i] : ""));
+          });
+        }
+
+        flatVals.forEach((val, offset) => {
+          const qIdx = startSoalIdx + offset;
+          if (qIdx < 0 || qIdx >= dataA.jumlahSoal) return;
+          const maxBaru = Math.max(1, Math.min(100, Math.round(Number(val) || 1)));
+          dataA.maxPerSoal[qIdx] = maxBaru;
+          if (state.modePGESAI && dataA.pgesaiItems?.[qIdx]) {
+            dataA.pgesaiItems[qIdx].maxSkor = maxBaru;
+          }
+          siswaList.forEach(nama => {
+            if (!Array.isArray(dataA.skorSiswa[nama])) dataA.skorSiswa[nama] = [];
+            const cur = dataA.skorSiswa[nama][qIdx];
+            if (cur !== "" && cur !== undefined && Number(cur) > maxBaru) {
+              dataA.skorSiswa[nama][qIdx] = maxBaru;
+            }
+          });
+        });
+
+        activeDataA = dataA;
+        simpanKeStorage(dataA, true, false);
+        renderHalamanAnalisis();
+        const pesan = "Skor maksimal soal berhasil diperbarui dari Excel.";
+        setStatus(`✓ ${pesan}`, false);
+        tampilkanPopup(`✓ ${pesan}`, true);
+        return true;
+      }
+
+      /* PASTE LANGSUNG CTRL+V UNTUK NILAI SISWA */
+      function terapkanBlokAngkaKeSiswa(rawText, startStudentIdx = 0, startSoalIdx = 0) {
+        if (!pastikanKelasMapelTerpilih(true)) return false;
+        const rows = parseBlokAngkaExcel(rawText);
+        if (!rows.length) return false;
+
+        const db = bacaDB() || { periodes: {}, analisis: {} };
+        const siswaList = db?.periodes?.[getPeriodeKey()]?.kelasConfig?.[state.kelas]?.students || [];
+        if (!siswaList.length) {
+          tampilkanPopup("⚠ Belum ada daftar peserta pada kelas ini.", false);
+          return false;
+        }
+        const jenisAktif = getJenisAnalisisAktif();
+        const dataA = kumpulkanDataDariForm(
+          activeDataA || ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif),
+          siswaList
+        );
+
+        const maxColsNeeded = rows.reduce((m, r) => Math.max(m, startSoalIdx + r.length), dataA.jumlahSoal);
+        if (!state.modePGESAI && maxColsNeeded > dataA.jumlahSoal && maxColsNeeded <= 50) {
+          const jmlBaru = maxColsNeeded;
+          dataA.jumlahSoal = jmlBaru;
+          dataA.maxPerSoal = getDefaultMaxList(jmlBaru).map((defVal, idx) => dataA.maxPerSoal[idx] ?? defVal);
+          siswaList.forEach(nama => {
+            const lama = dataA.skorSiswa[nama] || [];
+            dataA.skorSiswa[nama] = Array.from({ length: jmlBaru }, (_, i) => (lama[i] !== undefined ? lama[i] : ""));
+          });
+        }
+
+        let maxPerubahan = false;
+        rows.forEach((rowVals, rOffset) => {
+          const sIdx = startStudentIdx + rOffset;
+          if (sIdx < 0 || sIdx >= siswaList.length) return;
+          const namaSiswa = siswaList[sIdx];
+          if (!Array.isArray(dataA.skorSiswa[namaSiswa])) {
+            dataA.skorSiswa[namaSiswa] = Array(dataA.jumlahSoal).fill("");
+          }
+          rowVals.forEach((val, cOffset) => {
+            const qIdx = startSoalIdx + cOffset;
+            if (qIdx < 0 || qIdx >= dataA.jumlahSoal) return;
+            if (val === "") {
+              dataA.skorSiswa[namaSiswa][qIdx] = "";
+              return;
+            }
+            let num = Number(val);
+            if (Number.isNaN(num)) {
+              dataA.skorSiswa[namaSiswa][qIdx] = "";
+              return;
+            }
+            if (num < 0) num = 0;
+            const currentMax = Number(dataA.maxPerSoal[qIdx] || 1);
+            if (num > currentMax) {
+              dataA.maxPerSoal[qIdx] = Math.ceil(num);
+              if (state.modePGESAI && dataA.pgesaiItems?.[qIdx]) {
+                dataA.pgesaiItems[qIdx].maxSkor = dataA.maxPerSoal[qIdx];
+              }
+              maxPerubahan = true;
+            }
+            dataA.skorSiswa[namaSiswa][qIdx] = num;
+          });
+        });
+
+        activeDataA = dataA;
+        simpanKeStorage(dataA, true, false);
+        renderHalamanAnalisis();
+        const infoMax = maxPerubahan ? " (Skor max soal otomatis disesuaikan)" : "";
+        const pesan = `Nilai dari Excel berhasil ditempel${infoMax}.`;
+        setStatus(`✓ ${pesan}`, false);
+        tampilkanPopup(`✓ ${pesan}`, true);
+        return true;
+      }
+
+      /* KOSONGKAN NILAI SISWA SAJA TANPA MENGHAPUS SKOR MAX / REKAP / REMEDIAL */
+      function kosongkanNilaiSiswaSaja(dataA, siswaList, kkm) {
+        const jmlSoal = Math.max(1, Number(dataA?.jumlahSoal) || 7);
+        const skorKosong = {};
+        if (!dataA.skorSiswa || typeof dataA.skorSiswa !== "object") {
+          dataA.skorSiswa = {};
+        }
+        siswaList.forEach(nama => {
+          const kosongArr = Array(jmlSoal).fill("");
+          dataA.skorSiswa[nama] = kosongArr;
+          skorKosong[nama] = kosongArr;
+          const enc = encodeURIComponent(nama);
+          document.querySelectorAll(`.skor-siswa-input[data-siswa="${enc}"]`).forEach(inp => {
+            inp.value = "";
+          });
+        });
+        activeDataA = {
+          ...dataA,
+          skorSiswa: {
+            ...(dataA.skorSiswa || {}),
+            ...skorKosong
+          }
+        };
+        simpanKeStorage(activeDataA, true, false);
+        perbaruiSemuaPerhitungan(activeDataA, siswaList, kkm);
+      }
+
       function ambilDataAnalisis(db, kelas, mapel, siswaList, jenis = null) {
         const jenisAktif = jenis || getJenisAnalisisAktif();
         const key = getAnalisisKey(kelas, mapel, jenisAktif);
@@ -1787,7 +2017,7 @@
             akhir: prevRem.akhir ?? ""
           };
         });
-        const pData = db?.periodes?.[`${state.tingkatan}__${state.tp}__${state.semester}`] || {};
+        const pData = db?.periodes?.[getPeriodeKey()] || {};
         const ttdKelas = pData?.ttdPerKelas?.[kelas] || {};
         return {
           jenisAnalisis: jenisAktif,
@@ -1806,6 +2036,65 @@
           namaKepsek: existing?.namaKepsek || ttdKelas.kepalaMadrasah || ""
         };
       }
+
+      function kumpulkanDataDariForm(baseDataA, siswaList) {
+        const jmlSoal = Math.max(1, Number(baseDataA?.jumlahSoal) || 7);
+        const maxPerSoal = Array.from({ length: jmlSoal }, (_, idx) => {
+          const el = document.querySelector(`.max-skor-input[data-max-idx="${idx}"]`);
+          const fallback = Number(baseDataA?.maxPerSoal?.[idx] ?? DEFAULT_MAX_SKOR[idx] ?? 5);
+          if (!el) return fallback;
+          return Math.max(1, Number(el.value || fallback));
+        });
+
+        const skorSiswa = {};
+        const remedial = {};
+        siswaList.forEach(nama => {
+          const enc = encodeURIComponent(nama);
+          const prevSkor = Array.isArray(baseDataA?.skorSiswa?.[nama]) ? baseDataA.skorSiswa[nama] : [];
+          skorSiswa[nama] = Array.from({ length: jmlSoal }, (_, qIdx) => {
+            const inp = document.querySelector(`.skor-siswa-input[data-siswa="${enc}"][data-soal="${qIdx}"]`);
+            if (!inp) {
+              const pv = prevSkor[qIdx];
+              return pv === "" || pv === undefined ? "" : Number(pv);
+            }
+            if (inp.value === "") return "";
+            let num = Number(inp.value);
+            if (Number.isNaN(num)) return "";
+            const maxVal = Number(maxPerSoal[qIdx] || 100);
+            if (num < 0) num = 0;
+            if (num > maxVal) num = maxVal;
+            return num;
+          });
+
+          const prevRem = baseDataA?.remedial?.[nama] || { r1: "", r2: "", akhir: "" };
+          const readRem = tipe => {
+            const inp = document.querySelector(`.rem-input[data-siswa="${enc}"][data-rem="${tipe}"]`);
+            if (!inp) return prevRem[tipe] ?? "";
+            return inp.value === "" ? "" : Number(inp.value);
+          };
+          remedial[nama] = {
+            r1: readRem("r1"),
+            r2: readRem("r2"),
+            akhir: readRem("akhir")
+          };
+        });
+
+        return {
+          ...baseDataA,
+          jumlahPG: Number(byId("inputJumlahPG")?.value ?? baseDataA?.jumlahPG ?? 0),
+          jumlahEsai: Number(byId("inputJumlahEsai")?.value ?? baseDataA?.jumlahEsai ?? 0),
+          jumlahSoal: jmlSoal,
+          maxPerSoal,
+          skorSiswa,
+          remedial,
+          bentukRemedi: byId("inputBentukRemedi")?.value ?? baseDataA?.bentukRemedi ?? "",
+          keteranganAnalisis: byId("inputKeteranganAnalisis")?.value ?? baseDataA?.keteranganAnalisis ?? "",
+          tempatTanggalBulan: (byId("ttdTanggal")?.textContent ?? baseDataA?.tempatTanggalBulan ?? "").trim(),
+          namaGuru: byId("inputNamaGuru")?.value ?? baseDataA?.namaGuru ?? "",
+          namaKepsek: byId("inputNamaKepsek")?.value ?? baseDataA?.namaKepsek ?? ""
+        };
+      }
+
       function bacaKonteksDariParent() {
         try {
           if (window.parent && window.parent !== window && window.parent.document) {
@@ -1829,14 +2118,26 @@
         if (dariDB.length) return dariDB;
         return ["Biologi", "Matematika", "Bahasa Indonesia", "Bahasa Inggris", "Fiqih", "Al-Qur'an Hadits"];
       }
+
       function muatDropdownKelasDanMapel(preferModePGESAI = false) {
         bacaKonteksDariParent();
         const db = bacaDB();
-        const periodeKey = `${state.tingkatan}__${state.tp}__${state.semester}`;
-        const pData = db?.periodes?.[periodeKey] || {};
+        const pData = db?.periodes?.[getPeriodeKey()] || {};
         const kelasOrder = getDaftarKelasAktif(pData);
         const selKelas = byId("pilihKelasAnalisis");
         const selMapel = byId("pilihMapelAnalisis");
+
+        const tersimpan = bacaPilihanTerakhir();
+        if (!state.kelas && tersimpan?.kelas) {
+          state.kelas = tersimpan.kelas;
+        }
+        if (!state.mapel && tersimpan?.mapel) {
+          state.mapel = tersimpan.mapel;
+        }
+        if (tersimpan?.jenisAnalisis && !preferModePGESAI) {
+          state.jenisAnalisis = tersimpan.jenisAnalisis;
+        }
+
         selKelas.innerHTML = "";
         const optPlaceholderKelas = document.createElement("option");
         optPlaceholderKelas.value = "";
@@ -1848,13 +2149,16 @@
           opt.textContent = kls;
           selKelas.appendChild(opt);
         });
+
         if (state.kelas && kelasOrder.includes(state.kelas)) {
           selKelas.value = state.kelas;
         } else {
           state.kelas = "";
           selKelas.value = "";
         }
+
         syncDropdownJenisAnalisis(state.kelas, preferModePGESAI);
+
         const mapelList = getDaftarMapelAktif(pData, state.kelas);
         selMapel.innerHTML = "";
         const optPlaceholderMapel = document.createElement("option");
@@ -1867,18 +2171,20 @@
           opt.textContent = m;
           selMapel.appendChild(opt);
         });
+
         if (state.kelas && state.mapel && mapelList.includes(state.mapel)) {
           selMapel.value = state.mapel;
         } else {
           state.mapel = "";
           selMapel.value = "";
         }
+
         sinkronkanSemuaCustomDropdown();
       }
+
       function renderHalamanAnalisis() {
         const db = bacaDB();
-        const periodeKey = `${state.tingkatan}__${state.tp}__${state.semester}`;
-        const pData = db?.periodes?.[periodeKey] || {};
+        const pData = db?.periodes?.[getPeriodeKey()] || {};
         const kelas = state.kelas;
         const mapel = state.mapel;
         const cfg = kelas ? (pData.kelasConfig?.[kelas] || {}) : {};
@@ -1889,6 +2195,10 @@
         state.modePGESAI = isKelasAkhir(kelas) && jenisAktif === "PILIHAN GANDA + ESAI";
         const dataA = ambilDataAnalisis(db, kelas, mapel, siswaList, jenisAktif);
         const isPGESAI = state.modePGESAI;
+
+        activeDataA = dataA;
+        activeSiswaList = siswaList;
+        activeKKM = kkm;
 
         byId("analisisJudulPenilaian").textContent = getJudulKopDariJenis(jenisAktif);
         byId("analisisNamaMadrasah").textContent = NAMA_TINGKATAN[state.tingkatan] || NAMA_TINGKATAN.MTs;
@@ -1944,7 +2254,7 @@
           const nomorCells = dataA.pgesaiItems.map(it => `<th class="col-soal">${it.label}</th>`).join("");
           const maxCells = dataA.pgesaiItems.map((it, idx) => `
             <th class="col-soal max-skor-cell">
-              <input type="number" class="max-skor-input" data-max-idx="${idx}" min="1" max="100" value="${it.maxSkor}" title="Skor maksimal ${it.tipe} ${it.label}" />
+              <input type="number" class="max-skor-input" data-max-idx="${idx}" min="1" max="100" value="${it.maxSkor}" title="Skor maksimal ${it.tipe} ${it.label} (bisa Ctrl+V dari Excel)" />
             </th>
           `).join("");
           thead.innerHTML = `
@@ -1969,7 +2279,7 @@
             soalHeaders += `<th class="col-soal">${i + 1}</th>`;
             maxSkorHeaders += `
               <th class="col-soal max-skor-cell">
-                <input type="number" class="max-skor-input" data-max-idx="${i}" min="1" max="100" value="${maxPerSoal[i]}" title="Skor maksimal soal nomor ${i + 1}" />
+                <input type="number" class="max-skor-input" data-max-idx="${i}" min="1" max="100" value="${maxPerSoal[i]}" title="Skor maksimal soal nomor ${i + 1} (bisa Ctrl+V dari Excel)" />
               </th>
             `;
           }
@@ -2011,7 +2321,7 @@
             const labelSoal = isPGESAI && dataA.pgesaiItems[qIdx] ? dataA.pgesaiItems[qIdx].label : `Soal ${qIdx + 1}`;
             selSoalHtml += `
               <td class="col-soal">
-                <input type="number" class="skor-siswa-input" data-siswa="${encodeURIComponent(nama)}" data-soal="${qIdx}" min="0" max="${maxPerSoal[qIdx]}" step="any" value="${val}" title="${nama} — ${labelSoal}" />
+                <input type="number" class="skor-siswa-input" data-siswa="${encodeURIComponent(nama)}" data-siswa-idx="${sIdx}" data-soal="${qIdx}" min="0" max="${maxPerSoal[qIdx]}" step="any" value="${val}" title="${nama} — ${labelSoal}" />
               </td>
             `;
           }
@@ -2077,6 +2387,7 @@
         };
         db.analisis[key] = payloadItem;
         simpanDB(db);
+        simpanPilihanTerakhir();
         kirimKeParentCloud(key, payloadItem, immediateCloud);
         if (showAutoStatus) {
           const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -2088,10 +2399,12 @@
       function terapkanJumlahSoalOtomatis() {
         if (!pastikanKelasMapelTerpilih(true)) return;
         const db = bacaDB() || { periodes: {}, analisis: {} };
-        const periodeKey = `${state.tingkatan}__${state.tp}__${state.semester}`;
-        const siswaList = db?.periodes?.[periodeKey]?.kelasConfig?.[state.kelas]?.students || [];
+        const siswaList = db?.periodes?.[getPeriodeKey()]?.kelasConfig?.[state.kelas]?.students || [];
         const jenisAktif = getJenisAnalisisAktif();
-        const dataA = ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif);
+        const dataA = kumpulkanDataDariForm(
+          activeDataA || ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif),
+          siswaList
+        );
         if (state.modePGESAI) {
           const pgBaru = Math.max(0, Math.min(50, parseInt(byId("inputJumlahPG").value || "0", 10) || 0));
           const esaiBaru = Math.max(0, Math.min(20, parseInt(byId("inputJumlahEsai").value || "0", 10) || 0));
@@ -2272,6 +2585,16 @@
               this.blur();
             }
           });
+          inp.addEventListener("paste", function (e) {
+            const clip = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+            const parsed = parseBlokAngkaExcel(clip);
+            const flatVals = parsed.flat().filter(v => v !== "");
+            if (flatVals.length > 1) {
+              e.preventDefault();
+              const qIdx = Number(this.dataset.maxIdx || 0);
+              terapkanBlokSkorMaksimal(clip, qIdx);
+            }
+          });
           inp.addEventListener("input", function () {
             if (!pastikanKelasMapelTerpilih(false)) return;
             const idx = Number(this.dataset.maxIdx);
@@ -2302,6 +2625,17 @@
           inp.addEventListener("focus", function () {
             if (!pastikanKelasMapelTerpilih(true)) {
               this.blur();
+            }
+          });
+          inp.addEventListener("paste", function (e) {
+            const clip = (e.clipboardData || window.clipboardData)?.getData("text") || "";
+            const parsed = parseBlokAngkaExcel(clip);
+            const isMultiCell = parsed.length > 1 || (parsed[0] && parsed[0].length > 1);
+            if (isMultiCell) {
+              e.preventDefault();
+              const sIdx = Number(this.dataset.siswaIdx || 0);
+              const qIdx = Number(this.dataset.soal || 0);
+              terapkanBlokAngkaKeSiswa(clip, sIdx, qIdx);
             }
           });
           inp.addEventListener("input", function () {
@@ -2357,8 +2691,7 @@
         state.kelas = this.value;
         state.mapel = "";
         const db = bacaDB();
-        const periodeKey = `${state.tingkatan}__${state.tp}__${state.semester}`;
-        const pData = db?.periodes?.[periodeKey] || {};
+        const pData = db?.periodes?.[getPeriodeKey()] || {};
         syncDropdownJenisAnalisis(state.kelas, false);
         const mapelList = getDaftarMapelAktif(pData, state.kelas);
         const selMapel = byId("pilihMapelAnalisis");
@@ -2375,6 +2708,7 @@
         });
         selMapel.value = "";
         sinkronkanSemuaCustomDropdown();
+        simpanPilihanTerakhir();
         setStatus("");
         tutupPopup();
         renderHalamanAnalisis();
@@ -2386,6 +2720,7 @@
       byId("pilihMapelAnalisis").addEventListener("change", function () {
         state.mapel = this.value;
         sinkronkanTampilanCustomDropdown("pilihMapelAnalisis");
+        simpanPilihanTerakhir();
         setStatus("");
         tutupPopup();
         renderHalamanAnalisis();
@@ -2394,6 +2729,7 @@
       byId("pilihJenisAnalisis").addEventListener("change", function () {
         state.jenisAnalisis = this.value;
         syncDropdownJenisAnalisis(state.kelas, this.value === "PILIHAN GANDA + ESAI");
+        simpanPilihanTerakhir();
         setStatus("");
         renderHalamanAnalisis();
       });
@@ -2430,13 +2766,13 @@
         el.addEventListener("input", function () {
           if (!pastikanKelasMapelTerpilih(false)) return;
           const db = bacaDB() || { periodes: {}, analisis: {} };
-          const periodeKey = `${state.tingkatan}__${state.tp}__${state.semester}`;
-          const siswaList = db?.periodes?.[periodeKey]?.kelasConfig?.[state.kelas]?.students || [];
+          const siswaList = db?.periodes?.[getPeriodeKey()]?.kelasConfig?.[state.kelas]?.students || [];
           const jenisAktif = getJenisAnalisisAktif();
-          const dataA = ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif);
-          dataA.namaGuru = byId("inputNamaGuru").value;
-          dataA.namaKepsek = byId("inputNamaKepsek").value;
-          dataA.keteranganAnalisis = byId("inputKeteranganAnalisis").value;
+          const dataA = kumpulkanDataDariForm(
+            activeDataA || ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif),
+            siswaList
+          );
+          activeDataA = dataA;
           simpanKeStorage(dataA, false, true);
           byId("ttdGuru").textContent = dataA.namaGuru.trim() || "(........................................)";
           byId("ttdKepsek").textContent = dataA.namaKepsek.trim() || "(........................................)";
@@ -2459,11 +2795,14 @@
         ttdTanggalEditable.addEventListener("input", function () {
           if (!pastikanKelasMapelTerpilih(false)) return;
           const db = bacaDB() || { periodes: {}, analisis: {} };
-          const periodeKey = `${state.tingkatan}__${state.tp}__${state.semester}`;
-          const siswaList = db?.periodes?.[periodeKey]?.kelasConfig?.[state.kelas]?.students || [];
+          const siswaList = db?.periodes?.[getPeriodeKey()]?.kelasConfig?.[state.kelas]?.students || [];
           const jenisAktif = getJenisAnalisisAktif();
-          const dataA = ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif);
+          const dataA = kumpulkanDataDariForm(
+            activeDataA || ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif),
+            siswaList
+          );
           dataA.tempatTanggalBulan = this.textContent.trim();
+          activeDataA = dataA;
           simpanKeStorage(dataA, false, true);
         });
         ttdTanggalEditable.addEventListener("blur", function () {
@@ -2481,13 +2820,12 @@
         );
         if (!yakin) return;
         const db = bacaDB() || { periodes: {}, analisis: {} };
-        const periodeKey = `${state.tingkatan}__${state.tp}__${state.semester}`;
-        const siswaList = db?.periodes?.[periodeKey]?.kelasConfig?.[state.kelas]?.students || [];
-        const dataA = ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif);
-        dataA.tempatTanggalBulan = (byId("ttdTanggal")?.textContent || "").trim();
-        dataA.namaGuru = byId("inputNamaGuru").value;
-        dataA.namaKepsek = byId("inputNamaKepsek").value;
-        dataA.keteranganAnalisis = byId("inputKeteranganAnalisis").value;
+        const siswaList = db?.periodes?.[getPeriodeKey()]?.kelasConfig?.[state.kelas]?.students || [];
+        const dataA = kumpulkanDataDariForm(
+          activeDataA || ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif),
+          siswaList
+        );
+        activeDataA = dataA;
         const berhasil = simpanKeStorage(dataA, true, false);
         if (berhasil) {
           const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
@@ -2495,6 +2833,58 @@
           setStatus(`✓ ${ringkas}`, false);
           tampilkanPopup(`✓ ${ringkas}`, true);
         }
+      });
+
+      function jalankanHapusNilaiSiswaTerpilih() {
+        if (!pastikanKelasMapelTerpilih(true)) return;
+        const db = bacaDB() || { periodes: {}, analisis: {} };
+        const siswaList = db?.periodes?.[getPeriodeKey()]?.kelasConfig?.[state.kelas]?.students || [];
+        const jenisAktif = getJenisAnalisisAktif();
+        const keyTarget = getAnalisisKey(state.kelas, state.mapel, jenisAktif);
+        const dataA = kumpulkanDataDariForm(
+          activeDataA || ambilDataAnalisis(db, state.kelas, state.mapel, siswaList, jenisAktif),
+          siswaList
+        );
+        kosongkanNilaiSiswaSaja(dataA, siswaList, activeKKM);
+        const pesan = `Nilai siswa pada ${state.kelas} — ${state.mapel} (${jenisAktif}) telah dikosongkan.`;
+        setStatus(`✓ ${pesan}`, false);
+        tampilkanPopup(`✓ ${pesan}`, true);
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage({
+              type: "ANALISIS_HAPUS_SELESAI",
+              analisisKey: keyTarget,
+              kelas: state.kelas,
+              mapel: state.mapel,
+              jenisAnalisis: jenisAktif
+            }, "*");
+          } catch (_) {}
+        }
+      }
+
+      /* HAPUS NILAI SISWA (TERHUBUNG KE NOTIFIKASI TENGAH LAYAR DI INDEX.HTML + FALLBACK LANGSUNG) */
+      byId("btnHapusNilaiAnalisis").addEventListener("click", function () {
+        if (!pastikanKelasMapelTerpilih(true)) return;
+        const jenisAktif = getJenisAnalisisAktif();
+        const keyTarget = getAnalisisKey(state.kelas, state.mapel, jenisAktif);
+        const payload = {
+          type: "ANALISIS_MINTA_HAPUS",
+          analisisKey: keyTarget,
+          kelas: state.kelas,
+          mapel: state.mapel,
+          jenisAnalisis: jenisAktif
+        };
+        if (window.parent && window.parent !== window) {
+          try {
+            window.parent.postMessage(payload, "*");
+            return;
+          } catch (_) {}
+        }
+        const ok = window.confirm(
+          "Yakin ingin mengosongkan semua nilai siswa pada bagian NOMOR SOAL? Skor maksimal, JML. SKOR, % KETERCAPAIAN, KETUNTASAN BELAJAR, dan REMEDIAL tidak akan dihapus."
+        );
+        if (!ok) return;
+        jalankanHapusNilaiSiswaTerpilih();
       });
 
       byId("btnCetakAnalisis").addEventListener("click", function () {
@@ -2512,15 +2902,27 @@
           if (data.tingkatan) state.tingkatan = data.tingkatan;
           if (data.tp) state.tp = data.tp;
           if (data.semester) state.semester = data.semester;
-          state.kelas = "";
-          state.mapel = "";
+          const tersimpan = bacaPilihanTerakhir();
+          state.kelas = tersimpan?.kelas || "";
+          state.mapel = tersimpan?.mapel || "";
+          if (tersimpan?.jenisAnalisis && !data.preferPGESAI) {
+            state.jenisAnalisis = tersimpan.jenisAnalisis;
+          }
           muatDropdownKelasDanMapel(Boolean(data.preferPGESAI));
           renderHalamanAnalisis();
+        } else if (data.type === "ANALISIS_HAPUS_DIKONFIRMASI") {
+          if (data.kelas) state.kelas = String(data.kelas);
+          if (data.mapel) state.mapel = String(data.mapel);
+          if (data.jenisAnalisis) state.jenisAnalisis = String(data.jenisAnalisis).toUpperCase();
+          muatDropdownKelasDanMapel(state.jenisAnalisis === "PILIHAN GANDA + ESAI");
+          jalankanHapusNilaiSiswaTerpilih();
+        } else if (data.type === "ANALISIS_HAPUS_BATAL") {
+          tampilkanPopup("Penghapusan nilai dibatalkan. Data tetap aman.", true);
         }
       });
 
       window.addEventListener("storage", function (event) {
-        if (event.key === "db_nilai_asadiyah_v4") {
+        if (event.key === "db_nilai_asadiyah_v4" || event.key === PILIHAN_AKTIF_STORAGE_KEY) {
           muatDropdownKelasDanMapel();
           renderHalamanAnalisis();
         }
