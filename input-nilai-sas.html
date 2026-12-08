@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1175,8 +1173,24 @@
     let activeDD = null;
     let previewVisible = false;
     let isSavingServer = false;
+
     function byId(id) {
       return document.getElementById(id);
+    }
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+    function normKey(s) {
+      return String(s || "")
+        .toLowerCase()
+        .replace(/[’'`´]/g, "'")
+        .replace(/\s+/g, " ")
+        .trim();
     }
     function getStatus(val, kkm) {
       if (val === "" || val === null || val === undefined) return "ABSEN";
@@ -1316,6 +1330,50 @@
         onMapelInputChange();
       });
     }
+    function muatStateDariDBUntukPilihan(kelas, mapel) {
+      const db = bacaDB();
+      const tingkatan = frameState.tingkatan || "MA";
+      const tp = frameState.tp || "2026/2027";
+      const semester = frameState.semester || "GANJIL";
+      const pKey = getPeriodeKey(tingkatan, tp, semester);
+      const pData = db?.periodes?.[pKey];
+      if (!pData || typeof pData !== "object") return;
+
+      const cfg = kelas ? (pData.kelasConfig?.[kelas] || {}) : {};
+      if (Array.isArray(cfg.students)) {
+        frameState.students = [...cfg.students];
+      }
+      if (Array.isArray(cfg.subjects) && cfg.subjects.length) {
+        frameState.subjects = [...cfg.subjects];
+      }
+      if (cfg.kkm !== undefined && cfg.kkm !== null && cfg.kkm !== "") {
+        frameState.kkm = Number(cfg.kkm);
+        const inpKkm = byId("inputKKM");
+        if (inpKkm) inpKkm.value = frameState.kkm;
+      }
+
+      const kelasNilaiObj = (pData.nilai && typeof pData.nilai === "object")
+        ? (pData.nilai[kelas] || Object.entries(pData.nilai).find(([k]) => normKey(k) === normKey(kelas))?.[1] || {})
+        : {};
+      const nextNilaiMap = {};
+      (frameState.students || []).forEach(namaSiswa => {
+        const siswaEntry = Object.entries(kelasNilaiObj || {}).find(([k]) => normKey(k) === normKey(namaSiswa));
+        const siswaNilaiObj = siswaEntry ? siswaEntry[1] : null;
+        if (!siswaNilaiObj || typeof siswaNilaiObj !== "object") {
+          nextNilaiMap[namaSiswa] = "";
+          return;
+        }
+        let val = "";
+        if (Object.prototype.hasOwnProperty.call(siswaNilaiObj, mapel)) {
+          val = siswaNilaiObj[mapel];
+        } else {
+          const mEntry = Object.entries(siswaNilaiObj).find(([k]) => normKey(k) === normKey(mapel));
+          val = mEntry ? mEntry[1] : "";
+        }
+        nextNilaiMap[namaSiswa] = (val === undefined || val === null) ? "" : val;
+      });
+      frameState.nilaiMap = nextNilaiMap;
+    }
     function pindahKeBarisBerikutnya(currentInput) {
       const inputs = Array.from(document.querySelectorAll("#tbodyInput input.nilai-input"));
       if (!inputs.length) return;
@@ -1354,12 +1412,12 @@
       const nilaiMap = frameState.nilaiMap && typeof frameState.nilaiMap === "object" ? frameState.nilaiMap : {};
       tbody.innerHTML = "";
       if (!kelas) {
-        tbody.innerHTML = `<tr><td colspan="4" style="padding:14px;color:#64748b;">Belum ada kelas pada periode ${frameState.tp} — ${frameState.semester}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="padding:14px;color:#64748b;">Belum ada kelas pada periode ${escapeHtml(frameState.tp)} — ${escapeHtml(frameState.semester)}.</td></tr>`;
         requestAnimationFrame(laporkanTinggiKeParent);
         return;
       }
       if (!siswaList.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="padding:14px;color:#64748b;">Belum ada siswa di kelas ${kelas} pada periode ${frameState.tp} — ${frameState.semester}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="padding:14px;color:#64748b;">Belum ada siswa di kelas ${escapeHtml(kelas)} pada periode ${escapeHtml(frameState.tp)} — ${escapeHtml(frameState.semester)}.</td></tr>`;
         requestAnimationFrame(laporkanTinggiKeParent);
         return;
       }
@@ -1370,9 +1428,9 @@
         const tr = document.createElement("tr");
         tr.innerHTML = `
           <td class="col-no">${idx + 1}</td>
-          <td class="nama">${nama}</td>
+          <td class="nama">${escapeHtml(nama)}</td>
           <td class="col-nilai">
-            <input type="number" class="nilai-input" min="0" max="100" value="${val}" />
+            <input type="number" class="nilai-input" min="0" max="100" value="${escapeHtml(val)}" />
           </td>
           <td class="col-ket"><span class="badge ${status}">${status}</span></td>
         `;
@@ -1387,9 +1445,17 @@
     }
     function onKelasInputChange() {
       const kelas = byId("selKelasInput")?.value || "";
+      const mapel = byId("selMapelInput")?.value || frameState.mapel || "";
       frameState.kelas = kelas;
+      if (kelas) {
+        muatStateDariDBUntukPilihan(kelas, mapel);
+      }
+      renderInputTable();
       const msg = byId("pesanSimpan");
-      if (msg) msg.textContent = "";
+      if (msg) {
+        msg.textContent = "";
+        msg.className = "";
+      }
       requestAnimationFrame(laporkanTinggiKeParent);
       if (window.parent && window.parent !== window) {
         try {
@@ -1405,10 +1471,17 @@
       const mapel = byId("selMapelInput")?.value || "";
       frameState.kelas = kelas;
       frameState.mapel = mapel;
+      if (kelas && mapel) {
+        muatStateDariDBUntukPilihan(kelas, mapel);
+        renderInputTable();
+      }
       if (window.parent && window.parent !== window) {
         try {
           window.parent.postMessage({ type: "INPUT_NILAI_MAPEL_CHANGE", kelas, mapel }, "*");
         } catch (_) {}
+      }
+      if (previewVisible) {
+        setTimeout(renderRekapPreview, 80);
       }
     }
     function onKKMChange() {
@@ -1469,7 +1542,6 @@
       const semester = frameState.semester || "GANJIL";
       const pKey = getPeriodeKey(tingkatan, tp, semester);
 
-      // Simpan juga ke db lokal (localStorage & frameState.nilaiMap) agar rekap langsung terupdate
       try {
         const db = bacaDB();
         if (!db.periodes || typeof db.periodes !== "object") db.periodes = {};
@@ -1645,7 +1717,6 @@
       try {
         if (window.parent && window.parent !== window && window.parent.appDB) {
           const parentDb = window.parent.appDB;
-          // Gabungkan periodes agar data dari localStorage atau parent tidak saling menimpa secara kosong
           const mergedPeriodes = {
             ...(localDb.periodes || {}),
             ...(parentDb.periodes || {})
@@ -1707,7 +1778,7 @@
     function bacaTeksEditable(id) {
       const el = byId(id);
       if (!el) return "";
-      return String(el.textContent || "").replace(/ /g, " ").trim();
+      return String(el.textContent || "").replace(/\s+/g, " ").trim();
     }
     function renderLogoKop(db) {
       const box = byId("kopLogoBox");
@@ -1926,12 +1997,6 @@
           }
         });
       }
-      // Normalisasi kunci mapel agar pencocokan tidak gagal karena spasi/huruf besar-kecil/tanda petik
-      const normKey = (s) => String(s || "")
-        .toLowerCase()
-        .replace(/[’'`´]/g, "'")
-        .replace(/\s+/g, " ")
-        .trim();
 
       const kelasNilaiObj = (pData?.nilai && typeof pData.nilai === "object")
         ? (pData.nilai[kelas] || Object.entries(pData.nilai).find(([k]) => normKey(k) === normKey(kelas))?.[1] || {})
@@ -2037,16 +2102,16 @@
       if (!tbody) return;
       tbody.innerHTML = "";
       if (!kelas || !computed.length) {
-        tbody.innerHTML = `<tr><td colspan="${mapels.length + 4}" style="padding:12px;color:#64748b;font-weight:600;">Belum ada data kelas/siswa pada periode ${tp} — ${semester}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${mapels.length + 4}" style="padding:12px;color:#64748b;font-weight:600;">Belum ada data kelas/siswa pada periode ${escapeHtml(tp)} — ${escapeHtml(semester)}.</td></tr>`;
         requestAnimationFrame(laporkanTinggiKeParent);
         return;
       }
       computed.forEach(item => {
-        let rowHtml = `<td class="no-col">${item.no}</td><td class="nama" title="${item.nama}">${item.nama}</td>`;
+        let rowHtml = `<td class="no-col">${item.no}</td><td class="nama" title="${escapeHtml(item.nama)}">${escapeHtml(item.nama)}</td>`;
         item.nilaiList.forEach(n => {
           const isEmpty = n === "-";
           const cls = isEmpty ? "mapel-cell mapel-kosong" : "mapel-cell mapel-terisi";
-          rowHtml += `<td class="${cls}">${n}</td>`;
+          rowHtml += `<td class="${cls}">${escapeHtml(n)}</td>`;
         });
         rowHtml += `<td class="total-col"><strong>${item.total}</strong></td><td class="rank-col"><strong>${item.ranking}</strong></td>`;
         const tr = document.createElement("tr");
@@ -2063,14 +2128,13 @@
       if (kata.length === 1) {
         if (clean.length > 10) {
           const mid = Math.ceil(clean.length / 2);
-          return clean.slice(0, mid) + "-" + sep + clean.slice(mid);
+          return escapeHtml(clean.slice(0, mid) + "-") + sep + escapeHtml(clean.slice(mid));
         }
-        return clean;
+        return escapeHtml(clean);
       }
       if (kata.length === 2) {
-        return kata[0] + sep + kata[1];
+        return escapeHtml(kata[0]) + sep + escapeHtml(kata[1]);
       }
-      // 3 kata atau lebih: bagi di titik tengah karakter agar seimbang 2 baris
       let bestIdx = 1;
       let bestDiff = Infinity;
       for (let i = 1; i < kata.length; i++) {
@@ -2082,7 +2146,7 @@
           bestIdx = i;
         }
       }
-      return kata.slice(0, bestIdx).join(" ") + sep + kata.slice(bestIdx).join(" ");
+      return escapeHtml(kata.slice(0, bestIdx).join(" ")) + sep + escapeHtml(kata.slice(bestIdx).join(" "));
     }
     function colToExcelLetter(colNumber1Based) {
       let n = colNumber1Based;
@@ -2131,7 +2195,6 @@
             widthPx = 56;
             heightPx = Math.max(44, Math.min(64, Math.round(widthPx * ratio)));
           } else {
-            // Coba baca via Image + Canvas terlebih dahulu (lebih tahan terhadap file:// di sebagian browser)
             try {
               const imgTmp = new Image();
               if (!src.startsWith("blob:") && !src.startsWith("./") && !src.startsWith("../")) {
@@ -2153,7 +2216,6 @@
               widthPx = 56;
               heightPx = Math.max(44, Math.min(64, Math.round(widthPx * ratio)));
             } catch (_) {
-              // Cadangan: ambil blob lewat fetch
               const res = await fetch(src);
               if (!res.ok) continue;
               const blob = await res.blob();
@@ -2189,9 +2251,7 @@
             extension: "png"
           });
           return { imageId, width: widthPx, height: heightPx };
-        } catch (_) {
-          // Lanjut ke kandidat src berikutnya
-        }
+        } catch (_) {}
       }
       return null;
     }
@@ -2206,8 +2266,7 @@
         return;
       }
       const yakin = confirm(
-        `Apakah Anda ingin mengunduh file Excel (.xlsx) untuk rekap:
-Kelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
+        `Apakah Anda ingin mengunduh file Excel (.xlsx) untuk rekap:\nKelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
       );
       if (!yakin) return;
 
@@ -2227,7 +2286,7 @@ Kelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
       const ws = wb.addWorksheet(sheetName, {
         views: [{ showGridLines: true }],
         pageSetup: {
-          paperSize: 5, // Legal / F4 (8.5 x 14 in) Landscape agar 19+ mapel muat lega dalam 1 halaman
+          paperSize: 5,
           orientation: "landscape",
           fitToPage: true,
           fitToWidth: 1,
@@ -2250,7 +2309,6 @@ Kelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
         right: { style: "thin", color: { argb: "FF64748B" } }
       };
 
-      // 1. KOP SURAT & LOGO DI SEBELAH KIRI
       ws.mergeCells(`A1:${lastColLetter}1`);
       ws.mergeCells(`A2:${lastColLetter}2`);
 
@@ -2270,11 +2328,6 @@ Kelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
         };
       }
 
-      ws.getRow(1).height = 24;
-      ws.getRow(2).height = 20;
-      ws.getRow(3).height = 8;
-
-      // Pastikan tinggi baris 1 & 2 cukup agar logo bulat tidak terpotong/tersembunyi
       ws.getRow(1).height = 28;
       ws.getRow(2).height = 24;
       ws.getRow(3).height = 10;
@@ -2289,7 +2342,6 @@ Kelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
         });
       }
 
-      // 2. BARIS INFORMASI KELAS / PERIODE / KKM BERJAJAR RAPI KE SAMPING (5 BAGIAN SEPERTI PREVIEW)
       ws.getRow(4).height = 22;
       const metaSegments = [
         `TINGKATAN : ${tingkatan}`,
@@ -2322,7 +2374,6 @@ Kelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
         if (curCol > totalCols) break;
       }
 
-      // 3. HEADER TABEL (NAMA MAPEL OTOMATIS 2 BARIS AGAR KOLOM RAMPING & SERAGAM)
       const headerRow = ws.getRow(5);
       headerRow.height = 32;
       const formattedMapels = mapels.map(m => formatLabelMapelDuaBaris(m, false));
@@ -2352,7 +2403,6 @@ Kelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
         cell.border = borderThin;
       });
 
-      // 4. BARIS DATA SISWA + RUMUS SUM & RANK
       const dataStartRow = 6;
       const firstMapelColLetter = "C";
       const lastMapelColLetter = colToExcelLetter(2 + mapels.length);
@@ -2440,7 +2490,6 @@ Kelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
         });
       }
 
-      // 5. BLOK TANDA TANGAN DI BAGIAN BAWAH (PERSIS PREVIEW)
       const actualDataEndRow = computed.length ? (dataStartRow + computed.length - 1) : dataStartRow;
       const rTgl = actualDataEndRow + 2;
       const rMengetahui = rTgl + 1;
@@ -2507,13 +2556,11 @@ Kelas ${kelas} (${tingkatan} | ${tp} — ${semester})?`
       cNipWali.font = { name: "Arial", size: 9.5, color: { argb: "FF0F172A" } };
       cNipWali.alignment = { horizontal: "center", vertical: "middle" };
 
-      // 6. ATUR LEBAR KOLOM SERAGAM & MUAT 1 HALAMAN PENUH SAAT PRINT
       ws.getColumn(1).width = 4.2;
       ws.getColumn(2).width = 24;
       formattedMapels.forEach((mFormatted, i) => {
         const lines = String(mFormatted || "").split("\n");
         const maxLineLen = Math.max(...lines.map(s => s.length));
-        // Lebar seragam 8.2 untuk mayoritas mapel (cukup lega untuk nilai 100), dan 9.5–10.8 hanya untuk 2 baris yang agak panjang
         const colW = maxLineLen <= 9 ? 8.2 : Math.min(10.8, Math.max(8.8, maxLineLen * 0.92 + 1.2));
         ws.getColumn(3 + i).width = Number(colW.toFixed(1));
       });
