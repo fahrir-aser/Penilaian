@@ -7,10 +7,10 @@
   <style>
     :root {
       --fs-num: clamp(20px, 2vw, 28px);
-      --fs-lbl: clamp(10px, 0.85vw, 11.5px);
-      --fs-sub: clamp(11px, 0.95vw, 12.5px);
-      --fs-tbl: clamp(11px, 0.95vw, 12px);
-      --fs-micro: clamp(9.5px, 0.8vw, 10.5px);
+      --fs-lbl: clamp(10.5px, 0.9vw, 12px);
+      --fs-sub: clamp(11.5px, 0.95vw, 12.5px);
+      --fs-tbl: clamp(11.5px, 0.95vw, 12.5px);
+      --fs-micro: clamp(10px, 0.85vw, 11px);
       --card-pad: clamp(12px, 1.4vw, 18px);
     }
     * {
@@ -23,6 +23,8 @@
       background: #f1f5f9;
       color: #0f172a;
       width: 100%;
+      height: auto;
+      min-height: 0;
       overflow-x: hidden;
     }
     .beranda-wrap {
@@ -32,14 +34,14 @@
       padding: clamp(10px, 1.4vw, 18px);
       display: flex;
       flex-direction: column;
-      gap: clamp(16px, 2vw, 24px);
+      gap: clamp(14px, 2vw, 24px);
     }
     .beranda-header {
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
       justify-content: space-between;
-      gap: 6px 12px;
+      gap: 4px 12px;
       margin-bottom: clamp(10px, 1.2vw, 14px);
     }
     .beranda-judul {
@@ -53,12 +55,11 @@
       font-size: var(--fs-sub);
       font-weight: 700;
       color: #475569;
+      line-height: 1.35;
     }
-
-    /* GRID KARTU JUMLAH SISWA SESUAI KELAS */
     .stat-kelas-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 215px), 1fr));
       gap: clamp(10px, 1.2vw, 16px);
       width: 100%;
     }
@@ -70,7 +71,7 @@
       gap: 10px;
       min-height: clamp(74px, 7.5vw, 96px);
       padding: var(--card-pad) clamp(14px, 1.6vw, 20px);
-      border-radius: 6px;
+      border-radius: 8px;
       color: #ffffff;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
       transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.18s ease;
@@ -78,7 +79,7 @@
       min-width: 0;
     }
     .stat-kelas-card:hover {
-      transform: scale(1.03) translateY(-2px);
+      transform: scale(1.02) translateY(-2px);
       box-shadow: 0 10px 22px rgba(15, 23, 42, 0.2);
       filter: brightness(1.04);
     }
@@ -88,10 +89,11 @@
       justify-content: center;
       gap: 4px;
       min-width: 0;
+      flex: 1 1 auto;
     }
     .stat-kelas-angka {
       font-size: var(--fs-num);
-      font-weight: 700;
+      font-weight: 800;
       line-height: 1.1;
       letter-spacing: 0.2px;
     }
@@ -99,17 +101,18 @@
       font-size: var(--fs-lbl);
       font-weight: 700;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      opacity: 0.92;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      letter-spacing: 0.35px;
+      line-height: 1.3;
+      opacity: 0.96;
+      white-space: normal;
+      overflow-wrap: break-word;
+      word-break: normal;
     }
     .stat-kelas-ikon {
-      width: clamp(32px, 3vw, 44px);
-      height: clamp(32px, 3vw, 44px);
+      width: clamp(30px, 3vw, 42px);
+      height: clamp(30px, 3vw, 42px);
       flex-shrink: 0;
-      opacity: 0.42;
+      opacity: 0.38;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -126,18 +129,16 @@
     .kartu-teal   { background: #14919b; }
     .kartu-oranye { background: #e87a2e; }
     .kartu-ungu   { background: #6f5ad8; }
-
-    /* PANEL AKTIFITAS TERKONEKSI */
     .aktifitas-panel {
       background: #ffffff;
       border: 1px solid #cbd5e1;
-      border-radius: 6px;
+      border-radius: 8px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
       overflow: hidden;
       width: 100%;
     }
     .aktifitas-topbar {
-      padding: 9px 14px;
+      padding: 10px 14px;
       background: linear-gradient(90deg, #eff6ff 0%, #ecfdf5 55%, #fff7ed 100%);
       border-bottom: 1px solid #cbd5e1;
       display: flex;
@@ -159,6 +160,20 @@
       border-radius: 999px;
       background: #10b981;
       box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
+      flex-shrink: 0;
+    }
+    .btn-refresh-act {
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #1e293b;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font-size: var(--fs-micro);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-refresh-act:hover {
+      background: #e2e8f0;
     }
     .aktifitas-body {
       padding: 12px 14px;
@@ -173,11 +188,17 @@
       font-size: var(--fs-tbl);
       color: #334155;
     }
+    .aktifitas-show label,
+    .aktifitas-search label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
     .aktifitas-show select,
     .aktifitas-search input {
       border: 1px solid #cbd5e1;
-      border-radius: 5px;
-      padding: 4px 8px;
+      border-radius: 6px;
+      padding: 5px 9px;
       font-size: var(--fs-tbl);
       color: #0f172a;
       background: #ffffff;
@@ -193,13 +214,12 @@
       width: 100%;
       overflow-x: auto;
       border: 1px solid #cbd5e1;
-      border-radius: 5px;
+      border-radius: 6px;
     }
     table.aktifitas-table {
       width: 100%;
       border-collapse: collapse;
       font-size: var(--fs-tbl);
-      min-width: 540px;
     }
     table.aktifitas-table thead th {
       background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
@@ -212,11 +232,11 @@
     }
     table.aktifitas-table thead th.th-center {
       text-align: center;
-      width: 120px;
+      width: 110px;
     }
     table.aktifitas-table thead th.th-right {
       text-align: right;
-      width: 155px;
+      width: 145px;
     }
     table.aktifitas-table tbody tr {
       border-bottom: 1px solid #e2e8f0;
@@ -235,7 +255,7 @@
       background: #eff6ff;
     }
     table.aktifitas-table tbody td {
-      padding: 7px 10px;
+      padding: 8px 10px;
       vertical-align: middle;
       color: #1e293b;
     }
@@ -248,11 +268,12 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
       color: #ffffff;
       box-shadow: 0 2px 5px rgba(15, 23, 42, 0.14);
+      flex-shrink: 0;
     }
     .avatar-badge svg {
       width: 15px;
@@ -275,14 +296,16 @@
     .td-user-teks {
       font-weight: 500;
       color: #0f172a;
-      line-height: 1.35;
+      line-height: 1.4;
+      overflow-wrap: break-word;
+      word-break: break-word;
     }
     .td-level {
       text-align: center !important;
     }
     .level-pill {
       display: inline-block;
-      padding: 2px 8px;
+      padding: 2px 9px;
       border-radius: 999px;
       font-size: var(--fs-micro);
       font-weight: 700;
@@ -304,8 +327,6 @@
       color: #c2410c;
       border: 1px solid #fdba74;
     }
-
-    /* TULISAN KECIL HALUS DI KOLOM ACTIVITY (TIDAK MENGGANGGU + BERWARNA) */
     .td-activity {
       text-align: right !important;
       line-height: 1.25;
@@ -324,7 +345,7 @@
       font-weight: 700;
       padding: 1px 6px;
       border-radius: 4px;
-      margin-top: 1px;
+      margin-top: 2px;
     }
     .waktu-baru {
       color: #047857;
@@ -338,7 +359,6 @@
       color: #475569;
       background: #e2e8f0;
     }
-
     .aktifitas-footer {
       display: flex;
       flex-wrap: wrap;
@@ -354,7 +374,7 @@
       display: inline-flex;
       align-items: center;
       border: 1px solid #cbd5e1;
-      border-radius: 5px;
+      border-radius: 6px;
       overflow: hidden;
       background: #ffffff;
     }
@@ -363,7 +383,7 @@
       border-right: 1px solid #cbd5e1;
       background: #ffffff;
       color: #1e293b;
-      padding: 4px 9px;
+      padding: 5px 10px;
       font-size: var(--fs-micro);
       font-weight: 700;
       cursor: pointer;
@@ -382,43 +402,135 @@
       color: #94a3b8;
       cursor: not-allowed;
     }
-
-    @media (max-width: 960px) {
-      .stat-kelas-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-    @media (max-width: 480px) {
-      :root {
-        --fs-num: 19px;
-        --fs-lbl: 9.5px;
-        --card-pad: 10px;
-      }
+    @media (max-width: 640px) {
       .beranda-wrap {
         padding: 8px;
-        gap: 12px;
+        gap: 14px;
       }
       .stat-kelas-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
       }
       .stat-kelas-card {
-        min-height: 66px;
-        padding: 10px 12px;
+        min-height: 74px;
+        padding: 11px 11px;
+        gap: 6px;
+        align-items: flex-start;
+      }
+      .stat-kelas-angka {
+        font-size: 20px;
+      }
+      .stat-kelas-label {
+        font-size: 10.5px;
+        line-height: 1.28;
+        letter-spacing: 0.25px;
       }
       .stat-kelas-ikon {
-        width: 28px;
-        height: 28px;
+        width: 24px;
+        height: 24px;
+        margin-top: 2px;
       }
       .aktifitas-body {
-        padding: 8px 10px;
+        padding: 10px;
+      }
+      .aktifitas-controls {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+      .aktifitas-search label {
+        display: flex;
+        width: 100%;
+      }
+      .aktifitas-search input {
+        flex: 1 1 auto;
+        width: 100%;
+        min-width: 0;
+        font-size: 14px;
+      }
+      .aktifitas-table-wrap {
+        border: none;
+        overflow-x: visible;
+      }
+      table.aktifitas-table,
+      table.aktifitas-table tbody {
+        display: block;
+        width: 100%;
+      }
+      table.aktifitas-table thead {
+        display: none;
+      }
+      table.aktifitas-table tbody tr {
+        display: grid;
+        grid-template-columns: 34px minmax(0, 1fr);
+        grid-template-areas:
+          "avatar user"
+          "avatar meta";
+        gap: 6px 10px;
+        padding: 10px;
+        margin-bottom: 8px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        background: #ffffff !important;
+        box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      }
+      table.aktifitas-table tbody tr:last-child {
+        margin-bottom: 0;
+        border-bottom: 1px solid #cbd5e1;
+      }
+      table.aktifitas-table tbody td {
+        padding: 0;
+        border: none;
+      }
+      table.aktifitas-table tbody td.td-avatar-wrap {
+        grid-area: avatar;
+        width: 34px;
+        padding-top: 2px;
+        text-align: left !important;
+      }
+      table.aktifitas-table tbody td.td-user-teks {
+        grid-area: user;
+        font-size: 12px;
+        line-height: 1.4;
+        color: #0f172a;
+      }
+      table.aktifitas-table tbody td.td-level {
+        grid-area: meta;
+        justify-self: start;
+        align-self: center;
+        text-align: left !important;
+      }
+      table.aktifitas-table tbody td.td-activity {
+        grid-area: meta;
+        justify-self: end;
+        align-self: center;
+        text-align: right !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .act-sublabel {
+        display: inline;
+        font-size: 10px;
+      }
+      .act-waktu {
+        margin-top: 0;
+      }
+      .aktifitas-footer {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+      }
+    }
+    @media (max-width: 360px) {
+      .stat-kelas-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <div class="beranda-wrap">
-    <!-- BAGIAN 1: KARTU JUMLAH SISWA SESUAI KELAS -->
+  <div class="beranda-wrap" id="berandaRoot">
     <section aria-label="Jumlah Siswa per Kelas">
       <div class="beranda-header">
         <h2 class="beranda-judul">JUMLAH SISWA PER KELAS</h2>
@@ -426,14 +538,13 @@
       </div>
       <div class="stat-kelas-grid" id="gridStatKelas"></div>
     </section>
-
-    <!-- BAGIAN 2: TABEL AKTIFITAS TERKONEKSI DATA REAL -->
     <section class="aktifitas-panel" aria-label="Aktifitas">
       <div class="aktifitas-topbar">
         <div class="aktifitas-topbar-judul">
           <span class="aktifitas-dot-live"></span>
           <span>Aktifitas</span>
         </div>
+        <button type="button" class="btn-refresh-act" id="btnRefreshAktifitas">Muat Ulang</button>
       </div>
       <div class="aktifitas-body">
         <div class="aktifitas-controls">
@@ -454,7 +565,6 @@
             </label>
           </div>
         </div>
-
         <div class="aktifitas-table-wrap">
           <table class="aktifitas-table">
             <thead>
@@ -468,7 +578,6 @@
             <tbody id="tbodyAktifitas"></tbody>
           </table>
         </div>
-
         <div class="aktifitas-footer">
           <div id="infoEntriesAktifitas">Showing 0 to 0 of 0 entries</div>
           <div class="aktifitas-pagination" id="paginationAktifitas"></div>
@@ -476,13 +585,12 @@
       </div>
     </section>
   </div>
-
   <script>
     (function () {
       const STORAGE_KEY_AKTIFITAS = "log_aktifitas_real_asadiyah_v1";
+      const SESSION_KEY = "sesi_penilaian_asadiyah_v1";
       const DB_KEY = "db_nilai_asadiyah_v4";
       const MAX_TAMPIL_BARIS = 10;
-
       const KELAS_WARNA = [
         "kartu-biru",
         "kartu-hijau",
@@ -492,31 +600,44 @@
         "kartu-oranye",
         "kartu-ungu"
       ];
-
       const IKON_SISWA = `
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
         </svg>
       `;
-
       const IKON_USER = `
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M12 12c2.76 0 5-2.24 5-5s-2.24-5-5-5-5 2.24-5 5 2.24 5 5 5zm0 2c-3.33 0-10 1.67-10 5v2h20v-2c0-3.33-6.67-5-10-5z"/>
         </svg>
       `;
-
       const MENIT_MS = 60 * 1000;
       const JAM_MS = 60 * MENIT_MS;
       const HARI_MS = 24 * JAM_MS;
       const TAHUN_MS = 365 * HARI_MS;
-
       let aktifitasState = {
         pageSize: 10,
         currentPage: 1,
         query: ""
       };
-      let snapshotDBTerakhir = "";
+      let konteksPesan = null;
+      let snapshotGabunganTerakhir = "";
+      let snapshotKonteksTerakhir = "";
 
+      function hitungTinggiKonten() {
+        const root = document.getElementById("berandaRoot");
+        if (!root) return 0;
+        const rectHeight = Math.ceil(root.getBoundingClientRect().height);
+        const offsetHeight = root.offsetHeight;
+        return Math.max(rectHeight, offsetHeight);
+      }
+      function laporTinggiIframe() {
+        try {
+          const tinggi = hitungTinggiKonten();
+          if (window.parent && window.parent !== window && tinggi > 0) {
+            window.parent.postMessage({ type: "BERANDA_RESIZE", height: tinggi + 4 }, "*");
+          }
+        } catch (_) {}
+      }
       function bacaDBRaw() {
         try {
           return localStorage.getItem(DB_KEY) || "";
@@ -524,75 +645,128 @@
           return "";
         }
       }
-
-      function bacaDB() {
-        const raw = bacaDBRaw();
-        if (!raw) return null;
+      function bacaAktifitasStorageRaw() {
         try {
-          return JSON.parse(raw);
+          return localStorage.getItem(STORAGE_KEY_AKTIFITAS) || "";
+        } catch (_) {
+          return "";
+        }
+      }
+      function bacaDB() {
+        let localObj = null;
+        const raw = bacaDBRaw();
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") localObj = parsed;
+          } catch (_) {}
+        }
+        try {
+          if (window.parent && window.parent !== window && window.parent.appDB && typeof window.parent.appDB === "object") {
+            const pDb = window.parent.appDB;
+            const mergedPeriodes = {
+              ...(localObj?.periodes || {}),
+              ...(pDb.periodes || {})
+            };
+            Object.keys(mergedPeriodes).forEach(k => {
+              const lp = localObj?.periodes?.[k];
+              const pp = pDb.periodes?.[k];
+              if (lp && pp) {
+                mergedPeriodes[k] = {
+                  ...lp,
+                  ...pp,
+                  kelasConfig: { ...(lp.kelasConfig || {}), ...(pp.kelasConfig || {}) },
+                  nilai: { ...(lp.nilai || {}), ...(pp.nilai || {}) },
+                  ttdPerKelas: { ...(lp.ttdPerKelas || {}), ...(pp.ttdPerKelas || {}) }
+                };
+              }
+            });
+            return {
+              ...(localObj || {}),
+              ...pDb,
+              periodes: mergedPeriodes,
+              analisis: { ...(localObj?.analisis || {}), ...(pDb.analisis || {}) }
+            };
+          }
+        } catch (_) {}
+        return localObj;
+      }
+      function bacaSesiLogin() {
+        try {
+          return JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
         } catch (_) {
           return null;
         }
       }
-
+      function normalisasiTingkatan(t) {
+        const clean = String(t || "").trim().toUpperCase();
+        if (clean === "MTS" || clean === "MT.S" || clean === "M.TS") return "MTS";
+        if (clean === "MA") return "MA";
+        return clean;
+      }
       function ambilKonteksPeriode() {
-        let tingkatan = "MA";
-        let tp = "2026/2027";
-        let semester = "GANJIL";
-        try {
-          const docs = [document];
-          if (window.parent && window.parent !== window && window.parent.document) {
-            docs.unshift(window.parent.document);
-          }
-          for (const doc of docs) {
-            const t = doc.getElementById("globalTingkatan")?.value;
-            const p = doc.getElementById("globalTP")?.value;
-            const s = doc.getElementById("globalSemester")?.value;
-            if (t) tingkatan = t;
-            if (p) tp = p.trim();
-            if (s) semester = s;
-            if (t || p || s) break;
-          }
-        } catch (_) {}
-        return { tingkatan, tp, semester };
-      }
-
-      function ambilDaftarMapelValid(db, tingkatan, tp, semester) {
-        const periodeKey = `${tingkatan}__${tp}__${semester}`;
-        const pData = db?.periodes?.[periodeKey];
-        const mapelSet = new Set();
-
-        if (Array.isArray(pData?.mapelList)) {
-          pData.mapelList.forEach(m => {
-            if (typeof m === "string" && m.trim()) mapelSet.add(m.trim());
-            else if (m && typeof m.nama === "string" && m.nama.trim()) mapelSet.add(m.nama.trim());
-          });
+        let tingkatan = "";
+        let tp = "";
+        let semester = "";
+        if (konteksPesan && konteksPesan.tingkatan) {
+          tingkatan = konteksPesan.tingkatan;
+          tp = konteksPesan.tp;
+          semester = konteksPesan.semester;
         }
-
-        if (pData?.kelasConfig && typeof pData.kelasConfig === "object") {
-          Object.values(pData.kelasConfig).forEach(cfg => {
-            if (Array.isArray(cfg?.mapelList)) {
-              cfg.mapelList.forEach(m => {
-                if (typeof m === "string" && m.trim()) mapelSet.add(m.trim());
-              });
+        if (!tingkatan || !tp || !semester) {
+          try {
+            const docs = [document];
+            if (window.parent && window.parent !== window && window.parent.document) {
+              docs.unshift(window.parent.document);
             }
-            if (Array.isArray(cfg?.subjects)) {
-              cfg.subjects.forEach(m => {
-                if (typeof m === "string" && m.trim()) mapelSet.add(m.trim());
-              });
+            for (const doc of docs) {
+              const t = doc.getElementById("globalTingkatan")?.value;
+              const p = doc.getElementById("globalTP")?.value;
+              const s = doc.getElementById("globalSemester")?.value;
+              if (!tingkatan && t) tingkatan = t.trim();
+              if (!tp && p) tp = p.trim();
+              if (!semester && s) semester = s.trim();
+              if (tingkatan && tp && semester) break;
             }
-          });
+          } catch (_) {}
         }
-
-        return mapelSet;
+        if (!tingkatan || !tp || !semester) {
+          try {
+            const searchSources = [window.location.search];
+            if (window.parent && window.parent !== window && window.parent.location) {
+              searchSources.unshift(window.parent.location.search);
+            }
+            for (const src of searchSources) {
+              const params = new URLSearchParams(src);
+              const qt = params.get("tingkatan");
+              const qp = params.get("tp");
+              const qs = params.get("semester");
+              if (!tingkatan && qt) tingkatan = qt.trim();
+              if (!tp && qp) tp = qp.trim();
+              if (!semester && qs) semester = qs.trim();
+              if (tingkatan && tp && semester) break;
+            }
+          } catch (_) {}
+        }
+        if (!tingkatan || !tp || !semester) {
+          const sesi = bacaSesiLogin();
+          if (sesi) {
+            if (!tingkatan && sesi.tingkatan) tingkatan = String(sesi.tingkatan).trim();
+            if (!tp && sesi.tp) tp = String(sesi.tp).trim();
+            if (!semester && sesi.semester) semester = String(sesi.semester).trim();
+          }
+        }
+        return {
+          tingkatan: tingkatan || "MA",
+          tp: tp || "2026/2027",
+          semester: semester || "GANJIL"
+        };
       }
-
       function ambilDataSiswaPerKelas() {
         const db = bacaDB();
         const { tingkatan, tp, semester } = ambilKonteksPeriode();
         const periodeKey = `${tingkatan}__${tp}__${semester}`;
         const pData = db?.periodes?.[periodeKey];
-
         if (pData && Array.isArray(pData.kelasOrder) && pData.kelasOrder.length) {
           const daftar = pData.kelasOrder.filter(Boolean).map(kls => {
             const siswa = pData.kelasConfig?.[kls]?.students;
@@ -604,31 +778,26 @@
           });
           return { tingkatan, tp, semester, kelas: daftar };
         }
-
         return { tingkatan, tp, semester, kelas: [] };
       }
-
       function renderStatistikKelas() {
         const grid = document.getElementById("gridStatKelas");
         const meta = document.getElementById("metaPeriodeBeranda");
         if (!grid) return;
-
         const info = ambilDataSiswaPerKelas();
         const totalSiswa = info.kelas.reduce((acc, item) => acc + Number(item.jumlah || 0), 0);
-
         if (meta) {
           meta.textContent = `${info.tingkatan} • TP ${info.tp} (${info.semester}) • Total: ${totalSiswa} Siswa`;
         }
-
         if (!info.kelas.length) {
           grid.innerHTML = `
-            <div style="grid-column:1/-1;background:#ffffff;border:1px solid #cbd5e1;border-radius:6px;padding:14px;font-size:12px;color:#64748b;font-weight:600;">
+            <div style="grid-column:1/-1;background:#ffffff;border:1px solid #cbd5e1;border-radius:8px;padding:14px;font-size:12px;color:#64748b;font-weight:600;">
               Belum ada data kelas tersimpan untuk ${info.tingkatan} (${info.tp} - ${info.semester}).
             </div>
           `;
+          requestAnimationFrame(laporTinggiIframe);
           return;
         }
-
         grid.innerHTML = info.kelas.map((item, idx) => {
           const kelasWarna = KELAS_WARNA[idx % KELAS_WARNA.length];
           return `
@@ -641,11 +810,25 @@
             </div>
           `;
         }).join("");
+        requestAnimationFrame(laporTinggiIframe);
       }
-
+      function parseTimestampAman(ts) {
+        if (typeof ts === "number") return Number.isFinite(ts) && ts > 0 ? ts : 0;
+        if (typeof ts === "string") {
+          const s = ts.trim();
+          if (!s) return 0;
+          if (/^\d+$/.test(s)) {
+            const n = Number(s);
+            return Number.isFinite(n) ? n : 0;
+          }
+          const d = Date.parse(s);
+          return Number.isNaN(d) ? 0 : d;
+        }
+        return 0;
+      }
       function formatWaktuRelatif(ts) {
-        const parsedTs = typeof ts === "string" ? Date.parse(ts) : Number(ts);
-        if (!parsedTs || Number.isNaN(parsedTs)) {
+        const parsedTs = parseTimestampAman(ts);
+        if (!parsedTs) {
           return { teks: "waktu tidak tercatat", kategori: "waktu-lama" };
         }
         const selisih = Math.max(0, Date.now() - parsedTs);
@@ -671,103 +854,91 @@
         const thn = Math.floor(selisih / TAHUN_MS);
         return { teks: thn === 1 ? "setahun lalu" : `${thn} tahun lalu`, kategori: "waktu-lama" };
       }
-
       function tarikAktifitasRealDariDB(db, tingkatanAktif) {
         const hasil = [];
+        const targetTingkatanNorm = normalisasiTingkatan(tingkatanAktif);
         const analisisObj = db?.analisis;
-        if (!analisisObj || typeof analisisObj !== "object") return hasil;
-
-        Object.entries(analisisObj).forEach(([key, val]) => {
-          if (!val || typeof val !== "object") return;
-          const parts = String(key).split("__");
-          const tingkatan = String(val.tingkatan || parts[0] || "").trim();
-          const tp = String(val.tp || parts[1] || "").trim();
-          const semester = String(val.semester || parts[2] || "").trim();
-          const kelas = String(val.kelas || parts[3] || "").trim();
-          const mapel = String(val.mapel || parts[4] || "").trim();
-
-          if (tingkatan !== tingkatanAktif || !mapel) return;
-
-          const mapelValid = ambilDaftarMapelValid(db, tingkatan, tp, semester);
-          if (mapelValid.size > 0 && !mapelValid.has(mapel)) return;
-
-          const waktuSumber = val.updatedAt || val.lastInputAt || val.savedAt || Date.now();
-          const tsNum = typeof waktuSumber === "string" ? Date.parse(waktuSumber) : Number(waktuSumber);
-          if (!tsNum || Number.isNaN(tsNum)) return;
-
-          const namaGuru = String(val.namaGuru || val.guru || "").trim();
-          const pelaku = namaGuru
-            ? `Guru ${mapel} ${tingkatan} (${namaGuru})`
-            : `Guru ${mapel} ${tingkatan}`;
-          const ketKelas = kelas ? ` (${kelas})` : "";
-
-          hasil.push({
-            id: `db-${key}-${tsNum}`,
-            tingkatan,
-            user: `${pelaku} mengedit / menginput nilai ${mapel}${ketKelas}`,
-            level: "Guru",
-            ts: tsNum,
-            warna: "avatar-hijau"
+        if (analisisObj && typeof analisisObj === "object") {
+          Object.entries(analisisObj).forEach(([key, val]) => {
+            if (!val || typeof val !== "object") return;
+            const parts = String(key).split("__");
+            const tingkatan = String(val.tingkatan || parts[0] || "").trim();
+            const kelas = String(val.kelas || parts[3] || "").trim();
+            const mapel = String(val.mapel || parts[4] || "").trim();
+            if (normalisasiTingkatan(tingkatan) !== targetTingkatanNorm || !mapel) return;
+            const waktuSumber = val.updatedAt || val.lastInputAt || val.savedAt || val.ts || 0;
+            const tsNum = parseTimestampAman(waktuSumber);
+            if (!tsNum) return;
+            const namaGuru = String(val.namaGuru || val.guru || "").trim();
+            const pelaku = namaGuru
+              ? `Guru ${mapel} ${tingkatan || tingkatanAktif} (${namaGuru})`
+              : `Guru ${mapel} ${tingkatan || tingkatanAktif}`;
+            const ketKelas = kelas ? ` (${kelas})` : "";
+            hasil.push({
+              id: `db-${key}-${tsNum}`,
+              tingkatan: tingkatan || tingkatanAktif,
+              kelas,
+              mapel,
+              user: `${pelaku} mengedit / menginput nilai ${mapel}${ketKelas}`,
+              level: "Guru",
+              ts: tsNum,
+              warna: "avatar-hijau"
+            });
           });
-        });
-
+        }
         return hasil;
       }
-
       function bacaLogAktifitasReal10() {
         const db = bacaDB();
         const { tingkatan: tingkatanAktif } = ambilKonteksPeriode();
-
+        const targetTingkatanNorm = normalisasiTingkatan(tingkatanAktif);
         let logTersimpan = [];
         try {
-          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_AKTIFITAS) || "[]");
+          const raw = JSON.parse(bacaAktifitasStorageRaw() || "[]");
           if (Array.isArray(raw)) {
-            logTersimpan = raw.filter(
-              item => item && item.user && item.ts && item.tingkatan === tingkatanAktif
-            );
+            logTersimpan = raw.filter(item => {
+              if (!item || !item.user) return false;
+              const tsNum = parseTimestampAman(item.ts);
+              if (!tsNum) return false;
+              const itemTingNorm = normalisasiTingkatan(item.tingkatan || tingkatanAktif);
+              return itemTingNorm === targetTingkatanNorm;
+            });
           }
         } catch (_) {
           logTersimpan = [];
         }
-
         const dariDB = tarikAktifitasRealDariDB(db, tingkatanAktif);
-        const petaUnik = new Map();
+        const petaTerbaruPerUser = new Map();
 
-        [...logTersimpan, ...dariDB].forEach(item => {
-          const tsNum = typeof item.ts === "string" ? Date.parse(item.ts) : Number(item.ts);
-          if (!tsNum || Number.isNaN(tsNum)) return;
-          const kunciDedupe = `${item.tingkatan}__${item.user}__${tsNum}`;
-          if (!petaUnik.has(kunciDedupe)) {
-            petaUnik.set(kunciDedupe, {
+        [...dariDB, ...logTersimpan].forEach(item => {
+          const tsNum = parseTimestampAman(item.ts);
+          if (!tsNum) return;
+          const kunciUser = `${targetTingkatanNorm}__${String(item.user || "").toLowerCase().trim()}`;
+          const eksisting = petaTerbaruPerUser.get(kunciUser);
+          if (!eksisting || tsNum >= eksisting.ts) {
+            petaTerbaruPerUser.set(kunciUser, {
               ...item,
+              tingkatan: tingkatanAktif,
               ts: tsNum
             });
           }
         });
 
-        return Array.from(petaUnik.values())
+        return Array.from(petaTerbaruPerUser.values())
           .sort((a, b) => Number(b.ts) - Number(a.ts))
           .slice(0, MAX_TAMPIL_BARIS);
       }
-
       function catatAktifitasReal(tingkatan, tp, semester, kelas, mapel, namaGuru = "", tsInput = null) {
-        const db = bacaDB();
         const konteks = ambilKonteksPeriode();
         const tingkatanFinal = String(tingkatan || konteks.tingkatan || "MA").trim();
-        const tpFinal = String(tp || konteks.tp || "").trim();
-        const semFinal = String(semester || konteks.semester || "").trim();
         const kelasFinal = String(kelas || "").trim();
         const mapelBersih = String(mapel || "").trim();
         if (!tingkatanFinal || !mapelBersih) return;
-
-        const mapelValid = ambilDaftarMapelValid(db, tingkatanFinal, tpFinal, semFinal);
-        if (mapelValid.size > 0 && !mapelValid.has(mapelBersih)) return;
-
         try {
-          const now = tsInput ? Number(tsInput) : Date.now();
-          let list = JSON.parse(localStorage.getItem(STORAGE_KEY_AKTIFITAS) || "[]");
+          const tsParsed = tsInput ? parseTimestampAman(tsInput) : 0;
+          const now = tsParsed || Date.now();
+          let list = JSON.parse(bacaAktifitasStorageRaw() || "[]");
           if (!Array.isArray(list)) list = [];
-
           const guruBersih = String(namaGuru || "").trim();
           const pelaku = guruBersih
             ? `Guru ${mapelBersih} ${tingkatanFinal} (${guruBersih})`
@@ -775,42 +946,42 @@
           const ketKelas = kelasFinal ? ` (${kelasFinal})` : "";
           const teksUser = `${pelaku} mengedit / menginput nilai ${mapelBersih}${ketKelas}`;
 
-          const adaSamaBaru = list.some(
-            item =>
-              item.tingkatan === tingkatanFinal &&
-              item.user === teksUser &&
-              Math.abs(now - Number(item.ts || 0)) < 30 * 1000
-          );
+          const targetTingNorm = normalisasiTingkatan(tingkatanFinal);
+          list = list.filter(item => {
+            if (!item) return false;
+            const sameUser = String(item.user || "").toLowerCase().trim() === teksUser.toLowerCase().trim();
+            const sameTing = normalisasiTingkatan(item.tingkatan || "") === targetTingNorm;
+            return !(sameUser && sameTing);
+          });
 
-          if (!adaSamaBaru) {
-            list.unshift({
-              id: `real-${now}-${Math.random().toString(36).slice(2, 6)}`,
-              tingkatan: tingkatanFinal,
-              user: teksUser,
-              level: "Guru",
-              ts: now,
-              warna: "avatar-hijau"
-            });
-            list = list.slice(0, 60);
-            localStorage.setItem(STORAGE_KEY_AKTIFITAS, JSON.stringify(list));
-          }
+          list.unshift({
+            id: `real-${now}-${Math.random().toString(36).slice(2, 6)}`,
+            tingkatan: tingkatanFinal,
+            tp: String(tp || konteks.tp || "").trim(),
+            semester: String(semester || konteks.semester || "").trim(),
+            kelas: kelasFinal,
+            mapel: mapelBersih,
+            user: teksUser,
+            level: "Guru",
+            ts: now,
+            warna: "avatar-hijau"
+          });
+          list = list.slice(0, 80);
+          localStorage.setItem(STORAGE_KEY_AKTIFITAS, JSON.stringify(list));
         } catch (_) {}
       }
-
       function getBadgeLevelClass(level) {
         const l = String(level || "").toLowerCase();
         if (l.includes("guru")) return "level-guru";
         if (l.includes("admin")) return "level-admin";
         return "level-proktor";
       }
-
       function renderTabelAktifitas() {
         const tbody = document.getElementById("tbodyAktifitas");
         const infoEl = document.getElementById("infoEntriesAktifitas");
         const pagEl = document.getElementById("paginationAktifitas");
         const { tingkatan: tingkatanAktif } = ambilKonteksPeriode();
         if (!tbody) return;
-
         const semuaReal = bacaLogAktifitasReal10();
         const q = aktifitasState.query.trim().toLowerCase();
         const tersaring = q
@@ -820,18 +991,15 @@
               formatWaktuRelatif(item.ts).teks.toLowerCase().includes(q)
             )
           : semuaReal;
-
         const total = tersaring.length;
         const size = Math.min(MAX_TAMPIL_BARIS, Math.max(1, Number(aktifitasState.pageSize) || 10));
         const totalPages = Math.max(1, Math.ceil(total / size));
         if (aktifitasState.currentPage > totalPages) {
           aktifitasState.currentPage = totalPages;
         }
-
         const startIdx = (aktifitasState.currentPage - 1) * size;
         const endIdx = Math.min(total, startIdx + size);
         const potongan = tersaring.slice(startIdx, endIdx);
-
         if (!potongan.length) {
           tbody.innerHTML = `
             <tr>
@@ -867,12 +1035,10 @@
             `;
           }).join("");
         }
-
         if (infoEl) {
           const showFrom = total === 0 ? 0 : startIdx + 1;
           infoEl.textContent = `Showing ${showFrom} to ${endIdx} of ${total} entries`;
         }
-
         if (pagEl) {
           let html = `<button type="button" class="page-btn" data-page="prev" ${aktifitasState.currentPage <= 1 ? "disabled" : ""}>Previous</button>`;
           for (let p = 1; p <= totalPages; p++) {
@@ -880,7 +1046,6 @@
           }
           html += `<button type="button" class="page-btn" data-page="next" ${aktifitasState.currentPage >= totalPages ? "disabled" : ""}>Next</button>`;
           pagEl.innerHTML = html;
-
           pagEl.querySelectorAll(".page-btn").forEach(btn => {
             btn.addEventListener("click", function () {
               const target = this.dataset.page;
@@ -895,76 +1060,89 @@
             });
           });
         }
+        requestAnimationFrame(laporTinggiIframe);
       }
-
+      function renderSemuaBeranda() {
+        snapshotGabunganTerakhir = bacaDBRaw() + "||" + bacaAktifitasStorageRaw();
+        snapshotKonteksTerakhir = JSON.stringify(ambilKonteksPeriode());
+        renderStatistikKelas();
+        renderTabelAktifitas();
+      }
       function cekPerubahanDBBerkala() {
-        const rawBaru = bacaDBRaw();
-        if (rawBaru !== snapshotDBTerakhir) {
-          snapshotDBTerakhir = rawBaru;
+        const rawBaru = bacaDBRaw() + "||" + bacaAktifitasStorageRaw();
+        const konteksBaru = JSON.stringify(ambilKonteksPeriode());
+        if (rawBaru !== snapshotGabunganTerakhir || konteksBaru !== snapshotKonteksTerakhir) {
+          snapshotGabunganTerakhir = rawBaru;
+          snapshotKonteksTerakhir = konteksBaru;
           renderStatistikKelas();
           renderTabelAktifitas();
         }
       }
-
+      document.getElementById("btnRefreshAktifitas")?.addEventListener("click", function () {
+        renderSemuaBeranda();
+      });
       document.getElementById("selectShowEntries")?.addEventListener("change", function () {
         aktifitasState.pageSize = Math.min(MAX_TAMPIL_BARIS, Number(this.value) || 10);
         aktifitasState.currentPage = 1;
         renderTabelAktifitas();
       });
-
       document.getElementById("inputSearchAktifitas")?.addEventListener("input", function () {
         aktifitasState.query = this.value || "";
         aktifitasState.currentPage = 1;
         renderTabelAktifitas();
       });
-
       window.addEventListener("message", function (event) {
         const data = event?.data;
         if (!data || typeof data !== "object") return;
-
         const tipeSinyal = String(data.type || "").toUpperCase();
         if (
           tipeSinyal === "ANALISIS_SAVED" ||
           tipeSinyal === "NILAI_UPDATED" ||
-          tipeSinyal === "INPUT_NILAI_SAVED"
+          tipeSinyal === "INPUT_NILAI_SAVED" ||
+          tipeSinyal === "INPUT_NILAI_SAVE"
         ) {
           const payload = data.analisisData || data.payload || data;
           const parts = typeof data.analisisKey === "string" ? data.analisisKey.split("__") : [];
-          const tingkatan = payload?.tingkatan || parts[0] || "";
-          const tp = payload?.tp || parts[1] || "";
-          const semester = payload?.semester || parts[2] || "";
-          const kelas = payload?.kelas || parts[3] || "";
-          const mapel = payload?.mapel || parts[4] || "";
-          const namaGuru = payload?.namaGuru || payload?.guru || "";
-          const tsInput = payload?.updatedAt || payload?.ts || Date.now();
-
+          const tingkatan = payload?.tingkatan || data.tingkatan || parts[0] || "";
+          const tp = payload?.tp || data.tp || parts[1] || "";
+          const semester = payload?.semester || data.semester || parts[2] || "";
+          const kelas = payload?.kelas || data.kelas || parts[3] || "";
+          const mapel = payload?.mapel || data.mapel || parts[4] || "";
+          const namaGuru = payload?.namaGuru || payload?.guru || data.namaGuru || data.guru || "";
+          const tsInput = data.ts || payload?.ts || payload?.updatedAt || Date.now();
           if (mapel) {
             catatAktifitasReal(tingkatan, tp, semester, kelas, mapel, namaGuru, tsInput);
           }
-          snapshotDBTerakhir = bacaDBRaw();
-          renderStatistikKelas();
-          renderTabelAktifitas();
+          renderSemuaBeranda();
         }
-
-        if (tipeSinyal === "ANALISIS_SYNC") {
-          renderStatistikKelas();
-          renderTabelAktifitas();
+        if (tipeSinyal === "BERANDA_SYNC" || tipeSinyal === "ANALISIS_SYNC") {
+          if (data.tingkatan) {
+            konteksPesan = {
+              tingkatan: String(data.tingkatan).trim(),
+              tp: String(data.tp || "").trim(),
+              semester: String(data.semester || "").trim()
+            };
+          }
+          aktifitasState.currentPage = 1;
+          renderSemuaBeranda();
         }
       });
-
       window.addEventListener("storage", function (e) {
-        if (e.key === DB_KEY || e.key === STORAGE_KEY_AKTIFITAS) {
-          snapshotDBTerakhir = bacaDBRaw();
-          renderStatistikKelas();
-          renderTabelAktifitas();
+        if (e.key === DB_KEY || e.key === STORAGE_KEY_AKTIFITAS || e.key === SESSION_KEY) {
+          renderSemuaBeranda();
         }
       });
-
-      snapshotDBTerakhir = bacaDBRaw();
-      renderStatistikKelas();
-      renderTabelAktifitas();
-      setInterval(cekPerubahanDBBerkala, 3000);
-      setInterval(renderTabelAktifitas, 60000);
+      window.addEventListener("resize", laporTinggiIframe);
+      if (typeof ResizeObserver !== "undefined") {
+        const rootEl = document.getElementById("berandaRoot");
+        if (rootEl) {
+          const ro = new ResizeObserver(laporTinggiIframe);
+          ro.observe(rootEl);
+        }
+      }
+      renderSemuaBeranda();
+      setInterval(cekPerubahanDBBerkala, 800);
+      setInterval(renderTabelAktifitas, 30000);
     })();
   </script>
 </body>
