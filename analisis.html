@@ -857,6 +857,12 @@
       }
     }
     @media (max-width: 640px) {
+      html, body {
+        scroll-behavior: auto;
+      }
+      .analisis-table-wrap {
+        scroll-behavior: auto;
+      }
       :root {
         --fs-label: 10.5px;
         --fs-control: 11.5px;
@@ -1431,6 +1437,12 @@
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
       }
+      function isUserTypingNow() {
+        const active = document.activeElement;
+        if (!active) return false;
+        const tag = active.tagName ? active.tagName.toUpperCase() : "";
+        return tag === "INPUT" || tag === "TEXTAREA" || Boolean(active.isContentEditable);
+      }
       function getPeriodeKey() {
         return `${state.tingkatan}__${state.tp}__${state.semester}`;
       }
@@ -1588,7 +1600,7 @@
             const targetSelect = !kelasAktif ? selKelas : selMapel;
             if (targetSelect) {
               try {
-                targetSelect.scrollIntoView({ behavior: "smooth", block: "nearest" });
+                targetSelect.scrollIntoView({ behavior: "auto", block: "nearest" });
               } catch (_) {}
             }
           }
@@ -1669,11 +1681,12 @@
         if (immediate) {
           dispatch();
         } else {
-          cloudSyncTimer = setTimeout(dispatch, 450);
+          cloudSyncTimer = setTimeout(dispatch, 500);
         }
       }
 
       function syncFrameHeight() {
+        if (isUserTypingNow()) return;
         try {
           const sheet = byId("sheetAnalisis");
           const h = Math.max(
@@ -2306,12 +2319,24 @@
         byId("infoJumlahPeserta").textContent = String(siswaList.length);
         byId("infoKKM").textContent = String(kkm);
 
-        byId("inputJumlahSoal").value = String(dataA.jumlahSoal);
-        byId("inputJumlahPG").value = String(dataA.jumlahPG);
-        byId("inputJumlahEsai").value = String(dataA.jumlahEsai);
-        byId("inputKeteranganAnalisis").value = dataA.keteranganAnalisis || "";
-        byId("inputNamaGuru").value = dataA.namaGuru || "";
-        byId("inputNamaKepsek").value = dataA.namaKepsek || "";
+        if (document.activeElement !== byId("inputJumlahSoal")) {
+          byId("inputJumlahSoal").value = String(dataA.jumlahSoal);
+        }
+        if (document.activeElement !== byId("inputJumlahPG")) {
+          byId("inputJumlahPG").value = String(dataA.jumlahPG);
+        }
+        if (document.activeElement !== byId("inputJumlahEsai")) {
+          byId("inputJumlahEsai").value = String(dataA.jumlahEsai);
+        }
+        if (document.activeElement !== byId("inputKeteranganAnalisis")) {
+          byId("inputKeteranganAnalisis").value = dataA.keteranganAnalisis || "";
+        }
+        if (document.activeElement !== byId("inputNamaGuru")) {
+          byId("inputNamaGuru").value = dataA.namaGuru || "";
+        }
+        if (document.activeElement !== byId("inputNamaKepsek")) {
+          byId("inputNamaKepsek").value = dataA.namaKepsek || "";
+        }
         sinkronkanSemuaCustomDropdown();
 
         const ttdTanggalEl = byId("ttdTanggal");
@@ -2449,7 +2474,9 @@
 
         pasangListenerInput(dataA, siswaList, kkm);
         perbaruiSemuaPerhitungan(dataA, siswaList, kkm);
-        requestAnimationFrame(syncFrameHeight);
+        if (!isUserTypingNow()) {
+          requestAnimationFrame(syncFrameHeight);
+        }
       }
 
       function simpanKeStorage(dataA, immediateCloud = false, showAutoStatus = false) {
@@ -2483,7 +2510,7 @@
         simpanDB(db);
         simpanPilihanTerakhir();
         kirimKeParentCloud(key, payloadItem, immediateCloud);
-        if (showAutoStatus) {
+        if (showAutoStatus && !isUserTypingNow()) {
           const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
           setStatus(`Data terbaru tersimpan (${jenisAktif} • ${jam})`, false);
         }
@@ -2517,7 +2544,7 @@
             const lama = dataA.skorSiswa[nama] || [];
             dataA.skorSiswa[nama] = Array.from({ length: jmlBaru }, (_, i) => (lama[i] !== undefined ? lama[i] : ""));
           });
-          simpanKeStorage(dataA, true, true);
+          simpanKeStorage(dataA, true, false);
           renderHalamanAnalisis();
           return;
         }
@@ -2528,7 +2555,7 @@
           const lama = dataA.skorSiswa[nama] || [];
           dataA.skorSiswa[nama] = Array.from({ length: jmlBaru }, (_, i) => (lama[i] !== undefined ? lama[i] : ""));
         });
-        simpanKeStorage(dataA, true, true);
+        simpanKeStorage(dataA, true, false);
         renderHalamanAnalisis();
       }
 
@@ -2602,28 +2629,54 @@
         const persenKetuntasanKlasikal = pesertaCount > 0 ? (jmlTuntas / pesertaCount) * 100 : 0;
         const klasikalTuntas = pesertaCount > 0 && persenKetuntasanKlasikal >= 75;
         const jmlTidakTuntas = Math.max(0, pesertaCount - jmlTuntas);
-        byId("tbodyHasilAnalisis").innerHTML = `
-          <tr>
-            <td class="label-kiri">1. KETUNTASAN BELAJAR</td>
-            <td colspan="2" style="text-align:left;padding-left:8px;"></td>
-          </tr>
-          <tr>
-            <td class="label-kiri" style="padding-left:16px;">a. Perorangan</td>
-            <td>Jumlah yang tuntas : <strong>${jmlTuntas}</strong></td>
-            <td><strong>${formatDesimal(persenKetuntasanKlasikal)}%</strong></td>
-          </tr>
-          <tr>
-            <td class="label-kiri" style="padding-left:16px;">b. Klasikal</td>
-            <td><strong>${klasikalTuntas ? "YA" : "TIDAK"}</strong></td>
-            <td></td>
-          </tr>
-          <tr>
-            <td class="label-kiri">2. BENTUK REMEDI</td>
-            <td colspan="2" style="text-align:left;padding:2px 6px;">
-              <input type="text" id="inputBentukRemedi" class="bentuk-remedi-input" value="${escapeHtml(dataA.bentukRemedi || "")}" placeholder="Ketik bentuk remedi (misal: Bimbingan ulang & tes perbaikan)..." />
-            </td>
-          </tr>
-        `;
+
+        const sedangKetikRemedi = document.activeElement && document.activeElement.id === "inputBentukRemedi";
+        const tbodyHasil = byId("tbodyHasilAnalisis");
+        if (sedangKetikRemedi && tbodyHasil && byId("rekapPeroranganJml")) {
+          byId("rekapPeroranganJml").textContent = String(jmlTuntas);
+          byId("rekapPeroranganPersen").textContent = `${formatDesimal(persenKetuntasanKlasikal)}%`;
+          byId("rekapKlasikalStatus").textContent = klasikalTuntas ? "YA" : "TIDAK";
+        } else if (tbodyHasil) {
+          tbodyHasil.innerHTML = `
+            <tr>
+              <td class="label-kiri">1. KETUNTASAN BELAJAR</td>
+              <td colspan="2" style="text-align:left;padding-left:8px;"></td>
+            </tr>
+            <tr>
+              <td class="label-kiri" style="padding-left:16px;">a. Perorangan</td>
+              <td>Jumlah yang tuntas : <strong id="rekapPeroranganJml">${jmlTuntas}</strong></td>
+              <td><strong id="rekapPeroranganPersen">${formatDesimal(persenKetuntasanKlasikal)}%</strong></td>
+            </tr>
+            <tr>
+              <td class="label-kiri" style="padding-left:16px;">b. Klasikal</td>
+              <td><strong id="rekapKlasikalStatus">${klasikalTuntas ? "YA" : "TIDAK"}</strong></td>
+              <td></td>
+            </tr>
+            <tr>
+              <td class="label-kiri">2. BENTUK REMEDI</td>
+              <td colspan="2" style="text-align:left;padding:2px 6px;">
+                <input type="text" id="inputBentukRemedi" class="bentuk-remedi-input" value="${escapeHtml(dataA.bentukRemedi || "")}" placeholder="Ketik bentuk remedi (misal: Bimbingan ulang & tes perbaikan)..." />
+              </td>
+            </tr>
+          `;
+          const inpRemedi = byId("inputBentukRemedi");
+          if (inpRemedi) {
+            inpRemedi.addEventListener("pointerdown", function (e) {
+              if (!pastikanKelasMapelTerpilih(true)) {
+                e.preventDefault();
+              }
+            });
+            inpRemedi.addEventListener("input", function () {
+              if (!pastikanKelasMapelTerpilih(false)) {
+                this.value = dataA.bentukRemedi || "";
+                return;
+              }
+              dataA.bentukRemedi = this.value;
+              simpanKeStorage(dataA, false, false);
+            });
+          }
+        }
+
         byId("tbodyKesimpulan").innerHTML = `
           <tr>
             <td class="label-kiri">1. Perlu Perbaikan Secara Klasikal</td>
@@ -2644,39 +2697,13 @@
             </td>
           </tr>
         `;
-        const inpRemedi = byId("inputBentukRemedi");
-        if (inpRemedi) {
-          inpRemedi.addEventListener("pointerdown", function () {
-            if (!pastikanKelasMapelTerpilih(true)) {
-              setTimeout(() => this.blur(), 0);
-            }
-          });
-          inpRemedi.addEventListener("focus", function () {
-            if (!pastikanKelasMapelTerpilih(true)) {
-              this.blur();
-            }
-          });
-          inpRemedi.addEventListener("input", function () {
-            if (!pastikanKelasMapelTerpilih(false)) {
-              this.value = dataA.bentukRemedi || "";
-              return;
-            }
-            dataA.bentukRemedi = this.value;
-            simpanKeStorage(dataA, false, true);
-          });
-        }
       }
 
       function pasangListenerInput(dataA, siswaList, kkm) {
         document.querySelectorAll(".max-skor-input").forEach(inp => {
-          inp.addEventListener("pointerdown", function () {
+          inp.addEventListener("pointerdown", function (e) {
             if (!pastikanKelasMapelTerpilih(true)) {
-              setTimeout(() => this.blur(), 0);
-            }
-          });
-          inp.addEventListener("focus", function () {
-            if (!pastikanKelasMapelTerpilih(true)) {
-              this.blur();
+              e.preventDefault();
             }
           });
           inp.addEventListener("paste", function (e) {
@@ -2706,19 +2733,14 @@
                 dataA.skorSiswa[nama][idx] = val;
               }
             });
-            simpanKeStorage(dataA, false, true);
+            simpanKeStorage(dataA, false, false);
             perbaruiSemuaPerhitungan(dataA, siswaList, kkm);
           });
         });
         document.querySelectorAll(".skor-siswa-input").forEach(inp => {
-          inp.addEventListener("pointerdown", function () {
+          inp.addEventListener("pointerdown", function (e) {
             if (!pastikanKelasMapelTerpilih(true)) {
-              setTimeout(() => this.blur(), 0);
-            }
-          });
-          inp.addEventListener("focus", function () {
-            if (!pastikanKelasMapelTerpilih(true)) {
-              this.blur();
+              e.preventDefault();
             }
           });
           inp.addEventListener("paste", function (e) {
@@ -2752,19 +2774,14 @@
               }
               dataA.skorSiswa[nama][qIdx] = num;
             }
-            simpanKeStorage(dataA, false, true);
+            simpanKeStorage(dataA, false, false);
             perbaruiSemuaPerhitungan(dataA, siswaList, kkm);
           });
         });
         document.querySelectorAll(".rem-input").forEach(inp => {
-          inp.addEventListener("pointerdown", function () {
+          inp.addEventListener("pointerdown", function (e) {
             if (!pastikanKelasMapelTerpilih(true)) {
-              setTimeout(() => this.blur(), 0);
-            }
-          });
-          inp.addEventListener("focus", function () {
-            if (!pastikanKelasMapelTerpilih(true)) {
-              this.blur();
+              e.preventDefault();
             }
           });
           inp.addEventListener("input", function () {
@@ -2776,7 +2793,7 @@
             const tipe = this.dataset.rem;
             if (!dataA.remedial[nama]) dataA.remedial[nama] = { r1: "", r2: "", akhir: "" };
             dataA.remedial[nama][tipe] = this.value === "" ? "" : Number(this.value);
-            simpanKeStorage(dataA, false, true);
+            simpanKeStorage(dataA, false, false);
           });
         });
       }
@@ -2831,14 +2848,9 @@
       ["inputJumlahSoal", "inputJumlahPG", "inputJumlahEsai"].forEach(id => {
         const el = byId(id);
         if (!el) return;
-        el.addEventListener("pointerdown", function () {
+        el.addEventListener("pointerdown", function (e) {
           if (!pastikanKelasMapelTerpilih(true)) {
-            setTimeout(() => this.blur(), 0);
-          }
-        });
-        el.addEventListener("focus", function () {
-          if (!pastikanKelasMapelTerpilih(true)) {
-            this.blur();
+            e.preventDefault();
           }
         });
         el.addEventListener("change", terapkanJumlahSoalOtomatis);
@@ -2847,14 +2859,9 @@
       ["inputNamaGuru", "inputNamaKepsek", "inputKeteranganAnalisis"].forEach(id => {
         const el = byId(id);
         if (!el) return;
-        el.addEventListener("pointerdown", function () {
+        el.addEventListener("pointerdown", function (e) {
           if (!pastikanKelasMapelTerpilih(true)) {
-            setTimeout(() => this.blur(), 0);
-          }
-        });
-        el.addEventListener("focus", function () {
-          if (!pastikanKelasMapelTerpilih(true)) {
-            this.blur();
+            e.preventDefault();
           }
         });
         el.addEventListener("input", function () {
@@ -2867,7 +2874,7 @@
             siswaList
           );
           activeDataA = dataA;
-          simpanKeStorage(dataA, false, true);
+          simpanKeStorage(dataA, false, false);
           byId("ttdGuru").textContent = dataA.namaGuru.trim() || "(........................................)";
           byId("ttdKepsek").textContent = dataA.namaKepsek.trim() || "(........................................)";
         });
@@ -2878,12 +2885,6 @@
         ttdTanggalEditable.addEventListener("pointerdown", function (e) {
           if (!pastikanKelasMapelTerpilih(true)) {
             e.preventDefault();
-            setTimeout(() => this.blur(), 0);
-          }
-        });
-        ttdTanggalEditable.addEventListener("focus", function () {
-          if (!pastikanKelasMapelTerpilih(true)) {
-            this.blur();
           }
         });
         ttdTanggalEditable.addEventListener("input", function () {
@@ -2897,7 +2898,7 @@
           );
           dataA.tempatTanggalBulan = this.textContent.trim();
           activeDataA = dataA;
-          simpanKeStorage(dataA, false, true);
+          simpanKeStorage(dataA, false, false);
         });
         ttdTanggalEditable.addEventListener("blur", function () {
           this.textContent = formatTeksTanggalTTD(this.textContent, state.tp);
@@ -3033,6 +3034,7 @@
       });
 
       window.addEventListener("storage", function (event) {
+        if (isUserTypingNow()) return;
         if (event.key === DB_KEY || event.key === PILIHAN_AKTIF_STORAGE_KEY) {
           muatDropdownKelasDanMapel();
           renderHalamanAnalisis();
@@ -3040,6 +3042,7 @@
       });
 
       window.addEventListener("resize", function () {
+        if (isUserTypingNow()) return;
         requestAnimationFrame(syncFrameHeight);
       });
 
