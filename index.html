@@ -32,15 +32,18 @@
       --sidebar-bg: #2c3e50;
       --sidebar-width: 250px;
     }
+
     *, *::before, *::after {
       box-sizing: border-box;
       font-family: Arial, Helvetica, sans-serif;
     }
+
     html, body {
       max-width: 100%;
       overflow-x: hidden;
       scroll-behavior: smooth;
     }
+
     body {
       margin: 0;
       background: var(--bg);
@@ -48,6 +51,7 @@
       padding-left: var(--sidebar-width);
       min-height: 100vh;
     }
+
     .sidebar {
       position: fixed;
       top: 0;
@@ -65,6 +69,7 @@
       box-shadow: 2px 0 10px rgba(0, 0, 0, 0.08);
       transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
+
     .sidebar-brand {
       background: #ffffff;
       color: #0f172a;
@@ -74,6 +79,7 @@
       gap: 10px;
       border-bottom: 3px solid #15803d;
     }
+
     .sidebar-brand-logo {
       width: 42px;
       height: 42px;
@@ -81,17 +87,20 @@
       flex-shrink: 0;
       display: block;
     }
+
     .sidebar-brand-text {
       line-height: 1.25;
       min-width: 0;
       flex: 1;
     }
+
     .sidebar-app-name {
       font-size: 13px;
       font-weight: 800;
       letter-spacing: 0.3px;
       color: #0f172a;
     }
+
     .sidebar-school-name {
       font-size: 11px;
       font-weight: 600;
@@ -101,6 +110,7 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+
     .sidebar-close-btn {
       display: none;
       margin-left: auto;
@@ -117,6 +127,7 @@
       justify-content: center;
       flex-shrink: 0;
     }
+
     .sidebar-section-label {
       font-size: 10px;
       font-weight: 700;
@@ -125,12 +136,14 @@
       color: #cbd5e1;
       padding: 16px 16px 6px;
     }
+
     .sidebar-nav {
       display: flex;
       flex-direction: column;
       gap: 6px;
       padding: 0 12px 18px;
     }
+
     .sidebar-nav button {
       width: 100%;
       text-align: left;
@@ -143,15 +156,18 @@
       font-size: 13px;
       font-weight: 600;
     }
+
     .sidebar-nav button:hover {
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
     }
+
     .sidebar-nav button.active {
       background: #2563eb;
       border-color: #2563eb;
       color: #ffffff;
     }
+
     .sidebar-nav button.logout-btn {
       margin-top: 12px;
       background: #7f1d1d;
@@ -159,9 +175,11 @@
       color: #ffffff;
       text-align: center;
     }
+
     .sidebar-nav button.logout-btn:hover {
       background: #991b1b;
     }
+
     .topbar {
       position: relative;
       z-index: 20;
@@ -175,11 +193,13 @@
       border-bottom: 1px solid rgba(0, 0, 0, 0.08);
       max-width: 100%;
     }
+
     .topbar-left {
       display: flex;
       align-items: center;
       gap: 10px;
     }
+
     .mobile-menu-btn {
       display: none;
       padding: 4px 10px;
@@ -189,9 +209,11 @@
       color: #ffffff;
       border-color: rgba(255, 255, 255, 0.3);
     }
+
     .topbar-right-empty {
       min-width: 1px;
     }
+
     .main-area {
       position: relative;
       z-index: 10;
@@ -199,9 +221,11 @@
       max-width: 100%;
       min-width: 0;
     }
+
     .toolbar {
       display: none;
     }
+
     .periode-bar {
       position: relative;
       overflow: hidden;
@@ -219,6 +243,7 @@
       justify-content: space-between;
       transition: padding 0.2s ease, margin 0.2s ease;
     }
+
     .periode-bar::before {
       content: "";
       position: absolute;
@@ -232,6 +257,7 @@
       pointer-events: none;
       z-index: 0;
     }
+
     .periode-fields {
       position: relative;
       z-index: 1;
@@ -242,6 +268,7 @@
       flex: 1 1 auto;
       min-width: 0;
     }
+
     .periode-bar select,
     .periode-bar input[type="text"] {
       border-radius: 10px;
@@ -252,14 +279,17 @@
       padding: 8px 12px;
       width: 100%;
     }
+
     .periode-fields .field {
       flex: 1 1 165px;
     }
+
     .periode-aktif-field {
       padding-left: 14px;
       border-left: 1px solid #e2e8f0;
       flex: 1 1 210px;
     }
+
     .periode-aktif-badge {
       display: inline-flex;
       align-items: center;
@@ -270,21 +300,25 @@
       color: #15803d;
       flex-wrap: wrap;
     }
+
     .periode-aktif-badge svg {
       width: 16px;
       height: 16px;
       color: #16a34a;
       flex-shrink: 0;
     }
+
     .status-wrap,
     #btnSyncManual {
       display: none !important;
     }
+
     .btn-group {
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
     }
+
     button {
       padding: 8px 14px;
       border-radius: 9px;
@@ -294,28 +328,28 @@
       font-weight: 600;
       transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
+
     button:active {
       transform: scale(0.98);
     }
+
     button.active, button.primary {
       background: linear-gradient(180deg, #16a34a 0%, #14532d 100%);
       color: #fff;
       border-color: #15803d;
       box-shadow: 0 3px 8px rgba(20, 83, 45, 0.22);
     }
+
     button.primary:hover {
       background: linear-gradient(180deg, #15803d 0%, #14532d 100%);
     }
-    button.excel-btn {
-      background: #0f766e;
-      color: #fff;
-      border-color: #0f766e;
-    }
+
     button.secondary-btn {
       background: #eff6ff;
       color: #1d4ed8;
       border-color: #93c5fd;
     }
+
     .icon-btn {
       display: inline-flex;
       align-items: center;
@@ -326,27 +360,33 @@
       border-radius: 7px;
       flex-shrink: 0;
     }
+
     .icon-btn svg {
       width: 14px;
       height: 14px;
       display: block;
     }
+
     button.edit-icon-btn {
       background: #fef3c7;
       color: #b45309;
       border-color: #fde68a;
     }
+
     button.edit-icon-btn:hover {
       background: #fde68a;
     }
+
     button.delete-icon-btn {
       background: #fee2e2;
       color: #dc2626;
       border-color: #fecaca;
     }
+
     button.delete-icon-btn:hover {
       background: #fecaca;
     }
+
     button.danger-btn {
       background: #fee2e2;
       color: #b91c1c;
@@ -355,12 +395,14 @@
       font-size: 12px;
       border-radius: 9px;
     }
+
     .chip-actions {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       flex-shrink: 0;
     }
+
     .container {
       max-width: 1440px;
       width: 100%;
@@ -373,44 +415,30 @@
       min-width: 0;
       transition: padding 0.2s ease, border-radius 0.2s ease;
     }
+
     .beranda-frame-wrap {
       padding: 0;
       background: transparent;
       border: none;
       box-shadow: none;
     }
+
     .beranda-iframe {
       width: 100%;
-      min-height: 540px;
+      min-height: 620px;
       border: none;
       display: block;
       background: transparent;
       transition: min-height 0.22s ease;
     }
+
     .container.page-kelas-modern {
       background: transparent;
       border: none;
       box-shadow: none;
       padding: 0;
     }
-    .page-header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      border-bottom: 1px solid var(--border);
-    }
-    .page-header h3 {
-      margin: 0;
-    }
-    .page-sub {
-      font-size: 12px;
-      color: #475569;
-      font-weight: 600;
-    }
+
     .controls {
       display: flex;
       flex-wrap: wrap;
@@ -419,18 +447,21 @@
       align-items: end;
       max-width: 100%;
     }
+
     .field {
       display: flex;
       flex-direction: column;
       gap: 5px;
       min-width: 0;
     }
+
     label {
       font-size: 12px;
       font-weight: 700;
       color: #334155;
     }
-    select, input[type="number"], input[type="text"], input[type="file"], textarea.siswa-paste-input {
+
+    select, input[type="number"], input[type="text"], textarea.siswa-paste-input {
       padding: 8px 11px;
       border: 1px solid #dbe2ea;
       border-radius: 9px;
@@ -440,11 +471,13 @@
       box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
     select:focus, input[type="number"]:focus, input[type="text"]:focus, textarea.siswa-paste-input:focus {
       outline: none;
       border-color: #15803d;
       box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.12);
     }
+
     textarea.siswa-paste-input {
       width: 100%;
       max-width: 100%;
@@ -454,6 +487,7 @@
       resize: vertical;
       background: #fff;
     }
+
     .confirm-box {
       background: var(--warn-light);
       border: 1px solid #f59e0b;
@@ -469,6 +503,7 @@
       font-size: 12.5px;
       font-weight: 700;
     }
+
     .paste-feedback {
       font-size: 12px;
       font-weight: 700;
@@ -476,6 +511,7 @@
       min-height: 16px;
       margin-bottom: 4px;
     }
+
     .siswa-toolbar-bar {
       display: flex;
       flex-wrap: wrap;
@@ -487,11 +523,13 @@
       padding-top: 10px;
       border-top: 1px dashed #cbd5e1;
     }
+
     .siswa-nav-group {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
+
     .siswa-nav-btn {
       width: 32px;
       height: 30px;
@@ -506,15 +544,18 @@
       color: #0f172a;
       border: 1px solid #cbd5e1;
     }
+
     .siswa-nav-btn:hover:not(:disabled) {
       background: #dcfce7;
       border-color: #16a34a;
       color: #14532d;
     }
+
     .siswa-nav-btn:disabled {
       opacity: 0.4;
       cursor: not-allowed;
     }
+
     .siswa-page-indicator {
       font-size: 11.5px;
       font-weight: 700;
@@ -522,18 +563,14 @@
       min-width: 46px;
       text-align: center;
     }
-    input.nilai-input {
-      width: 84px;
-      max-width: 100%;
-      text-align: center;
-    }
-    /* Susunan sejajar 2 kolom rata ke bawah */
+
     .kelola-grid-2 {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 18px;
       align-items: stretch;
     }
+
     .sub-panel {
       background: #f8fafc;
       border: 1px solid var(--border);
@@ -542,10 +579,12 @@
       min-width: 0;
       max-width: 100%;
     }
+
     .sub-panel h5 {
       margin: 0 0 10px;
       font-size: 14px;
     }
+
     .sub-panel.sub-panel-modern {
       background: #ffffff;
       border: 1px solid #e2e8f0;
@@ -557,6 +596,7 @@
       flex-direction: column;
       height: 100%;
     }
+
     .sub-panel-header {
       position: relative;
       background: linear-gradient(135deg, #14532d 0%, #15803d 55%, #16a34a 100%);
@@ -566,6 +606,7 @@
       align-items: center;
       gap: 10px;
     }
+
     .sub-panel-icon {
       width: 24px;
       height: 24px;
@@ -575,11 +616,13 @@
       color: #ffffff;
       flex-shrink: 0;
     }
+
     .sub-panel-icon svg {
       width: 22px;
       height: 22px;
       display: block;
     }
+
     .sub-panel-header h5 {
       margin: 0;
       font-size: 15px;
@@ -587,6 +630,7 @@
       color: #ffffff;
       letter-spacing: 0.1px;
     }
+
     .sub-panel-body {
       padding: 16px 18px 18px;
       background: linear-gradient(180deg, #fafbfc 0%, #ffffff 100%);
@@ -594,6 +638,7 @@
       display: flex;
       flex-direction: column;
     }
+
     .siswa-input-top-grid {
       display: grid;
       grid-template-columns: minmax(165px, 200px) minmax(0, 1fr);
@@ -601,15 +646,18 @@
       align-items: start;
       margin-bottom: 8px;
     }
+
     .siswa-left-col {
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
+
     .siswa-left-col select {
       width: 100%;
       font-weight: 600;
     }
+
     .salin-periode-btn {
       width: 100%;
       background: #ffffff;
@@ -621,14 +669,17 @@
       font-weight: 700;
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
     }
+
     .salin-periode-btn:hover {
       background: #f1f5f9;
     }
+
     .siswa-right-col {
       display: flex;
       align-items: flex-start;
       gap: 8px;
     }
+
     .tambah-siswa-btn {
       flex-shrink: 0;
       white-space: nowrap;
@@ -636,13 +687,14 @@
       margin-top: 19px;
       font-size: 12.5px;
     }
-    /* Daftar ke bawah: 1 kolom rata kebawah */
+
     .daftar-vertikal-list {
       display: flex;
       flex-direction: column;
       gap: 8px;
       margin-top: 6px;
     }
+
     .siswa-chip {
       display: flex;
       align-items: center;
@@ -657,15 +709,18 @@
       box-shadow: 0 2px 5px rgba(15, 23, 42, 0.03);
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
+
     .siswa-chip:hover {
       border-color: #cbd5e1;
       box-shadow: 0 3px 8px rgba(15, 23, 42, 0.06);
     }
+
     .siswa-chip.kelas-aktif {
       border-color: #16a34a;
       background: #f0fdf4;
       box-shadow: 0 2px 8px rgba(22, 163, 74, 0.12);
     }
+
     .kelas-pilih-btn {
       border: none;
       background: transparent;
@@ -677,6 +732,7 @@
       flex: 1;
       min-width: 0;
     }
+
     .siswa-nama-label {
       flex: 1;
       min-width: 0;
@@ -685,181 +741,36 @@
       white-space: nowrap;
       color: #1e293b;
     }
-    .kop {
-      display: flex;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 14px;
-      border-bottom: 3px double #000;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-    .kop-logo-wrap {
-      width: 60px;
-      height: 60px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .kop-logo-img {
-      max-width: 60px;
-      max-height: 60px;
-      width: auto;
-      height: auto;
-      object-fit: contain;
-      display: block;
-    }
-    .kop-teks {
-      flex: 1;
-      min-width: 0;
-      text-align: center;
-      padding-right: 60px;
-    }
-    .kop h2, .kop h3 {
-      margin: 2px 0;
-    }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 6px 16px;
-      font-size: 13px;
-      font-weight: 700;
-      margin-bottom: 12px;
-    }
-    .table-wrap {
-      width: 100%;
-      max-width: 100%;
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
-      border-radius: 6px;
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 12px;
-    }
-    th, td {
-      border: 1px solid #475569;
-      padding: 6px 6px;
-      text-align: center;
-    }
-    th {
-      background: #e2e8f0;
-    }
-    td.nama, th.nama {
-      text-align: left;
-      min-width: 175px;
-      white-space: nowrap;
-    }
-    th.mapel-col {
-      min-width: 58px;
-      font-size: 11px;
-      line-height: 1.2;
-    }
-    table.rekap-table {
-      width: 100%;
-      min-width: 920px;
-      table-layout: fixed;
-    }
-    table.rekap-table th.no-col, table.rekap-table td.no-col {
-      width: 34px;
-    }
-    table.rekap-table th.nama, table.rekap-table td.nama {
-      width: 160px;
-      white-space: normal;
-      text-align: left;
-    }
-    table.rekap-table th.total-col, table.rekap-table td.total-col {
-      width: 54px;
-    }
-    table.rekap-table th.rank-col, table.rekap-table td.rank-col {
-      width: 64px;
-    }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-    .summary-card {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 12px 14px;
-      min-width: 0;
-    }
-    .summary-label {
-      font-size: 11px;
-      font-weight: 700;
-      color: #475569;
-    }
-    .summary-val {
-      font-size: 16px;
-      font-weight: 700;
-      color: #0f172a;
-      margin-top: 4px;
-    }
-    .ttd-section {
-      margin-top: 22px;
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 32px;
-      font-size: 13px;
-      page-break-inside: avoid;
-    }
-    .ttd-box {
-      width: 320px;
-      max-width: 100%;
-      text-align: center;
-      line-height: 1.45;
-    }
-    .ttd-tanggal {
-      min-height: 18px;
-      margin-bottom: 2px;
-    }
-    .ttd-spacer {
-      height: 52px;
-    }
-    .ttd-nama {
-      font-weight: 700;
-      text-decoration: underline;
-    }
-    .badge {
-      display: inline-block;
-      padding: 2px 6px;
-      border-radius: 4px;
-      font-size: 10px;
-      font-weight: 700;
-    }
-    .LULUS { background: var(--primary-light); color: var(--primary); }
-    .REMEDI { background: var(--danger-light); color: var(--danger); }
-    .ABSEN { background: var(--warn-light); color: var(--warn); }
+
     .hidden {
       display: none !important;
     }
+
     @media (max-width: 1024px) {
       .kelola-grid-2 {
         grid-template-columns: 1fr;
         height: auto;
       }
+
       .sub-panel.sub-panel-modern {
         height: auto;
       }
     }
+
     @media (max-width: 899px) {
       body {
         padding-left: 0;
       }
+
       .sidebar {
         transform: translateX(-100%);
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
       }
+
       body.sidebar-open .sidebar {
         transform: translateX(0);
       }
+
       body.sidebar-open .main-area::after {
         content: "";
         position: fixed;
@@ -868,9 +779,11 @@
         backdrop-filter: blur(1px);
         z-index: 40;
       }
+
       .sidebar-close-btn {
         display: inline-flex;
       }
+
       .mobile-menu-btn {
         display: inline-flex;
         align-items: center;
@@ -878,28 +791,34 @@
         min-width: 38px;
         min-height: 32px;
       }
+
       .main-area {
         padding: 10px;
       }
+
       .container {
         padding: 12px;
         border-radius: 10px;
       }
+
       .beranda-frame-wrap {
         padding: 0;
       }
+
       .periode-bar {
         padding: 10px 12px;
         gap: 8px;
         margin-bottom: 12px;
         border-radius: 10px;
       }
+
       .periode-fields {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         width: 100%;
         gap: 8px 10px;
       }
+
       .periode-aktif-field {
         grid-column: 1 / -1;
         padding-left: 0;
@@ -907,39 +826,46 @@
         padding-top: 4px;
         border-top: 1px solid #e2e8f0;
       }
+
       .sub-panel.sub-panel-modern {
         border-radius: 10px;
       }
+
       .sub-panel-header {
         padding: 11px 14px;
       }
+
       .sub-panel-header h5 {
         font-size: 13.5px;
       }
+
       .sub-panel-body {
         padding: 12px;
       }
+
       .kelola-grid-2,
-      .summary-grid,
-      .ttd-editor,
       .siswa-input-top-grid {
         grid-template-columns: 1fr;
         gap: 12px;
       }
+
       .siswa-right-col {
         flex-direction: column;
         align-items: stretch;
       }
+
       .tambah-siswa-btn {
         margin-top: 0;
         width: 100%;
       }
+
       .controls {
         flex-direction: column;
         align-items: stretch;
         gap: 10px;
         margin-bottom: 14px;
       }
+
       .controls .field,
       .controls select,
       .controls input[type="number"],
@@ -948,55 +874,24 @@
         width: 100% !important;
         max-width: 100%;
       }
+
       select, input[type="number"], input[type="text"], textarea.siswa-paste-input {
         font-size: 16px;
         min-height: 40px;
       }
+
       .btn-group button {
         flex: 1 1 auto;
         min-height: 38px;
       }
-      table.rekap-table {
-        min-width: 680px;
-      }
-      .kop {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-        gap: 8px;
-      }
-      .kop-teks {
-        padding-right: 0;
-        width: 100%;
-      }
-      .kop h2 {
-        font-size: 16px;
-      }
-      .kop h3 {
-        font-size: 14px;
-      }
-      .meta-grid {
-        grid-template-columns: 1fr;
-        gap: 4px;
-        font-size: 12px;
-      }
-      .ttd-section {
-        flex-direction: column;
-        align-items: stretch;
-        gap: 18px;
-      }
-      .ttd-box {
-        width: 100%;
-      }
     }
+
     @media (max-width: 520px) {
       .periode-fields {
         grid-template-columns: 1fr;
       }
-      td.nama, th.nama {
-        min-width: 140px;
-      }
     }
+
     @media print {
       body {
         background: #fff;
@@ -1004,15 +899,19 @@
         margin: 0;
         overflow: visible;
       }
-      .sidebar, .sidebar-close-btn, .topbar, .toolbar, .periode-bar, .controls, .ttd-editor, .no-print, #statusLogoKop {
+
+      .sidebar, .sidebar-close-btn, .topbar, .toolbar, .periode-bar, .controls, .no-print {
         display: none !important;
       }
+
       .main-area {
         padding: 0 !important;
       }
+
       .main-area::after {
         display: none !important;
       }
+
       .container {
         border: none;
         box-shadow: none;
@@ -1021,97 +920,11 @@
         max-width: 100%;
         width: 100%;
       }
-      .page-header {
-        display: none !important;
+
+      .beranda-iframe {
+        min-height: 0 !important;
       }
-      .table-wrap {
-        width: 100% !important;
-        overflow: visible !important;
-      }
-      .kop {
-        flex-direction: row;
-        align-items: center;
-        text-align: left;
-        padding-bottom: 6px;
-        margin-bottom: 8px;
-        border-bottom-width: 2px;
-        gap: 10px;
-      }
-      .kop-logo-wrap {
-        width: 48px;
-        height: 48px;
-      }
-      .kop-logo-img {
-        max-width: 48px;
-        max-height: 48px;
-      }
-      .kop-teks {
-        text-align: center;
-        padding-right: 48px;
-      }
-      .kop h2 {
-        font-size: 15px;
-      }
-      .kop h3 {
-        font-size: 13px;
-      }
-      .meta-grid {
-        grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-        font-size: 10px;
-        gap: 4px 12px;
-        margin-bottom: 8px;
-      }
-      table.rekap-table {
-        table-layout: fixed !important;
-        width: 100% !important;
-        min-width: 0 !important;
-        font-size: 9px;
-      }
-      table.rekap-table th {
-        padding: 4px 2px;
-        word-break: normal;
-        overflow-wrap: break-word;
-      }
-      table.rekap-table td {
-        padding: 5.5px 2px;
-        height: 22px;
-        word-break: normal;
-        overflow-wrap: break-word;
-      }
-      table.rekap-table th.no-col, table.rekap-table td.no-col {
-        width: 26px;
-      }
-      table.rekap-table th.nama, table.rekap-table td.nama {
-        width: 128px;
-        font-size: 8.5px;
-        text-align: left;
-      }
-      table.rekap-table th.mapel-col {
-        width: auto;
-        min-width: 0;
-        font-size: 7.2px;
-        line-height: 1.15;
-      }
-      table.rekap-table th.total-col, table.rekap-table td.total-col {
-        width: 42px;
-        font-size: 8px;
-      }
-      table.rekap-table th.rank-col, table.rekap-table td.rank-col {
-        width: 52px;
-        font-size: 8px;
-      }
-      .ttd-section {
-        flex-direction: row;
-        margin-top: 16px;
-        font-size: 10.5px;
-        justify-content: space-between;
-      }
-      .ttd-box {
-        width: 280px;
-      }
-      .ttd-spacer {
-        height: 42px;
-      }
+
       @page {
         size: 330mm 216mm landscape;
         margin: 7mm;
@@ -1133,19 +946,19 @@
     <nav class="sidebar-nav">
       <button id="tabBeranda" class="active" onclick="switchPage('beranda')">Beranda</button>
       <button id="tabKelas" class="hidden" onclick="switchPage('kelas')">Kelas &amp; Siswa</button>
-      <button id="tabInput" onclick="switchPage('input')">Input Nilai</button>
+      <button id="tabInput" onclick="switchPage('input')">Input Nilai SAS</button>
       <button id="tabAnalisis" onclick="switchPage('analisis')">Analisis</button>
-      <button id="tabRekap" onclick="switchPage('rekap')">Rekap Leger</button>
-      <button id="tabDownload" onclick="switchPage('download')">Download Rekap</button>
       <button type="button" class="logout-btn" onclick="keluarAplikasi()">Keluar</button>
     </nav>
   </aside>
+
   <header class="topbar">
     <div class="topbar-left">
       <button type="button" class="mobile-menu-btn" onclick="toggleMobileSidebar()" aria-label="Buka Menu">&#9776;</button>
     </div>
     <div class="topbar-right-empty"></div>
   </header>
+
   <div class="toolbar">
     <div>
       <strong>Aplikasi Rekap Nilai Siswa</strong> — <span id="toolbarSekolah">MA. AS'ADIYAH ERENG-ERENG</span>
@@ -1154,6 +967,7 @@
       <button id="btnSyncManual" class="secondary-btn" onclick="sinkronkanSekarang()">Sinkronkan Sheet</button>
     </div>
   </div>
+
   <main class="main-area">
     <div class="periode-bar hidden">
       <div class="periode-fields">
@@ -1194,11 +1008,11 @@
         <div id="syncBadge" class="sync-status">Apps Script: Siap</div>
       </div>
     </div>
-    <!-- BERANDA DIATUR DI FILE KHUSUS: beranda.html -->
+
     <div id="pageBeranda" class="container beranda-frame-wrap">
       <iframe id="berandaFrame" class="beranda-iframe" src="./beranda.html" title="Beranda" loading="eager"></iframe>
     </div>
-    <!-- HALAMAN 1: PENGATURAN KELAS & DATA SISWA -->
+
     <div id="pageKelas" class="container page-kelas-modern hidden">
       <div class="kelola-grid-2">
         <div class="sub-panel sub-panel-modern">
@@ -1229,6 +1043,7 @@
             <div id="daftarKelasChips" class="daftar-vertikal-list"></div>
           </div>
         </div>
+
         <div class="sub-panel sub-panel-modern">
           <div class="sub-panel-header">
             <span class="sub-panel-icon">
@@ -1284,165 +1099,25 @@
         </div>
       </div>
     </div>
-    <!-- HALAMAN 2: INPUT NILAI GURU PER MAPEL -->
-    <div id="pageInput" class="container hidden">
-      <div class="page-header">
-        <div>
-          <h3>Halaman 2 — Form Input Nilai per Mata Pelajaran</h3>
-          <div class="page-sub">Nilai tersimpan khusus per semester pada tahun pelajaran aktif (GANJIL &amp; GENAP tidak tercampur)</div>
-        </div>
-      </div>
-      <div class="controls">
-        <div class="field">
-          <label>Kelas</label>
-          <select id="selKelasInput" onchange="onKelasInputChange()"></select>
-        </div>
-        <div class="field">
-          <label>Mata Pelajaran</label>
-          <select id="selMapelInput" onchange="renderInputTable()"></select>
-        </div>
-        <div class="field">
-          <label>KKM</label>
-          <input type="number" id="inputKKM" value="70" min="0" max="100" onchange="onKKMChange()" />
-        </div>
-        <div class="field">
-          <label>&nbsp;</label>
-          <div class="btn-group">
-            <button class="primary" onclick="simpanNilaiLokal()">Simpan Nilai</button>
-            <button class="danger-btn" style="padding:8px 12px; font-size:12px;" onclick="kosongkanNilaiMapel()">Kosongkan Mapel Ini</button>
-          </div>
-        </div>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>NO</th>
-              <th class="nama">NAMA SISWA</th>
-              <th>NILAI</th>
-              <th>KET (LULUS / REMEDI / ABSEN)</th>
-            </tr>
-          </thead>
-          <tbody id="tbodyInput"></tbody>
-        </table>
-      </div>
-      <p id="pesanSimpan" style="margin-top:10px; font-weight:700; color:#14532d;"></p>
+
+    <div id="pageInput" class="container beranda-frame-wrap hidden">
+      <iframe id="inputNilaiFrame" class="beranda-iframe" src="./input-nilai-sas.html" title="Input Nilai SAS" loading="eager"></iframe>
     </div>
-    <!-- ANALISIS DIATUR DI FILE KHUSUS: analisis.html -->
+
     <div id="pageAnalisis" class="container beranda-frame-wrap hidden">
       <iframe id="analisisFrame" class="beranda-iframe" src="./analisis.html" title="Analisis Penilaian Harian" loading="eager"></iframe>
     </div>
-    <!-- HALAMAN 3: REKAP LEGER UTAMA -->
-    <div id="pageRekap" class="container hidden">
-      <div class="page-header">
-        <div>
-          <h3>Halaman 3 — Rekap Leger Kelas</h3>
-          <div class="page-sub">Menampilkan rekap nilai seluruh mapel, total, ranking, logo sudut kiri atas, dan tanda tangan</div>
-        </div>
-      </div>
-      <div class="controls">
-        <div class="field">
-          <label>Pilih Kelas Rekap</label>
-          <select id="selKelasRekap" onchange="onKelasRekapChange()"></select>
-        </div>
-      </div>
-      <div class="controls ttd-editor" style="background:#f8fafc; padding:12px; border-radius:8px; border:1px solid var(--border);">
-        <div class="field">
-          <label>Nama Wali Kelas</label>
-          <input type="text" id="inputNamaWaliKelas" placeholder="Ketik nama wali kelas..." oninput="onTTDInputChange()" />
-        </div>
-        <div class="field">
-          <label>Nama Kepala Madrasah</label>
-          <input type="text" id="inputNamaKepalaMadrasah" placeholder="Ketik nama kepala madrasah..." oninput="onTTDInputChange()" />
-        </div>
-      </div>
-      <div class="kop">
-        <div id="kopLogoBox" class="kop-logo-wrap">
-          <img id="kopLogoImg" class="kop-logo-img" src="./logoaser.jpg" alt="Logo Kop" />
-        </div>
-        <div class="kop-teks">
-          <h2 id="kopJudul">DAFTAR NILAI SEMESTER GANJIL</h2>
-          <h3 id="kopSekolah">MA. AS'ADIYAH ERENG-ERENG</h3>
-        </div>
-      </div>
-      <div class="meta-grid">
-        <div>TINGKATAN : <span id="metaTingkatan">MA</span></div>
-        <div>KELAS : <span id="metaKelas">-</span></div>
-        <div>SEMESTER : <span id="metaSemester">GANJIL</span></div>
-        <div>TAHUN PELAJARAN : <span id="metaTP">2026/2027</span></div>
-        <div>KKM : <span id="metaKKM">70</span></div>
-      </div>
-      <div class="table-wrap">
-        <table class="rekap-table">
-          <thead id="theadRekap"></thead>
-          <tbody id="tbodyRekap"></tbody>
-        </table>
-      </div>
-      <div class="ttd-section">
-        <div class="ttd-box">
-          <div class="ttd-tanggal">&nbsp;</div>
-          <div>Mengetahui,</div>
-          <div>Wali Kelas</div>
-          <div class="ttd-spacer"></div>
-          <div class="ttd-nama" id="ttdCetakWaliKelas">(........................................)</div>
-        </div>
-        <div class="ttd-box">
-          <div class="ttd-tanggal" id="ttdTempatTanggal">Ereng-Ereng, ............ 2026</div>
-          <div>&nbsp;</div>
-          <div>Kepala Madrasah</div>
-          <div class="ttd-spacer"></div>
-          <div class="ttd-nama" id="ttdCetakKepalaMadrasah">(........................................)</div>
-        </div>
-      </div>
-    </div>
-    <!-- HALAMAN 4: DOWNLOAD REKAP -->
-    <div id="pageDownload" class="container hidden">
-      <div class="page-header">
-        <div>
-          <h3>Halaman 4 — Download Rekap Nilai</h3>
-          <div class="page-sub">Unduh rekap kelas aktif dalam format Excel SpreadsheetML (.xml) atau cetak PDF F4</div>
-        </div>
-      </div>
-      <div class="controls">
-        <div class="field">
-          <label>Pilih Kelas yang Diunduh</label>
-          <select id="selKelasDownload" onchange="onKelasDownloadChange()"></select>
-        </div>
-        <div class="field">
-          <label>&nbsp;</label>
-          <div class="btn-group">
-            <button class="excel-btn" onclick="downloadExcelRekap()">Download Excel (.xml)</button>
-            <button class="primary" onclick="cetakDariRekap()">Cetak / Simpan PDF (F4)</button>
-          </div>
-        </div>
-      </div>
-      <div class="summary-grid">
-        <div class="summary-card">
-          <div class="summary-label">MADRASAH &amp; PERIODE</div>
-          <div class="summary-val" id="dlInfoPeriode">MA | 2026/2027 — GANJIL</div>
-        </div>
-        <div class="summary-card">
-          <div class="summary-label">KELAS &amp; KKM</div>
-          <div class="summary-val" id="dlInfoKelas">-</div>
-        </div>
-        <div class="summary-card">
-          <div class="summary-label">JUMLAH SISWA &amp; MAPEL</div>
-          <div class="summary-val" id="dlInfoJumlah">0 Siswa • 0 Mapel</div>
-        </div>
-        <div class="summary-card">
-          <div class="summary-label">NAMA FILE UNDUHAN</div>
-          <div class="summary-val" id="dlNamaFile" style="font-size:13px;word-break:break-all;">-</div>
-        </div>
-      </div>
-      <p id="pesanDownload" style="font-weight:700;color:#0f766e;"></p>
-    </div>
   </main>
+
   <script>
     const SESSION_KEY = "sesi_penilaian_asadiyah_v1";
+    const DB_KEY = "db_nilai_asadiyah_v4";
     const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyvEivgpYN3MDMGSEfFHScLl6mLf63JvjQH9jUcQStZGaQyu5EtZ-vpJtkKBW8r6vJ3/exec";
-    const DEFAULT_LOGO_KOP_SRC = "./logoaser.jpg";
     const SISWA_PER_HALAMAN = 10;
+
     let halamanSiswaAktif = 1;
+    let aktifKelasTerpilih = "";
+    let aktifMapelTerpilih = "";
 
     const ICON_EDIT = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -1450,6 +1125,7 @@
         <path d="M16.5 3.5a2.12 2.12 0 1 1 3 3L7 19l-4 1 1-4Z"></path>
       </svg>
     `;
+
     const ICON_DELETE = `
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <path d="M3 6h18"></path>
@@ -1459,10 +1135,12 @@
         <path d="M14 11v6"></path>
       </svg>
     `;
+
     const NAMA_TINGKATAN = {
       MA: "MA. AS'ADIYAH ERENG-ERENG",
       MTs: "MTs. AS'ADIYAH ERENG-ERENG"
     };
+
     const MAPEL_DEFAULT_TINGKATAN = {
       MA: [
         "AL-QUR'AN HADITS", "AQIDAH AKHLAK", "FIKIH", "SKI", "PKN",
@@ -1476,12 +1154,15 @@
         "IPS TERPADU", "BAHASA INGGRIS", "PJOK", "SENI BUDAYA", "PRAKARYA"
       ]
     };
+
     function byId(id) {
       return document.getElementById(id);
     }
+
     function toggleMobileSidebar() {
       document.body.classList.toggle("sidebar-open");
     }
+
     function keluarAplikasi() {
       try {
         const prev = JSON.parse(localStorage.getItem(SESSION_KEY) || "{}");
@@ -1489,6 +1170,7 @@
       } catch (_) {}
       window.location.href = "./login.html";
     }
+
     function terapkanSesiDariLogin() {
       const params = new URLSearchParams(window.location.search);
       let sesi = null;
@@ -1519,93 +1201,109 @@
       byId("tabKelas")?.classList.add("hidden");
       return true;
     }
-    function notifyAnalisisFrame() {
-      const frame = byId("analisisFrame");
-      if (frame && frame.contentWindow) {
-        try {
-          frame.contentWindow.postMessage({
-            type: "ANALISIS_SYNC",
-            tingkatan: getTingkatan(),
-            tp: getTP(),
-            semester: getSemester(),
-            kelas: byId("selKelasInput")?.value || byId("selKelasRekap")?.value || "",
-            mapel: byId("selMapelInput")?.value || ""
-          }, "*");
-        } catch (_) {}
+
+    function createDefaultDB() {
+      return {
+        periodes: {},
+        analisis: {},
+        lastSaved: "",
+        logoKop: { dataUrl: "", name: "logoaser.jpg", driveUrl: "", previewUrl: "", disabled: false }
+      };
+    }
+
+    function bacaDBSnapshot() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(DB_KEY) || "null");
+        if (parsed && typeof parsed === "object") {
+          return {
+            periodes: parsed.periodes && typeof parsed.periodes === "object" ? parsed.periodes : {},
+            analisis: parsed.analisis && typeof parsed.analisis === "object" ? parsed.analisis : {},
+            lastSaved: parsed.lastSaved || "",
+            logoKop: parsed.logoKop && typeof parsed.logoKop === "object"
+              ? parsed.logoKop
+              : { dataUrl: "", name: "logoaser.jpg", driveUrl: "", previewUrl: "", disabled: false }
+          };
+        }
+      } catch (_) {}
+      return createDefaultDB();
+    }
+
+    let appDB = bacaDBSnapshot();
+
+    function muatUlangSnapshotLokal() {
+      const latest = bacaDBSnapshot();
+      appDB.periodes = { ...(latest.periodes || {}), ...(appDB.periodes || {}) };
+      appDB.analisis = mergeAnalisisData(latest.analisis || {}, appDB.analisis || {});
+      if (latest.lastSaved) {
+        appDB.lastSaved = latest.lastSaved;
+      }
+      if (latest.logoKop && typeof latest.logoKop === "object") {
+        appDB.logoKop = { ...appDB.logoKop, ...latest.logoKop };
       }
     }
-    function notifyBerandaFrame() {
-      const frame = byId("berandaFrame");
-      if (frame && frame.contentWindow) {
-        try {
-          frame.contentWindow.postMessage({
-            type: "BERANDA_SYNC",
-            tingkatan: getTingkatan(),
-            tp: getTP(),
-            semester: getSemester()
-          }, "*");
-        } catch (_) {}
-      }
-      notifyAnalisisFrame();
-    }
-    function populateTahunPelajaranOptions() {
-      const currentTP = (byId("globalTP")?.value || "2026/2027").trim();
-      const parsedStart = parseInt(currentTP.split("/")[0], 10);
-      const baseYear = !Number.isNaN(parsedStart)
-        ? Math.min(2026, parsedStart)
-        : Math.min(2026, new Date().getFullYear());
-      const endYear = Math.max(new Date().getFullYear() + 8, baseYear + 10);
-      const datalist = byId("listTP");
-      if (!datalist) return;
-      datalist.innerHTML = "";
-      for (let y = baseYear; y <= endYear; y++) {
-        const opt = document.createElement("option");
-        opt.value = `${y}/${y + 1}`;
-        datalist.appendChild(opt);
-      }
-    }
-    let appDB = JSON.parse(localStorage.getItem("db_nilai_asadiyah_v4")) || {
-      periodes: {},
-      analisis: {},
-      lastSaved: "",
-      logoKop: {
-        dataUrl: "",
-        name: "logoaser.jpg",
-        driveUrl: "",
-        previewUrl: "",
-        disabled: false
-      }
-    };
-    if (!appDB.analisis || typeof appDB.analisis !== "object") {
-      appDB.analisis = {};
-    }
-    if (!appDB.logoKop || typeof appDB.logoKop !== "object") {
-      appDB.logoKop = { dataUrl: "", name: "logoaser.jpg", driveUrl: "", previewUrl: "", disabled: false };
-    }
+
     function setSyncBadge(text, isError = false) {
       const el = byId("syncBadge");
       if (!el) return;
       el.textContent = text;
       el.classList.toggle("err", Boolean(isError));
     }
+
     function getTingkatan() {
       return byId("globalTingkatan")?.value || "MA";
     }
+
     function getTP() {
       return (byId("globalTP")?.value || "2026/2027").trim();
     }
+
     function getSemester() {
       return byId("globalSemester")?.value || "GANJIL";
     }
-    function getTahunOtomatis(tp = getTP(), sem = getSemester()) {
-      const parts = tp.split("/").map(p => parseInt(p.trim(), 10)).filter(n => !Number.isNaN(n));
-      const firstYear = parts[0] || 2026;
-      const secondYear = parts[1] || (firstYear + 1);
-      return sem === "GENAP" ? secondYear : firstYear;
-    }
+
     function getPeriodeKey(tingkatan = getTingkatan(), tp = getTP(), sem = getSemester()) {
       return `${tingkatan}__${tp}__${sem}`;
     }
+
+    function sinkronkanDaftarSiswaKeGenap(ganjilPeriode, genapPeriode, kelasNama) {
+      if (!ganjilPeriode || !genapPeriode || !kelasNama) return false;
+      const gCfg = ganjilPeriode.kelasConfig?.[kelasNama];
+      if (!gCfg) return false;
+      if (!genapPeriode.kelasConfig) genapPeriode.kelasConfig = {};
+      if (!genapPeriode.kelasConfig[kelasNama]) {
+        genapPeriode.kelasConfig[kelasNama] = {
+          kkm: Number(gCfg.kkm ?? 70),
+          subjects: Array.isArray(gCfg.subjects) && gCfg.subjects.length
+            ? [...gCfg.subjects]
+            : [...(MAPEL_DEFAULT_TINGKATAN[ganjilPeriode.tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
+          students: []
+        };
+      }
+      const dCfg = genapPeriode.kelasConfig[kelasNama];
+      const gStudents = Array.isArray(gCfg.students) ? [...gCfg.students] : [];
+      const dStudents = Array.isArray(dCfg.students) ? [...dCfg.students] : [];
+      const gSet = new Set(gStudents.map(n => String(n).trim().toLowerCase()));
+      let changed = false;
+
+      if (JSON.stringify(dStudents) !== JSON.stringify(gStudents)) {
+        dCfg.students = gStudents;
+        changed = true;
+      }
+
+      if (!genapPeriode.nilai) genapPeriode.nilai = {};
+      if (genapPeriode.nilai[kelasNama] && typeof genapPeriode.nilai[kelasNama] === "object") {
+        Object.keys(genapPeriode.nilai[kelasNama]).forEach(namaSiswa => {
+          if (!gSet.has(String(namaSiswa).trim().toLowerCase())) {
+            delete genapPeriode.nilai[kelasNama][namaSiswa];
+            changed = true;
+          }
+        });
+      } else {
+        genapPeriode.nilai[kelasNama] = {};
+      }
+      return changed;
+    }
+
     function syncGanjilToGenapSameTP(tingkatan, tp, opts = {}) {
       const ganjilKey = getPeriodeKey(tingkatan, tp, "GANJIL");
       const genapKey = getPeriodeKey(tingkatan, tp, "GENAP");
@@ -1632,6 +1330,7 @@
       if (!genap.nilai) genap.nilai = {};
       if (!genap.ttdPerKelas) genap.ttdPerKelas = {};
       let changed = false;
+
       if (opts.action === "delete_kelas" && opts.kelasNama) {
         const kls = opts.kelasNama;
         if (genap.kelasOrder.includes(kls)) {
@@ -1652,6 +1351,7 @@
         }
         return changed;
       }
+
       if (opts.action === "rename_kelas" && opts.oldName && opts.newName) {
         const oldName = opts.oldName;
         const newName = opts.newName;
@@ -1680,6 +1380,7 @@
           changed = true;
         }
       }
+
       ganjil.kelasOrder.forEach(kls => {
         if (!kls) return;
         if (!genap.kelasOrder.includes(kls)) {
@@ -1701,18 +1402,15 @@
           };
           changed = true;
         } else {
-          const dCfg = genap.kelasConfig[kls];
-          const gStudents = Array.isArray(gCfg.students) ? [...gCfg.students] : [];
-          if (JSON.stringify(dCfg.students || []) !== JSON.stringify(gStudents)) {
-            dCfg.students = gStudents;
+          if (sinkronkanDaftarSiswaKeGenap(ganjil, genap, kls)) {
             changed = true;
           }
-          if (opts.syncKkm && Number(dCfg.kkm) !== Number(gCfg.kkm ?? 70)) {
-            dCfg.kkm = Number(gCfg.kkm ?? 70);
+          if (opts.syncKkm && Number(genap.kelasConfig[kls].kkm) !== Number(gCfg.kkm ?? 70)) {
+            genap.kelasConfig[kls].kkm = Number(gCfg.kkm ?? 70);
             changed = true;
           }
-          if (Array.isArray(gCfg.subjects) && gCfg.subjects.length && (!Array.isArray(dCfg.subjects) || !dCfg.subjects.length)) {
-            dCfg.subjects = [...gCfg.subjects];
+          if (Array.isArray(gCfg.subjects) && gCfg.subjects.length && (!Array.isArray(genap.kelasConfig[kls].subjects) || !genap.kelasConfig[kls].subjects.length)) {
+            genap.kelasConfig[kls].subjects = [...gCfg.subjects];
             changed = true;
           }
         }
@@ -1732,6 +1430,7 @@
       });
       return changed;
     }
+
     function ensurePeriodeData(tingkatan = getTingkatan(), tp = getTP(), sem = getSemester()) {
       const key = getPeriodeKey(tingkatan, tp, sem);
       let shouldSave = false;
@@ -1762,6 +1461,134 @@
       }
       return appDB.periodes[key];
     }
+
+    function getKelasConfig(kelas, pData = ensurePeriodeData()) {
+      if (!kelas) {
+        return {
+          kkm: 70,
+          subjects: [...(MAPEL_DEFAULT_TINGKATAN[pData.tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
+          students: []
+        };
+      }
+      if (!pData.kelasConfig) pData.kelasConfig = {};
+      if (!Object.prototype.hasOwnProperty.call(pData.kelasConfig, kelas) || !pData.kelasConfig[kelas]) {
+        pData.kelasConfig[kelas] = {
+          kkm: 70,
+          subjects: [...(MAPEL_DEFAULT_TINGKATAN[pData.tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
+          students: []
+        };
+      }
+      if (!Array.isArray(pData.kelasConfig[kelas].students)) {
+        pData.kelasConfig[kelas].students = [];
+      }
+      return pData.kelasConfig[kelas];
+    }
+
+    function getActiveKelasValue() {
+      const pData = ensurePeriodeData();
+      const kelasKeys = pData.kelasOrder || [];
+      const candidate = aktifKelasTerpilih || byId("selKelasSiswaPanel")?.value || "";
+      if (candidate && kelasKeys.includes(candidate)) return candidate;
+      return kelasKeys[0] || "";
+    }
+
+    function getActiveMapelValue() {
+      const pData = ensurePeriodeData();
+      const cfg = getKelasConfig(getActiveKelasValue(), pData);
+      const subjects = Array.isArray(cfg.subjects) ? cfg.subjects : [];
+      if (aktifMapelTerpilih && subjects.includes(aktifMapelTerpilih)) return aktifMapelTerpilih;
+      return subjects[0] || "";
+    }
+
+    function notifyInputNilaiFrame(kelasOverride = "", mapelOverride = "", statusMessage = "") {
+      const frame = byId("inputNilaiFrame");
+      if (!frame || !frame.contentWindow) return;
+      const tingkatan = getTingkatan();
+      const tp = getTP();
+      const sem = getSemester();
+      const pData = ensurePeriodeData(tingkatan, tp, sem);
+      const kelasKeys = pData.kelasOrder || [];
+      const rawKelas = kelasOverride || getActiveKelasValue();
+      const kelas = kelasKeys.includes(rawKelas) ? rawKelas : (kelasKeys[0] || "");
+      if (kelas) aktifKelasTerpilih = kelas;
+      const cfg = getKelasConfig(kelas, pData);
+      const subjects = Array.isArray(cfg.subjects) ? [...cfg.subjects] : [];
+      const rawMapel = mapelOverride || getActiveMapelValue();
+      const mapel = subjects.includes(rawMapel) ? rawMapel : (subjects[0] || "");
+      if (mapel) aktifMapelTerpilih = mapel;
+      const students = kelas ? [...(cfg.students || [])] : [];
+      const nilaiMap = {};
+      students.forEach(nama => {
+        const val = pData.nilai?.[kelas]?.[nama]?.[mapel];
+        nilaiMap[nama] = (val === undefined || val === null) ? "" : val;
+      });
+      try {
+        frame.contentWindow.postMessage({
+          type: "INPUT_NILAI_SYNC",
+          tingkatan,
+          tp,
+          semester: sem,
+          kelasList: [...kelasKeys],
+          kelas,
+          subjects,
+          mapel,
+          kkm: Number(cfg.kkm ?? 70),
+          students,
+          nilaiMap,
+          statusMessage
+        }, "*");
+      } catch (_) {}
+    }
+
+    function notifyAnalisisFrame() {
+      const frame = byId("analisisFrame");
+      if (frame && frame.contentWindow) {
+        try {
+          frame.contentWindow.postMessage({
+            type: "ANALISIS_SYNC",
+            tingkatan: getTingkatan(),
+            tp: getTP(),
+            semester: getSemester(),
+            kelas: getActiveKelasValue(),
+            mapel: getActiveMapelValue()
+          }, "*");
+        } catch (_) {}
+      }
+    }
+
+    function notifyBerandaFrame() {
+      const frame = byId("berandaFrame");
+      if (frame && frame.contentWindow) {
+        try {
+          frame.contentWindow.postMessage({
+            type: "BERANDA_SYNC",
+            tingkatan: getTingkatan(),
+            tp: getTP(),
+            semester: getSemester()
+          }, "*");
+        } catch (_) {}
+      }
+      notifyInputNilaiFrame();
+      notifyAnalisisFrame();
+    }
+
+    function populateTahunPelajaranOptions() {
+      const currentTP = (byId("globalTP")?.value || "2026/2027").trim();
+      const parsedStart = parseInt(currentTP.split("/")[0], 10);
+      const baseYear = !Number.isNaN(parsedStart)
+        ? Math.min(2026, parsedStart)
+        : Math.min(2026, new Date().getFullYear());
+      const endYear = Math.max(new Date().getFullYear() + 8, baseYear + 10);
+      const datalist = byId("listTP");
+      if (!datalist) return;
+      datalist.innerHTML = "";
+      for (let y = baseYear; y <= endYear; y++) {
+        const opt = document.createElement("option");
+        opt.value = `${y}/${y + 1}`;
+        datalist.appendChild(opt);
+      }
+    }
+
     function updateRiwayatDatalists() {
       const tingkatan = getTingkatan();
       const kelasSet = new Set();
@@ -1780,6 +1607,7 @@
         dlKelas.appendChild(opt);
       });
     }
+
     function onKetikSiswaKelas() {
       updateRiwayatDatalists();
       const textarea = byId("inputNamaSiswaBaru");
@@ -1790,6 +1618,7 @@
         sembunyikanKonfirmasiPaste();
       }
     }
+
     function updateStorageBadge() {
       const badge = byId("storageBadge");
       if (!badge) return;
@@ -1799,6 +1628,111 @@
         badge.textContent = "Tersimpan di Browser (localStorage)";
       }
     }
+
+    function hasFilledSkorAnalisis(item) {
+      if (!item || typeof item !== "object") return false;
+      const skorSiswa = item.skorSiswa;
+      if (skorSiswa && typeof skorSiswa === "object") {
+        const adaSkor = Object.values(skorSiswa).some(arr =>
+          Array.isArray(arr) && arr.some(v => v !== "" && v !== null && v !== undefined)
+        );
+        if (adaSkor) return true;
+      }
+      const remedial = item.remedial;
+      if (remedial && typeof remedial === "object") {
+        const adaRem = Object.values(remedial).some(r =>
+          r && typeof r === "object" && (
+            (r.r1 !== "" && r.r1 !== null && r.r1 !== undefined) ||
+            (r.r2 !== "" && r.r2 !== null && r.r2 !== undefined) ||
+            (r.akhir !== "" && r.akhir !== null && r.akhir !== undefined)
+          )
+        );
+        if (adaRem) return true;
+      }
+      return Boolean(item.keteranganAnalisis || item.bentukRemedi || item.namaGuru || item.namaKepsek);
+    }
+
+    function mergeAnalisisData(localMap = {}, remoteMap = {}) {
+      const merged = { ...(localMap && typeof localMap === "object" ? localMap : {}) };
+      if (!remoteMap || typeof remoteMap !== "object") return merged;
+      Object.entries(remoteMap).forEach(([k, remoteVal]) => {
+        if (!remoteVal || typeof remoteVal !== "object") return;
+        const localVal = merged[k];
+        if (!localVal || typeof localVal !== "object") {
+          merged[k] = remoteVal;
+          return;
+        }
+        const localHasData = hasFilledSkorAnalisis(localVal);
+        const remoteHasData = hasFilledSkorAnalisis(remoteVal);
+        if (localHasData && !remoteHasData) {
+          return;
+        }
+        const localTime = Date.parse(localVal.updatedAt || 0) || 0;
+        const remoteTime = Date.parse(remoteVal.updatedAt || 0) || 0;
+        if (localTime > remoteTime) {
+          return;
+        }
+        if (remoteTime >= localTime || (!localHasData && remoteHasData)) {
+          merged[k] = remoteVal;
+        }
+      });
+      return merged;
+    }
+
+    function hasFilledNilaiPeriode(pData) {
+      if (!pData || typeof pData !== "object" || !pData.nilai || typeof pData.nilai !== "object") return false;
+      return Object.values(pData.nilai).some(mapSiswa => {
+        if (!mapSiswa || typeof mapSiswa !== "object") return false;
+        return Object.values(mapSiswa).some(mapMapel => {
+          if (!mapMapel || typeof mapMapel !== "object") return false;
+          return Object.values(mapMapel).some(v => v !== "" && v !== null && v !== undefined);
+        });
+      });
+    }
+
+    function mergePeriodesData(localPeriodes = {}, remotePeriodes = {}) {
+      const merged = { ...(localPeriodes && typeof localPeriodes === "object" ? localPeriodes : {}) };
+      if (!remotePeriodes || typeof remotePeriodes !== "object") return merged;
+      Object.entries(remotePeriodes).forEach(([pKey, remoteP]) => {
+        if (!remoteP || typeof remoteP !== "object") return;
+        const localP = merged[pKey];
+        if (!localP || typeof localP !== "object") {
+          merged[pKey] = remoteP;
+          return;
+        }
+        const localHasNilai = hasFilledNilaiPeriode(localP);
+        const remoteHasNilai = hasFilledNilaiPeriode(remoteP);
+        const localKelasCount = Array.isArray(localP.kelasOrder) ? localP.kelasOrder.length : 0;
+        const remoteKelasCount = Array.isArray(remoteP.kelasOrder) ? remoteP.kelasOrder.length : 0;
+
+        if (localHasNilai && !remoteHasNilai) {
+          merged[pKey] = {
+            ...remoteP,
+            kelasOrder: Array.from(new Set([...(remoteP.kelasOrder || []), ...(localP.kelasOrder || [])])),
+            kelasConfig: { ...(remoteP.kelasConfig || {}), ...(localP.kelasConfig || {}) },
+            nilai: { ...(remoteP.nilai || {}), ...(localP.nilai || {}) },
+            ttdPerKelas: { ...(remoteP.ttdPerKelas || {}), ...(localP.ttdPerKelas || {}) }
+          };
+          return;
+        }
+
+        if (localKelasCount > 0 && remoteKelasCount === 0) {
+          merged[pKey] = localP;
+          return;
+        }
+
+        merged[pKey] = {
+          ...localP,
+          ...remoteP,
+          kelasOrder: Array.from(new Set([...(localP.kelasOrder || []), ...(remoteP.kelasOrder || [])])),
+          kelasConfig: { ...(remoteP.kelasConfig || {}), ...(localP.kelasConfig || {}) },
+          nilai: { ...(remoteP.nilai || {}), ...(localP.nilai || {}) },
+          ttdPerKelas: { ...(remoteP.ttdPerKelas || {}), ...(localP.ttdPerKelas || {}) }
+        };
+      });
+      return merged;
+    }
+
     async function pushPeriodeToCloud(periodeKey) {
       if (!APPS_SCRIPT_URL) return;
       const pData = appDB.periodes?.[periodeKey];
@@ -1825,14 +1759,17 @@
         } else {
           setSyncBadge("Gagal ke Sheet", true);
         }
-      } catch (err) {
+      } catch (_) {
         setSyncBadge("Offline / Cek Koneksi", true);
       }
     }
+
     async function sinkronkanSekarang() {
       if (!APPS_SCRIPT_URL) return;
       setSyncBadge("Menyinkronkan...");
       try {
+        muatUlangSnapshotLokal();
+
         const res = await fetch(`${APPS_SCRIPT_URL}?action=sync_all`, { cache: "no-store" });
         const json = await res.json();
         if (!json || !json.ok || !json.data) {
@@ -1844,9 +1781,9 @@
         const hasRemoteData = Object.keys(remotePeriodes).length > 0;
         const hasLocalData = Object.values(appDB.periodes || {}).some(p => (p.kelasOrder || []).length > 0);
         if (hasRemoteData) {
-          appDB.periodes = { ...appDB.periodes, ...remotePeriodes };
+          appDB.periodes = mergePeriodesData(appDB.periodes, remotePeriodes);
           if (remote.analisis && typeof remote.analisis === "object") {
-            appDB.analisis = { ...(appDB.analisis || {}), ...remote.analisis };
+            appDB.analisis = mergeAnalisisData(appDB.analisis, remote.analisis);
           }
           if (remote.onlineLog && typeof remote.onlineLog === "object") {
             try {
@@ -1854,7 +1791,9 @@
               localStorage.setItem("log_mapel_online_asadiyah_v1", JSON.stringify({ ...currLog, ...remote.onlineLog }));
             } catch (_) {}
           }
-          if (remote.lastSaved) appDB.lastSaved = remote.lastSaved;
+          if (!appDB.lastSaved && remote.lastSaved) {
+            appDB.lastSaved = remote.lastSaved;
+          }
           if (Array.isArray(remote.media)) {
             const logoItem = remote.media.find(m => m.kategori === "LOGO_KOP");
             if (logoItem && !appDB.logoKop?.disabled) {
@@ -1867,10 +1806,9 @@
               };
             }
           }
-          localStorage.setItem("db_nilai_asadiyah_v4", JSON.stringify(appDB));
+          localStorage.setItem(DB_KEY, JSON.stringify(appDB));
           updateStorageBadge();
           refreshAllViews();
-          notifyBerandaFrame();
           setSyncBadge(`Sheet Sinkron • ${appDB.lastSaved || "OK"}`, false);
         } else if (hasLocalData) {
           const pushRes = await fetch(APPS_SCRIPT_URL, {
@@ -1895,19 +1833,19 @@
         } else {
           setSyncBadge("Sheet Siap (Kosong)", false);
         }
-      } catch (err) {
+      } catch (_) {
         setSyncBadge("Gagal terhubung ke Sheet", true);
       }
     }
+
     function saveAppDB(updateTime = true, syncCloud = true, targetPeriodeKey = null) {
       if (updateTime) {
         const now = new Date();
         appDB.lastSaved = now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
       }
-      localStorage.setItem("db_nilai_asadiyah_v4", JSON.stringify(appDB));
+      localStorage.setItem(DB_KEY, JSON.stringify(appDB));
       updateStorageBadge();
       updateRiwayatDatalists();
-      notifyBerandaFrame();
       if (syncCloud && APPS_SCRIPT_URL) {
         const pKey = targetPeriodeKey || getPeriodeKey();
         pushPeriodeToCloud(pKey).then(async () => {
@@ -1920,83 +1858,22 @@
         });
       }
     }
-    function getLogoSource() {
-      const logo = appDB.logoKop || {};
-      if (logo.disabled) return "";
-      return logo.dataUrl || logo.previewUrl || DEFAULT_LOGO_KOP_SRC;
-    }
-    function renderLogoKop() {
-      const box = byId("kopLogoBox");
-      const img = byId("kopLogoImg");
-      const statusEl = byId("statusLogoKop");
-      const src = getLogoSource();
-      const namaFile = appDB.logoKop?.name || (src === DEFAULT_LOGO_KOP_SRC ? "logoaser.jpg" : "");
-      if (!box || !img) return;
-      if (src) {
-        img.onerror = function() {
-          if (img.getAttribute("src") !== DEFAULT_LOGO_KOP_SRC && !appDB.logoKop?.disabled) {
-            img.src = DEFAULT_LOGO_KOP_SRC;
-          } else {
-            box.classList.add("hidden");
-          }
-        };
-        img.src = src;
-        box.classList.remove("hidden");
-        if (statusEl) {
-          statusEl.textContent = `Logo aktif di sudut kiri atas${namaFile ? ` (${namaFile})` : ""}.`;
-        }
-      } else {
-        img.removeAttribute("src");
-        box.classList.add("hidden");
-        if (statusEl) {
-          statusEl.textContent = "";
-        }
-      }
-    }
-    function getKelasConfig(kelas, pData = ensurePeriodeData()) {
-      if (!kelas) {
-        return {
-          kkm: 70,
-          subjects: [...(MAPEL_DEFAULT_TINGKATAN[pData.tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
-          students: []
-        };
-      }
-      if (!pData.kelasConfig) pData.kelasConfig = {};
-      if (!Object.prototype.hasOwnProperty.call(pData.kelasConfig, kelas) || !pData.kelasConfig[kelas]) {
-        pData.kelasConfig[kelas] = {
-          kkm: 70,
-          subjects: [...(MAPEL_DEFAULT_TINGKATAN[pData.tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
-          students: []
-        };
-      }
-      if (!Array.isArray(pData.kelasConfig[kelas].students)) {
-        pData.kelasConfig[kelas].students = [];
-      }
-      return pData.kelasConfig[kelas];
-    }
-    function getStatus(val, kkm) {
-      if (val === "" || val === null || val === undefined) return "ABSEN";
-      const num = Number(val);
-      if (Number.isNaN(num)) return "ABSEN";
-      return num >= Number(kkm) ? "LULUS" : "REMEDI";
-    }
+
     function switchPage(page) {
+      muatUlangSnapshotLokal();
       const pages = {
         beranda: "pageBeranda",
         kelas: "pageKelas",
         input: "pageInput",
-        analisis: "pageAnalisis",
-        rekap: "pageRekap",
-        download: "pageDownload"
+        analisis: "pageAnalisis"
       };
       const tabs = {
         beranda: "tabBeranda",
         kelas: "tabKelas",
         input: "tabInput",
-        analisis: "tabAnalisis",
-        rekap: "tabRekap",
-        download: "tabDownload"
+        analisis: "tabAnalisis"
       };
+      if (!pages[page]) page = "beranda";
       Object.keys(pages).forEach(key => {
         byId(pages[key])?.classList.toggle("hidden", key !== page);
         byId(tabs[key])?.classList.toggle("active", key === page);
@@ -2013,27 +1890,19 @@
         renderKelasManager();
         renderSiswaManager();
       } else if (page === "input") {
-        populateMapelSelect();
-        renderInputTable();
-      } else if (page === "rekap") {
-        renderLogoKop();
-        loadTTDFieldsForKelasRekap();
-        renderRekapTable();
-      } else if (page === "download") {
-        updateDownloadSummary();
+        notifyInputNilaiFrame(getActiveKelasValue(), getActiveMapelValue());
       }
     }
-    function cetakDariRekap() {
-      switchPage("rekap");
-      setTimeout(() => window.print(), 60);
-    }
+
     function populateKelasSelects(preferredKelas = "") {
       const pData = ensurePeriodeData();
       const kelasKeys = pData.kelasOrder || [];
-      ["selKelasInput", "selKelasRekap", "selKelasSiswaPanel", "selKelasDownload"].forEach(id => {
-        const sel = byId(id);
-        if (!sel) return;
-        const target = preferredKelas || sel.value;
+      const resolved = preferredKelas && kelasKeys.includes(preferredKelas)
+        ? preferredKelas
+        : (aktifKelasTerpilih && kelasKeys.includes(aktifKelasTerpilih) ? aktifKelasTerpilih : "");
+      const sel = byId("selKelasSiswaPanel");
+      if (sel) {
+        const target = resolved || sel.value;
         sel.innerHTML = "";
         if (!kelasKeys.length) {
           const opt = document.createElement("option");
@@ -2041,26 +1910,37 @@
           opt.textContent = "-- Belum ada kelas --";
           sel.appendChild(opt);
           sel.value = "";
-          return;
+        } else {
+          kelasKeys.forEach(kls => {
+            const opt = document.createElement("option");
+            opt.value = kls;
+            opt.textContent = kls;
+            sel.appendChild(opt);
+          });
+          sel.value = kelasKeys.includes(target) ? target : kelasKeys[0];
         }
-        kelasKeys.forEach(kls => {
-          const opt = document.createElement("option");
-          opt.value = kls;
-          opt.textContent = kls;
-          sel.appendChild(opt);
-        });
-        sel.value = kelasKeys.includes(target) ? target : kelasKeys[0];
-      });
+      }
+      if (kelasKeys.length) {
+        const finalKelas = resolved || byId("selKelasSiswaPanel")?.value || kelasKeys[0];
+        if (kelasKeys.includes(finalKelas)) {
+          aktifKelasTerpilih = finalKelas;
+        }
+      } else {
+        aktifKelasTerpilih = "";
+      }
     }
+
     function syncSelectedKelasAcrossViews(kelas) {
       if (!kelas) return;
-      ["selKelasInput", "selKelasRekap", "selKelasSiswaPanel", "selKelasDownload"].forEach(id => {
-        const el = byId(id);
-        if (el && Array.from(el.options).some(o => o.value === kelas)) {
-          el.value = kelas;
-        }
-      });
+      const pData = ensurePeriodeData();
+      if (!(pData.kelasOrder || []).includes(kelas)) return;
+      aktifKelasTerpilih = kelas;
+      const el = byId("selKelasSiswaPanel");
+      if (el && Array.from(el.options).some(o => o.value === kelas)) {
+        el.value = kelas;
+      }
     }
+
     function onTingkatanChange() {
       const tingkatan = getTingkatan();
       const tbSekolah = byId("toolbarSekolah");
@@ -2069,6 +1949,7 @@
       if (sideSekolah) sideSekolah.textContent = NAMA_TINGKATAN[tingkatan];
       onPeriodeChange();
     }
+
     function onPeriodeChange() {
       halamanSiswaAktif = 1;
       populateTahunPelajaranOptions();
@@ -2077,28 +1958,19 @@
       const sem = getSemester();
       ensurePeriodeData(tingkatan, tp, sem);
       updateRiwayatDatalists();
-      populateKelasSelects();
-      populateMapelSelect();
-      const kelas = byId("selKelasInput")?.value || "";
-      const cfg = getKelasConfig(kelas);
+      populateKelasSelects(aktifKelasTerpilih);
+      const kelas = getActiveKelasValue();
       const infoPeriode = byId("infoPeriodeAktif");
       if (infoPeriode) infoPeriode.textContent = `${tingkatan} | ${tp} — ${sem}`;
-      const inputKKM = byId("inputKKM");
-      if (inputKKM) inputKKM.value = cfg.kkm;
       sembunyikanKonfirmasiPaste();
       const feedback = byId("pesanPasteSiswa");
       if (feedback) feedback.textContent = "";
       notifyBerandaFrame();
-      renderLogoKop();
-      renderInputTable();
+      notifyInputNilaiFrame(kelas, aktifMapelTerpilih);
       renderKelasManager();
       renderSiswaManager();
-      loadTTDFieldsForKelasRekap();
-      updateDownloadSummary();
-      if (!byId("pageRekap")?.classList.contains("hidden")) {
-        renderRekapTable();
-      }
     }
+
     function refreshAllViews() {
       const tingkatan = getTingkatan();
       const tbSekolah = byId("toolbarSekolah");
@@ -2108,55 +1980,37 @@
       populateTahunPelajaranOptions();
       ensurePeriodeData();
       updateRiwayatDatalists();
-      populateKelasSelects();
-      populateMapelSelect();
-      const kelas = byId("selKelasInput")?.value || "";
-      const cfg = getKelasConfig(kelas);
+      populateKelasSelects(aktifKelasTerpilih);
+      const kelas = getActiveKelasValue();
       const infoPeriode = byId("infoPeriodeAktif");
       if (infoPeriode) infoPeriode.textContent = `${tingkatan} | ${getTP()} — ${getSemester()}`;
       const labelSiswaKelas = byId("labelSiswaKelas");
       if (labelSiswaKelas) labelSiswaKelas.textContent = kelas || "-";
-      const inputKKM = byId("inputKKM");
-      if (inputKKM) inputKKM.value = cfg.kkm;
       notifyBerandaFrame();
-      renderLogoKop();
+      notifyInputNilaiFrame(kelas, aktifMapelTerpilih);
       renderKelasManager();
       renderSiswaManager();
-      renderInputTable();
-      loadTTDFieldsForKelasRekap();
-      updateDownloadSummary();
-      if (!byId("pageRekap")?.classList.contains("hidden")) {
-        renderRekapTable();
-      }
     }
-    function onKelasInputChange() {
-      const kelas = byId("selKelasInput")?.value || "";
-      const cfg = getKelasConfig(kelas);
-      const inputKKM = byId("inputKKM");
-      if (inputKKM) inputKKM.value = cfg.kkm;
+
+    function onKelasInputChange(kelasLangsung = "") {
+      const kelas = kelasLangsung || aktifKelasTerpilih || "";
       if (kelas) syncSelectedKelasAcrossViews(kelas);
+      const kelasAktif = getActiveKelasValue();
       halamanSiswaAktif = 1;
       const labelSiswaKelas = byId("labelSiswaKelas");
-      if (labelSiswaKelas) labelSiswaKelas.textContent = kelas || "-";
-      const pesanSimpan = byId("pesanSimpan");
-      if (pesanSimpan) pesanSimpan.textContent = "";
+      if (labelSiswaKelas) labelSiswaKelas.textContent = kelasAktif || "-";
       updateRiwayatDatalists();
-      populateMapelSelect();
       renderKelasManager();
-      renderInputTable();
       renderSiswaManager();
-      updateDownloadSummary();
+      notifyInputNilaiFrame(kelasAktif, aktifMapelTerpilih);
       notifyAnalisisFrame();
     }
+
     function onKelasSiswaPanelChange() {
       const kelasSiswa = byId("selKelasSiswaPanel")?.value || "";
       if (kelasSiswa) {
         syncSelectedKelasAcrossViews(kelasSiswa);
-        const cfg = getKelasConfig(kelasSiswa);
-        const inputKKM = byId("inputKKM");
-        if (inputKKM) inputKKM.value = cfg.kkm;
-        populateMapelSelect();
-        renderInputTable();
+        notifyInputNilaiFrame(kelasSiswa, aktifMapelTerpilih);
       }
       halamanSiswaAktif = 1;
       const labelSiswaKelas = byId("labelSiswaKelas");
@@ -2173,18 +2027,16 @@
       updateRiwayatDatalists();
       renderKelasManager();
       renderSiswaManager();
-      if (!byId("pageRekap")?.classList.contains("hidden")) {
-        renderRekapTable();
-      }
-      updateDownloadSummary();
       notifyAnalisisFrame();
     }
+
     function pilihKelasDariChips(kls) {
       const sel = byId("selKelasSiswaPanel");
       if (!sel) return;
       sel.value = kls;
       onKelasSiswaPanelChange();
     }
+
     function geserHalamanSiswa(delta) {
       const kelas = byId("selKelasSiswaPanel")?.value || "";
       const list = kelas ? (getKelasConfig(kelas).students || []) : [];
@@ -2192,175 +2044,21 @@
       halamanSiswaAktif = Math.min(totalPages, Math.max(1, halamanSiswaAktif + delta));
       renderSiswaManager();
     }
-    function onKelasRekapChange() {
-      const kelasRekap = byId("selKelasRekap")?.value || "";
-      if (kelasRekap) {
-        syncSelectedKelasAcrossViews(kelasRekap);
-        renderInputTable();
-        renderSiswaManager();
-        renderKelasManager();
-      }
-      loadTTDFieldsForKelasRekap();
-      renderRekapTable();
-      updateDownloadSummary();
-      notifyAnalisisFrame();
-    }
-    function onKelasDownloadChange() {
-      const kelasDl = byId("selKelasDownload")?.value || "";
-      if (kelasDl) {
-        syncSelectedKelasAcrossViews(kelasDl);
-        renderInputTable();
-        renderSiswaManager();
-        renderKelasManager();
-      }
-      updateDownloadSummary();
-      notifyAnalisisFrame();
-    }
-    function loadTTDFieldsForKelasRekap() {
-      const kelasRekap = byId("selKelasRekap")?.value || "";
-      const pData = ensurePeriodeData();
-      const elTgl = byId("inputTanggalBulan");
-      const elWali = byId("inputNamaWaliKelas");
-      const elKepmad = byId("inputNamaKepalaMadrasah");
-      if (!kelasRekap) {
-        if (elTgl) elTgl.value = "";
-        if (elWali) elWali.value = "";
-        if (elKepmad) elKepmad.value = "";
-        updateTTDPreview();
-        return;
-      }
-      if (!pData.ttdPerKelas[kelasRekap]) {
-        pData.ttdPerKelas[kelasRekap] = { tanggalBulan: "", waliKelas: "", kepalaMadrasah: "" };
-      }
-      const ttd = pData.ttdPerKelas[kelasRekap];
-      if (elTgl) elTgl.value = ttd.tanggalBulan || "";
-      if (elWali) elWali.value = ttd.waliKelas || "";
-      if (elKepmad) elKepmad.value = ttd.kepalaMadrasah || "";
-      updateTTDPreview();
-    }
-    function onTTDInputChange() {
-      const kelasRekap = byId("selKelasRekap")?.value || "";
-      const pData = ensurePeriodeData();
-      if (!kelasRekap) {
-        updateTTDPreview();
-        return;
-      }
-      const prev = pData.ttdPerKelas[kelasRekap] || {};
-      pData.ttdPerKelas[kelasRekap] = {
-        tanggalBulan: byId("inputTanggalBulan")?.value ?? (prev.tanggalBulan || ""),
-        waliKelas: byId("inputNamaWaliKelas")?.value || "",
-        kepalaMadrasah: byId("inputNamaKepalaMadrasah")?.value || ""
-      };
-      saveAppDB();
-      updateTTDPreview();
-    }
-    function updateTTDPreview() {
-      const tp = getTP();
-      const sem = getSemester();
-      const tahunOtomatis = getTahunOtomatis(tp, sem);
-      const tglBulan = (byId("inputTanggalBulan")?.value || "").trim();
-      const wali = (byId("inputNamaWaliKelas")?.value || "").trim();
-      const kepmad = (byId("inputNamaKepalaMadrasah")?.value || "").trim();
-      const elTahun = byId("previewTahunOtomatis");
-      const elTempatTgl = byId("ttdTempatTanggal");
-      const elTtdWali = byId("ttdCetakWaliKelas") || byId("ttdNamaWaliKelas");
-      const elTtdKepmad = byId("ttdCetakKepalaMadrasah") || byId("ttdNamaKepalaMadrasah");
-      if (elTahun) elTahun.value = tahunOtomatis;
-      if (elTempatTgl) {
-        const bagTanggal = tglBulan || "............";
-        elTempatTgl.textContent = `Ereng-Ereng, ${bagTanggal} ${tahunOtomatis}`;
-      }
-      if (elTtdWali) elTtdWali.textContent = wali || "(........................................)";
-      if (elTtdKepmad) elTtdKepmad.textContent = kepmad || "(........................................)";
-    }
-    function onKKMChange() {
-      const tingkatan = getTingkatan();
-      const tp = getTP();
-      const sem = getSemester();
-      const kelas = byId("selKelasInput")?.value || "";
-      if (!kelas) return;
-      const kkm = Number(byId("inputKKM")?.value || 70);
-      const pData = ensurePeriodeData(tingkatan, tp, sem);
-      const cfg = getKelasConfig(kelas, pData);
-      cfg.kkm = kkm;
-      if (sem === "GANJIL") {
-        syncGanjilToGenapSameTP(tingkatan, tp, { syncKkm: true });
-      }
-      saveAppDB();
-      renderKelasManager();
-      renderInputTable();
-      updateDownloadSummary();
-    }
-    function populateMapelSelect() {
-      const kelas = byId("selKelasInput")?.value || "";
-      const selMapel = byId("selMapelInput");
-      if (!selMapel) return;
-      const currentMapel = selMapel.value;
-      const cfg = getKelasConfig(kelas);
-      const subjects = cfg.subjects || [];
-      selMapel.innerHTML = "";
-      subjects.forEach(m => {
-        const opt = document.createElement("option");
-        opt.value = m;
-        opt.textContent = m;
-        selMapel.appendChild(opt);
-      });
-      if (subjects.includes(currentMapel)) {
-        selMapel.value = currentMapel;
-      }
-    }
-    function renderInputTable() {
-      const kelas = byId("selKelasInput")?.value || "";
-      const mapel = byId("selMapelInput")?.value || "";
-      const pData = ensurePeriodeData();
-      const cfg = getKelasConfig(kelas, pData);
-      const kkm = Number(cfg.kkm || 70);
-      const siswaList = kelas ? [...(cfg.students || [])] : [];
-      const tbody = byId("tbodyInput");
-      if (!tbody) return;
-      tbody.innerHTML = "";
+
+    function terapkanSimpanNilaiDariFrame(payload) {
+      const tingkatan = payload.tingkatan || getTingkatan();
+      const tp = payload.tp || getTP();
+      const sem = payload.semester || getSemester();
+      const kelas = payload.kelas || getActiveKelasValue() || "";
+      const mapel = payload.mapel || getActiveMapelValue() || "";
+      if (mapel) aktifMapelTerpilih = mapel;
+      const kkm = Number(payload.kkm ?? 70);
+      const entries = Array.isArray(payload.entries) ? payload.entries : [];
       if (!kelas) {
-        tbody.innerHTML = `<tr><td colspan="4" style="padding:14px;color:#64748b;">Belum ada kelas pada periode ${pData.tp} — ${pData.semester}.</td></tr>`;
+        notifyInputNilaiFrame(kelas, mapel, "Belum ada kelas terpilih pada periode ini.");
         return;
       }
-      if (!siswaList.length) {
-        tbody.innerHTML = `<tr><td colspan="4" style="padding:14px;color:#64748b;">Belum ada siswa di kelas ${kelas} pada periode ${pData.tp} — ${pData.semester}.</td></tr>`;
-        return;
-      }
-      siswaList.forEach((nama, idx) => {
-        const val = pData.nilai?.[kelas]?.[nama]?.[mapel] ?? "";
-        const status = getStatus(val, kkm);
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td>${idx + 1}</td>
-          <td class="nama">${nama}</td>
-          <td>
-            <input type="number" class="nilai-input" min="0" max="100" value="${val}"
-              oninput="updateRowStatus(this, ${kkm})" />
-          </td>
-          <td><span class="badge ${status}">${status}</span></td>
-        `;
-        tbody.appendChild(tr);
-      });
-    }
-    function updateRowStatus(inputEl, kkm) {
-      const badge = inputEl.closest("tr")?.querySelector(".badge");
-      if (!badge) return;
-      const status = getStatus(inputEl.value, kkm);
-      badge.className = `badge ${status}`;
-      badge.textContent = status;
-    }
-    function simpanNilaiLokal() {
-      const tingkatan = getTingkatan();
-      const tp = getTP();
-      const sem = getSemester();
-      const kelas = byId("selKelasInput")?.value || "";
-      if (!kelas) {
-        alert("Belum ada kelas terpilih pada periode ini.");
-        return;
-      }
-      const mapel = byId("selMapelInput")?.value || "";
-      const kkm = Number(byId("inputKKM")?.value || 70);
+      syncSelectedKelasAcrossViews(kelas);
       const pData = ensurePeriodeData(tingkatan, tp, sem);
       const cfg = getKelasConfig(kelas, pData);
       cfg.kkm = kkm;
@@ -2368,51 +2066,29 @@
         syncGanjilToGenapSameTP(tingkatan, tp, { syncKkm: true });
       }
       const siswaList = cfg.students || [];
-      const rows = document.querySelectorAll("#tbodyInput tr");
       if (!pData.nilai[kelas]) pData.nilai[kelas] = {};
       let terisi = 0;
-      rows.forEach((tr, idx) => {
-        const nama = siswaList[idx];
-        const inp = tr.querySelector("input.nilai-input");
-        if (!nama || !inp) return;
-        const rawVal = inp.value;
+      entries.forEach((item, idx) => {
+        const nama = item && typeof item.nama === "string" && item.nama ? item.nama : siswaList[idx];
+        if (!nama) return;
+        const rawVal = item ? item.nilai : "";
         if (!pData.nilai[kelas][nama]) pData.nilai[kelas][nama] = {};
-        if (rawVal === "") {
+        if (rawVal === "" || rawVal === null || rawVal === undefined) {
           pData.nilai[kelas][nama][mapel] = "";
         } else {
-          pData.nilai[kelas][nama][mapel] = Number(rawVal);
-          terisi++;
+          const numVal = Number(rawVal);
+          pData.nilai[kelas][nama][mapel] = Number.isNaN(numVal) ? "" : numVal;
+          if (!Number.isNaN(numVal)) terisi++;
         }
       });
       saveAppDB(true);
-      updateDownloadSummary();
-      const msg = byId("pesanSimpan");
-      if (msg) {
-        msg.textContent = `Tersimpan di browser & disinkronkan: ${terisi} nilai "${mapel}" (${tingkatan} ${kelas} | ${tp} — ${sem}) pada pukul ${appDB.lastSaved}.`;
-      }
+      notifyInputNilaiFrame(
+        kelas,
+        mapel,
+        `Tersimpan di browser & disinkronkan: ${terisi} nilai "${mapel}" (${tingkatan} ${kelas} | ${tp} — ${sem}) pada pukul ${appDB.lastSaved}.`
+      );
     }
-    function kosongkanNilaiMapel() {
-      const tingkatan = getTingkatan();
-      const tp = getTP();
-      const sem = getSemester();
-      const kelas = byId("selKelasInput")?.value || "";
-      if (!kelas) return;
-      const mapel = byId("selMapelInput")?.value || "";
-      const pData = ensurePeriodeData(tingkatan, tp, sem);
-      const cfg = getKelasConfig(kelas, pData);
-      (cfg.students || []).forEach(nama => {
-        if (pData.nilai?.[kelas]?.[nama]) {
-          pData.nilai[kelas][nama][mapel] = "";
-        }
-      });
-      saveAppDB(true);
-      renderInputTable();
-      updateDownloadSummary();
-      const msg = byId("pesanSimpan");
-      if (msg) {
-        msg.textContent = `Nilai mapel "${mapel}" (${tingkatan} ${kelas} | ${tp} — ${sem}) dikosongkan dan disimpan.`;
-      }
-    }
+
     function renderKelasManager() {
       const pData = ensurePeriodeData();
       const kelasAktifSiswa = byId("selKelasSiswaPanel")?.value || "";
@@ -2441,6 +2117,7 @@
         box.appendChild(chip);
       });
     }
+
     function tambahKelasPeriode() {
       const inputNama = byId("inputNamaKelasBaru");
       const inputKKM = byId("inputKKMKelasBaru");
@@ -2469,6 +2146,7 @@
       populateKelasSelects(namaKelas);
       onKelasSiswaPanelChange();
     }
+
     function editKelasPeriode(index) {
       const tingkatan = getTingkatan();
       const tp = getTP();
@@ -2518,10 +2196,12 @@
           syncGanjilToGenapSameTP(tingkatan, tp, { syncKkm: true });
         }
       }
+      if (aktifKelasTerpilih === oldName) aktifKelasTerpilih = newName;
       saveAppDB(true);
       populateKelasSelects(newName);
       onKelasSiswaPanelChange();
     }
+
     function hapusKelasPeriode(index) {
       const tingkatan = getTingkatan();
       const tp = getTP();
@@ -2534,6 +2214,7 @@
       delete pData.kelasConfig[dihapus];
       delete pData.nilai[dihapus];
       delete pData.ttdPerKelas[dihapus];
+      if (aktifKelasTerpilih === dihapus) aktifKelasTerpilih = "";
       if (sem === "GANJIL") {
         syncGanjilToGenapSameTP(tingkatan, tp, { action: "delete_kelas", kelasNama: dihapus });
       }
@@ -2541,6 +2222,7 @@
       populateKelasSelects();
       onKelasSiswaPanelChange();
     }
+
     function renderSiswaManager() {
       const kelas = byId("selKelasSiswaPanel")?.value || "";
       const box = byId("daftarSiswaChips");
@@ -2565,11 +2247,9 @@
       const totalPages = Math.max(1, Math.ceil(list.length / SISWA_PER_HALAMAN));
       if (halamanSiswaAktif > totalPages) halamanSiswaAktif = totalPages;
       if (halamanSiswaAktif < 1) halamanSiswaAktif = 1;
-
       const startIdx = (halamanSiswaAktif - 1) * SISWA_PER_HALAMAN;
       const endIdx = Math.min(list.length, startIdx + SISWA_PER_HALAMAN);
       const itemsSlice = list.slice(startIdx, endIdx);
-
       if (infoBar) {
         infoBar.textContent = list.length > SISWA_PER_HALAMAN
           ? `Daftar Siswa ${kelas} (${startIdx + 1}–${endIdx} dari ${list.length})`
@@ -2579,7 +2259,6 @@
       if (btnPrev) btnPrev.disabled = halamanSiswaAktif <= 1;
       if (btnNext) btnNext.disabled = halamanSiswaAktif >= totalPages;
       if (infoPage) infoPage.textContent = `${halamanSiswaAktif}/${totalPages}`;
-
       if (!itemsSlice.length) {
         box.innerHTML = `<div style="font-size:12px;color:#64748b;">Belum ada siswa untuk kelas ${kelas}.</div>`;
         return;
@@ -2598,6 +2277,7 @@
         box.appendChild(chip);
       });
     }
+
     function hapusSemuaSiswaKelasIni() {
       const tingkatan = getTingkatan();
       const tp = getTP();
@@ -2618,20 +2298,18 @@
       saveAppDB(true);
       renderKelasManager();
       renderSiswaManager();
-      renderInputTable();
-      if (!byId("pageRekap")?.classList.contains("hidden")) {
-        renderRekapTable();
-      }
-      updateDownloadSummary();
+      notifyInputNilaiFrame(kelas, aktifMapelTerpilih);
       const feedback = byId("pesanPasteSiswa");
       if (feedback) feedback.textContent = `Semua siswa pada kelas ${kelas} (${tp} — ${sem}) telah dikosongkan.`;
     }
+
     function parseDaftarNamaSiswa(rawText) {
       return String(rawText || "")
         .split(/\r?\n/)
         .map(line => line.replace(/\s+/g, " ").trim())
         .filter(Boolean);
     }
+
     function tampilkanKonfirmasiPaste(jumlah) {
       const kelas = byId("selKelasSiswaPanel")?.value || "-";
       const tp = getTP();
@@ -2642,10 +2320,12 @@
       teks.textContent = `${jumlah} nama siap disimpan ke kelas ${kelas} (${tp} — ${sem}).`;
       box.classList.remove("hidden");
     }
+
     function sembunyikanKonfirmasiPaste() {
       const box = byId("konfirmasiPasteBox");
       if (box) box.classList.add("hidden");
     }
+
     function batalPasteSiswa() {
       const textarea = byId("inputNamaSiswaBaru");
       if (textarea) textarea.value = "";
@@ -2653,6 +2333,7 @@
       const feedback = byId("pesanPasteSiswa");
       if (feedback) feedback.textContent = "Daftar tempelan dibatalkan.";
     }
+
     function simpanDaftarSiswaKeKelas(rawText) {
       const tingkatan = getTingkatan();
       const tp = getTP();
@@ -2689,11 +2370,7 @@
         saveAppDB(true);
         renderKelasManager();
         renderSiswaManager();
-        renderInputTable();
-        updateDownloadSummary();
-        if (!byId("pageRekap")?.classList.contains("hidden")) {
-          renderRekapTable();
-        }
+        notifyInputNilaiFrame(kelas, aktifMapelTerpilih);
       }
       const textarea = byId("inputNamaSiswaBaru");
       if (textarea) textarea.value = "";
@@ -2708,6 +2385,7 @@
         }
       }
     }
+
     function onPasteSiswaExcel(event) {
       const clipboardData = event.clipboardData || window.clipboardData;
       if (!clipboardData) return;
@@ -2724,10 +2402,12 @@
         tampilkanKonfirmasiPaste(jumlah);
       }
     }
+
     function konfirmasiSimpanPasteSiswa() {
       const textarea = byId("inputNamaSiswaBaru");
       simpanDaftarSiswaKeKelas(textarea?.value || "");
     }
+
     function tambahSiswa() {
       const textarea = byId("inputNamaSiswaBaru");
       if (!textarea) return;
@@ -2740,6 +2420,7 @@
       }
       simpanDaftarSiswaKeKelas(textarea.value);
     }
+
     function editSiswa(index) {
       const tingkatan = getTingkatan();
       const tp = getTP();
@@ -2769,12 +2450,9 @@
       }
       saveAppDB(true);
       renderSiswaManager();
-      renderInputTable();
-      if (!byId("pageRekap")?.classList.contains("hidden")) {
-        renderRekapTable();
-      }
-      updateDownloadSummary();
+      notifyInputNilaiFrame(kelas, aktifMapelTerpilih);
     }
+
     function hapusSiswa(index) {
       const tingkatan = getTingkatan();
       const tp = getTP();
@@ -2796,9 +2474,9 @@
       saveAppDB(true);
       renderKelasManager();
       renderSiswaManager();
-      renderInputTable();
-      updateDownloadSummary();
+      notifyInputNilaiFrame(kelas, aktifMapelTerpilih);
     }
+
     function salinSiswaDariPeriodeLain() {
       const kelas = byId("selKelasSiswaPanel")?.value || "";
       if (!kelas) {
@@ -2843,318 +2521,18 @@
       saveAppDB(true);
       renderKelasManager();
       renderSiswaManager();
-      renderInputTable();
-      updateDownloadSummary();
-      if (!byId("pageRekap")?.classList.contains("hidden")) {
-        renderRekapTable();
-      }
+      notifyInputNilaiFrame(kelas, aktifMapelTerpilih);
       const feedback = byId("pesanPasteSiswa");
       if (feedback) {
         feedback.textContent = `${ditambah} siswa disalin ke kelas ${kelas} (${getTP()} — ${getSemester()}) dari ${sumber.label}.`;
       }
     }
-    function renderRekapTable() {
-      const tingkatan = getTingkatan();
-      const tp = getTP();
-      const sem = getSemester();
-      const kelas = byId("selKelasRekap")?.value || "";
-      const pData = ensurePeriodeData(tingkatan, tp, sem);
-      const cfg = getKelasConfig(kelas, pData);
-      const kkm = Number(cfg.kkm || 70);
-      const mapels = cfg.subjects || [];
-      const siswaList = kelas ? [...(cfg.students || [])] : [];
-      renderLogoKop();
-      const kopJudul = byId("kopJudul");
-      if (kopJudul) kopJudul.textContent = `DAFTAR NILAI SEMESTER ${sem}`;
-      const kopSekolah = byId("kopSekolah");
-      if (kopSekolah) kopSekolah.textContent = NAMA_TINGKATAN[tingkatan];
-      const metaTingkatan = byId("metaTingkatan");
-      if (metaTingkatan) metaTingkatan.textContent = tingkatan;
-      const metaKelas = byId("metaKelas");
-      if (metaKelas) metaKelas.textContent = kelas || "-";
-      const metaSemester = byId("metaSemester");
-      if (metaSemester) metaSemester.textContent = sem;
-      const metaTP = byId("metaTP");
-      if (metaTP) metaTP.textContent = tp;
-      const metaKKM = byId("metaKKM");
-      if (metaKKM) metaKKM.textContent = kkm;
-      updateTTDPreview();
-      const thead = byId("theadRekap");
-      if (thead) {
-        let headHtml = `<tr><th class="no-col">NO</th><th class="nama">NAMA</th>`;
-        mapels.forEach(m => { headHtml += `<th class="mapel-col">${m}</th>`; });
-        headHtml += `<th class="total-col">TOTAL</th><th class="rank-col">RANKING</th></tr>`;
-        thead.innerHTML = headHtml;
-      }
-      const tbody = byId("tbodyRekap");
-      if (!tbody) return;
-      tbody.innerHTML = "";
-      if (!kelas || !siswaList.length) {
-        tbody.innerHTML = `<tr><td colspan="${mapels.length + 4}" style="padding:14px;color:#64748b;">Belum ada data kelas/siswa pada periode ${tp} — ${sem}.</td></tr>`;
-        return;
-      }
-      const computed = siswaList.map((nama, idx) => {
-        let total = 0;
-        const nilaiList = mapels.map(m => {
-          const v = pData.nilai?.[kelas]?.[nama]?.[m] ?? "";
-          if (v !== "" && !Number.isNaN(Number(v))) total += Number(v);
-          return v === "" ? "-" : v;
-        });
-        return { no: idx + 1, nama, total, nilaiList };
-      });
-      const sortedTotals = [...computed].map(x => x.total).sort((a, b) => b - a);
-      computed.forEach(item => {
-        const rank = sortedTotals.indexOf(item.total) + 1;
-        let rowHtml = `<td class="no-col">${item.no}</td><td class="nama">${item.nama}</td>`;
-        item.nilaiList.forEach(n => {
-          rowHtml += `<td>${n}</td>`;
-        });
-        rowHtml += `<td class="total-col"><strong>${item.total}</strong></td><td class="rank-col"><strong>${rank}</strong></td>`;
-        const tr = document.createElement("tr");
-        tr.innerHTML = rowHtml;
-        tbody.appendChild(tr);
-      });
-    }
-    function escapeXml(val) {
-      return String(val ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&apos;");
-    }
-    function getDownloadFileName(tingkatan, kelas, sem, tp) {
-      const safeTp = tp.replaceAll("/", "-");
-      return `Rekap_Nilai_${tingkatan}_${kelas}_${sem}_${safeTp}.xml`;
-    }
-    function updateDownloadSummary() {
-      const tingkatan = getTingkatan();
-      const tp = getTP();
-      const sem = getSemester();
-      const kelas = byId("selKelasDownload")?.value || byId("selKelasRekap")?.value || "-";
-      const pData = ensurePeriodeData(tingkatan, tp, sem);
-      const cfg = getKelasConfig(kelas, pData);
-      const kkm = Number(cfg.kkm || 70);
-      const jmlSiswa = kelas !== "-" ? (cfg.students || []).length : 0;
-      const jmlMapel = (cfg.subjects || []).length;
-      const dlInfoPeriode = byId("dlInfoPeriode");
-      if (dlInfoPeriode) dlInfoPeriode.textContent = `${tingkatan} | ${tp} — ${sem}`;
-      const dlInfoKelas = byId("dlInfoKelas");
-      if (dlInfoKelas) dlInfoKelas.textContent = kelas !== "-" ? `${kelas} (KKM ${kkm})` : "Belum ada kelas";
-      const dlInfoJumlah = byId("dlInfoJumlah");
-      if (dlInfoJumlah) dlInfoJumlah.textContent = `${jmlSiswa} Siswa • ${jmlMapel} Mapel`;
-      const dlNamaFile = byId("dlNamaFile");
-      if (dlNamaFile) dlNamaFile.textContent = getDownloadFileName(tingkatan, kelas, sem, tp);
-    }
-    function downloadExcelRekap() {
-      const tingkatan = getTingkatan();
-      const tp = getTP();
-      const sem = getSemester();
-      const kelas = byId("selKelasDownload")?.value || byId("selKelasRekap")?.value || byId("selKelasInput")?.value || "-";
-      const pData = ensurePeriodeData(tingkatan, tp, sem);
-      const cfg = getKelasConfig(kelas, pData);
-      const kkm = Number(cfg.kkm || 70);
-      const mapels = cfg.subjects || [];
-      const siswaList = kelas !== "-" ? (cfg.students || []) : [];
-      const sekolah = NAMA_TINGKATAN[tingkatan];
-      const ttd = pData.ttdPerKelas?.[kelas] || {};
-      const tahunOtomatis = getTahunOtomatis(tp, sem);
-      const bagTanggal = (ttd.tanggalBulan || "").trim() || "............";
-      const tempatTanggal = `Ereng-Ereng, ${bagTanggal} ${tahunOtomatis}`;
-      const namaWali = (ttd.waliKelas || "").trim() || "(........................................)";
-      const namaKepmad = (ttd.kepalaMadrasah || "").trim() || "(........................................)";
-      const computed = siswaList.map((nama, idx) => {
-        let total = 0;
-        const nilaiList = mapels.map(m => {
-          const v = pData.nilai?.[kelas]?.[nama]?.[m] ?? "";
-          if (v !== "" && !Number.isNaN(Number(v))) total += Number(v);
-          return v === "" ? "-" : Number(v);
-        });
-        return { no: idx + 1, nama, total, nilaiList };
-      });
-      const sortedTotals = [...computed].map(x => x.total).sort((a, b) => b - a);
-      const totalCols = mapels.length + 4;
-      const halfIdx = Math.max(1, Math.floor(totalCols / 2));
-      const leftSpan = Math.max(0, halfIdx - 1);
-      const rightSpan = Math.max(0, totalCols - halfIdx - 1);
-      const lastColIdx = totalCols - 1;
-      const colDefs = [
-        `<Column ss:Width="32"/>`,
-        `<Column ss:Width="150"/>`,
-        ...mapels.map(() => `<Column ss:Width="56"/>`),
-        `<Column ss:Width="52"/>`,
-        `<Column ss:Width="60"/>`
-      ].join("\n");
-      const headerCells = [
-        `<Cell ss:StyleID="sHeader"><Data ss:Type="String">NO</Data></Cell>`,
-        `<Cell ss:StyleID="sHeaderLeft"><Data ss:Type="String">NAMA</Data></Cell>`,
-        ...mapels.map(m => `<Cell ss:StyleID="sHeader"><Data ss:Type="String">${escapeXml(m)}</Data></Cell>`),
-        `<Cell ss:StyleID="sHeader"><Data ss:Type="String">TOTAL</Data></Cell>`,
-        `<Cell ss:StyleID="sHeader"><Data ss:Type="String">RANKING</Data></Cell>`
-      ].join("");
-      const dataRowsXml = computed.map(item => {
-        const rank = sortedTotals.indexOf(item.total) + 1;
-        const mapelCells = item.nilaiList.map(n => {
-          if (typeof n === "number") {
-            return `<Cell ss:StyleID="sCell"><Data ss:Type="Number">${n}</Data></Cell>`;
-          }
-          return `<Cell ss:StyleID="sCell"><Data ss:Type="String">-</Data></Cell>`;
-        }).join("");
-        return `
-          <Row ss:Height="20">
-            <Cell ss:StyleID="sCell"><Data ss:Type="Number">${item.no}</Data></Cell>
-            <Cell ss:StyleID="sCellLeft"><Data ss:Type="String">${escapeXml(item.nama)}</Data></Cell>
-            ${mapelCells}
-            <Cell ss:StyleID="sCellBold"><Data ss:Type="Number">${item.total}</Data></Cell>
-            <Cell ss:StyleID="sCellBold"><Data ss:Type="Number">${rank}</Data></Cell>
-          </Row>
-        `;
-      }).join("");
-      const metaText = `TINGKATAN : ${tingkatan}    |    KELAS : ${kelas}    |    SEMESTER : ${sem}    |    TAHUN PELAJARAN : ${tp}    |    KKM : ${kkm}`;
-      function buildSignRow(leftText, rightText, isBold = false) {
-        const styleId = isBold ? "sSignBold" : "sSign";
-        const parts = [];
-        parts.push(`<Cell ss:MergeAcross="${leftSpan}" ss:StyleID="${styleId}"><Data ss:Type="String">${escapeXml(leftText)}</Data></Cell>`);
-        parts.push(`<Cell ss:MergeAcross="${rightSpan}" ss:StyleID="${styleId}"><Data ss:Type="String">${escapeXml(rightText)}</Data></Cell>`);
-        return `<Row ss:Height="18">${parts.join("")}</Row>`;
-      }
-      const xmlContent = `<?xml version="1.0" encoding="UTF-8"?>
-<?mso-application progid="Excel.Sheet"?>
-<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
-  xmlns:o="urn:schemas-microsoft-com:office:office"
-  xmlns:x="urn:schemas-microsoft-com:office:excel"
-  xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet"
-  xmlns:html="http://www.w3.org/TR/REC-html40">
-  <Styles>
-    <Style ss:ID="Default" ss:Name="Normal">
-      <Alignment ss:Vertical="Center"/>
-      <Font ss:FontName="Arial" ss:Size="9" ss:Color="#0F172A"/>
-    </Style>
-    <Style ss:ID="sTitle">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Arial" ss:Size="13" ss:Bold="1"/>
-    </Style>
-    <Style ss:ID="sSubTitle">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Arial" ss:Size="11" ss:Bold="1"/>
-      <Borders>
-        <Border ss:Position="Bottom" ss:LineStyle="Double" ss:Weight="3"/>
-      </Borders>
-    </Style>
-    <Style ss:ID="sMeta">
-      <Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/>
-      <Font ss:FontName="Arial" ss:Size="9" ss:Bold="1"/>
-    </Style>
-    <Style ss:ID="sHeader">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center" ss:WrapText="1"/>
-      <Font ss:FontName="Arial" ss:Size="8" ss:Bold="1"/>
-      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
-      <Borders>
-        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-      </Borders>
-    </Style>
-    <Style ss:ID="sHeaderLeft">
-      <Alignment ss:Horizontal="Left" ss:Vertical="Center" ss:WrapText="1"/>
-      <Font ss:FontName="Arial" ss:Size="8" ss:Bold="1"/>
-      <Interior ss:Color="#E2E8F0" ss:Pattern="Solid"/>
-      <Borders>
-        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-      </Borders>
-    </Style>
-    <Style ss:ID="sCell">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Arial" ss:Size="8.5"/>
-      <Borders>
-        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-      </Borders>
-    </Style>
-    <Style ss:ID="sCellLeft">
-      <Alignment ss:Horizontal="Left" ss:Vertical="Center"/>
-      <Font ss:FontName="Arial" ss:Size="8.5"/>
-      <Borders>
-        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-      </Borders>
-    </Style>
-    <Style ss:ID="sCellBold">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Arial" ss:Size="8.5" ss:Bold="1"/>
-      <Borders>
-        <Border ss:Position="Top" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Bottom" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Left" ss:LineStyle="Continuous" ss:Weight="1"/>
-        <Border ss:Position="Right" ss:LineStyle="Continuous" ss:Weight="1"/>
-      </Borders>
-    </Style>
-    <Style ss:ID="sSign">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Arial" ss:Size="9.5"/>
-    </Style>
-    <Style ss:ID="sSignBold">
-      <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
-      <Font ss:FontName="Arial" ss:Size="9.5" ss:Bold="1" ss:Underline="Single"/>
-    </Style>
-  </Styles>
-  <Worksheet ss:Name="${escapeXml(("Rekap " + kelas).slice(0, 31))}">
-    <Table ss:ExpandedColumnCount="${totalCols}">
-      ${colDefs}
-      <Row ss:Height="22">
-        <Cell ss:MergeAcross="${lastColIdx}" ss:StyleID="sTitle"><Data ss:Type="String">DAFTAR NILAI SEMESTER ${escapeXml(sem)}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:MergeAcross="${lastColIdx}" ss:StyleID="sSubTitle"><Data ss:Type="String">${escapeXml(sekolah)}</Data></Cell>
-      </Row>
-      <Row ss:Height="20">
-        <Cell ss:MergeAcross="${lastColIdx}" ss:StyleID="sMeta"><Data ss:Type="String">${escapeXml(metaText)}</Data></Cell>
-      </Row>
-      <Row ss:Height="8"/>
-      <Row ss:Height="28">
-        ${headerCells}
-      </Row>
-      ${dataRowsXml}
-      <Row ss:Height="14"/>
-      ${buildSignRow("Mengetahui,", tempatTanggal, false)}
-      ${buildSignRow("Wali Kelas", "Kepala Madrasah", false)}
-      <Row ss:Height="36"/>
-      ${buildSignRow(namaWali, namaKepmad, true)}
-    </Table>
-    <WorksheetOptions xmlns="urn:schemas-microsoft-com:office:excel">
-      <PageSetup>
-        <Layout x:Orientation="Landscape"/>
-      </PageSetup>
-    </WorksheetOptions>
-  </Worksheet>
-</Workbook>`;
-      const fileName = getDownloadFileName(tingkatan, kelas, sem, tp);
-      const blob = new Blob(["\ufeff" + xmlContent], { type: "application/xml;charset=utf-8;" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = fileName;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      const dlMsg = byId("pesanDownload");
-      if (dlMsg) {
-        dlMsg.textContent = `File "${fileName}" berhasil diunduh.`;
-      }
-    }
+
     async function pushAnalisisToCloud(analisisKey, analisisData) {
       if (!APPS_SCRIPT_URL || !analisisKey || !analisisData) return;
+      setSyncBadge("Menyimpan analisis...");
       try {
-        await fetch(APPS_SCRIPT_URL, {
+        const res = await fetch(APPS_SCRIPT_URL, {
           method: "POST",
           headers: { "Content-Type": "text/plain;charset=utf-8" },
           body: JSON.stringify({
@@ -3164,8 +2542,17 @@
             lastSaved: appDB.lastSaved || ""
           })
         });
-      } catch (_) {}
+        const json = await res.json();
+        if (json && json.ok) {
+          setSyncBadge(`Analisis Sinkron • ${appDB.lastSaved || "OK"}`, false);
+        } else {
+          setSyncBadge("Analisis tersimpan lokal", true);
+        }
+      } catch (_) {
+        setSyncBadge("Analisis tersimpan lokal", true);
+      }
     }
+
     async function pushOnlineLogToCloud(periodeKey, logs) {
       if (!APPS_SCRIPT_URL || !periodeKey) return;
       try {
@@ -3180,18 +2567,82 @@
         });
       } catch (_) {}
     }
+
+    function setFrameHeight(frameId, heightPx) {
+      const frame = byId(frameId);
+      const h = Number(heightPx);
+      if (!frame || !(h > 0)) return;
+      const finalH = Math.max(580, Math.ceil(h) + 12);
+      frame.style.height = `${finalH}px`;
+    }
+
     window.addEventListener("message", function (event) {
       const msg = event?.data;
       if (!msg || typeof msg !== "object") return;
-      if (msg.type === "ANALISIS_SAVED" && msg.analisisKey && msg.analisisData) {
+      if (msg.type === "INPUT_NILAI_READY") {
+        notifyInputNilaiFrame(getActiveKelasValue(), aktifMapelTerpilih);
+      } else if (msg.type === "INPUT_NILAI_KELAS_CHANGE" && msg.kelas) {
+        aktifKelasTerpilih = msg.kelas;
+        onKelasInputChange(msg.kelas);
+      } else if (msg.type === "INPUT_NILAI_MAPEL_CHANGE" && msg.mapel) {
+        aktifMapelTerpilih = msg.mapel;
+        if (msg.kelas) syncSelectedKelasAcrossViews(msg.kelas);
+        notifyInputNilaiFrame(msg.kelas || getActiveKelasValue(), msg.mapel);
+        notifyAnalisisFrame();
+      } else if (msg.type === "INPUT_NILAI_KKM_CHANGE") {
+        const tingkatan = msg.tingkatan || getTingkatan();
+        const tp = msg.tp || getTP();
+        const sem = msg.semester || getSemester();
+        const kelas = msg.kelas || getActiveKelasValue();
+        if (msg.mapel) aktifMapelTerpilih = msg.mapel;
+        if (kelas) {
+          syncSelectedKelasAcrossViews(kelas);
+          const pData = ensurePeriodeData(tingkatan, tp, sem);
+          const cfg = getKelasConfig(kelas, pData);
+          cfg.kkm = Number(msg.kkm ?? 70);
+          if (sem === "GANJIL") {
+            syncGanjilToGenapSameTP(tingkatan, tp, { syncKkm: true });
+          }
+          saveAppDB(true);
+          renderKelasManager();
+          notifyInputNilaiFrame(kelas, aktifMapelTerpilih);
+        }
+      } else if (msg.type === "INPUT_NILAI_SAVE") {
+        terapkanSimpanNilaiDariFrame(msg);
+      } else if (msg.type === "INPUT_NILAI_RESIZE") {
+        setFrameHeight("inputNilaiFrame", msg.height);
+      } else if (msg.type === "ANALISIS_SAVED" && msg.analisisKey && msg.analisisData) {
         if (!appDB.analisis || typeof appDB.analisis !== "object") appDB.analisis = {};
-        appDB.analisis[msg.analisisKey] = msg.analisisData;
-        localStorage.setItem("db_nilai_asadiyah_v4", JSON.stringify(appDB));
-        pushAnalisisToCloud(msg.analisisKey, msg.analisisData);
+        const incoming = {
+          ...msg.analisisData,
+          updatedAt: msg.analisisData.updatedAt || new Date().toISOString()
+        };
+        appDB.analisis[msg.analisisKey] = incoming;
+        saveAppDB(true, false);
+        pushAnalisisToCloud(msg.analisisKey, incoming);
+      } else if (msg.type === "ANALISIS_MINTA_HAPUS") {
+        const frame = byId("analisisFrame");
+        const ok = window.confirm(
+          "Yakin ingin mengosongkan semua nilai siswa pada bagian NOMOR SOAL? Skor maksimal, JML. SKOR, % KETERCAPAIAN, KETUNTASAN BELAJAR, dan REMEDIAL tidak akan dihapus."
+        );
+        if (frame && frame.contentWindow) {
+          try {
+            frame.contentWindow.postMessage({
+              type: ok ? "ANALISIS_HAPUS_DIKONFIRMASI" : "ANALISIS_HAPUS_BATAL",
+              analisisKey: msg.analisisKey || "",
+              kelas: msg.kelas || "",
+              mapel: msg.mapel || "",
+              jenisAnalisis: msg.jenisAnalisis || ""
+            }, "*");
+          } catch (_) {}
+        }
       } else if (msg.type === "ONLINE_LOG_SAVED" && msg.periodeKey && Array.isArray(msg.logs)) {
         pushOnlineLogToCloud(msg.periodeKey, msg.logs);
+      } else if (msg.type === "BERANDA_RESIZE") {
+        setFrameHeight("berandaFrame", msg.height);
       }
     });
+
     document.addEventListener("click", function (event) {
       if (!document.body.classList.contains("sidebar-open")) return;
       const sidebar = document.querySelector(".sidebar");
@@ -3204,30 +2655,29 @@
         document.body.classList.remove("sidebar-open");
       }
     });
+
     document.addEventListener("keydown", function (event) {
       if (event.key === "Escape") {
         document.body.classList.remove("sidebar-open");
       }
     });
+
     window.addEventListener("resize", function () {
       if (window.innerWidth > 899) {
         document.body.classList.remove("sidebar-open");
       }
     });
+
+    window.addEventListener("beforeunload", function () {
+      try {
+        muatUlangSnapshotLokal();
+        localStorage.setItem(DB_KEY, JSON.stringify(appDB));
+      } catch (_) {}
+    });
+
     if (terapkanSesiDariLogin()) {
-      populateTahunPelajaranOptions();
-      ensurePeriodeData();
-      updateRiwayatDatalists();
-      populateKelasSelects();
-      populateMapelSelect();
-      onKelasInputChange();
-      renderKelasManager();
-      renderLogoKop();
-      loadTTDFieldsForKelasRekap();
-      updateDownloadSummary();
-      onPeriodeChange();
+      refreshAllViews();
       updateStorageBadge();
-      notifyBerandaFrame();
       sinkronkanSekarang();
     }
   </script>
