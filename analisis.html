@@ -30,7 +30,7 @@
       color: #0f172a;
       width: 100%;
       max-width: 100%;
-      overflow-x: hidden;
+      overflow-x: clip;
       scroll-behavior: smooth;
     }
     .analisis-wrap {
@@ -560,33 +560,49 @@
       white-space: nowrap;
     }
 
-    /* TABEL UTAMA ANALISIS */
+    /* TABEL UTAMA ANALISIS (STICKY KIRI, ATAS, DAN BAWAH DINAMIS) */
     .analisis-table-wrap {
       width: 100%;
-      overflow-x: auto;
+      max-height: min(68vh, 620px);
+      overflow: auto;
       -webkit-overflow-scrolling: touch;
-      scroll-behavior: smooth;
       margin-bottom: 12px;
       border-radius: 8px;
       border: 1.5px solid #a7f3d0;
+      position: relative;
+      background: #ffffff;
     }
     table.analisis-table {
       width: max-content;
       min-width: 100%;
-      border-collapse: collapse;
+      border-collapse: separate;
+      border-spacing: 0;
       font-size: clamp(9.5px, 0.9vw, 11px);
       table-layout: fixed;
+      --no-w: 28px;
       --angka-w: 28px;
       --jml-w: 42px;
       --rem-w: 28px;
       --nama-w: 185px;
+      --sticky-row1-h: 24px;
+      --sticky-row2-h: 24px;
+      --sticky-sum-h: 24px;
     }
     table.analisis-table th,
     table.analisis-table td {
-      border: 1px solid #111111;
+      border-right: 1px solid #111111;
+      border-bottom: 1px solid #111111;
       padding: 3px 2px;
       text-align: center;
       vertical-align: middle;
+      background-clip: padding-box;
+    }
+    table.analisis-table thead tr:first-child th {
+      border-top: 1px solid #111111;
+    }
+    table.analisis-table th:first-child,
+    table.analisis-table td:first-child {
+      border-left: 1px solid #111111;
     }
     table.analisis-table thead th {
       background: #dcfce7;
@@ -594,18 +610,45 @@
       font-weight: 700;
       line-height: 1.2;
       white-space: nowrap;
+      position: sticky;
+      z-index: 20;
     }
+    table.analisis-table thead tr:nth-child(1) th {
+      top: 0;
+      height: var(--sticky-row1-h, 24px);
+    }
+    table.analisis-table thead tr:nth-child(2) th {
+      top: var(--sticky-row1-h, 24px);
+      height: var(--sticky-row2-h, 24px);
+    }
+    table.analisis-table thead tr:nth-child(3) th {
+      top: calc(var(--sticky-row1-h, 24px) + var(--sticky-row2-h, 24px));
+      height: var(--sticky-sum-h, 24px);
+    }
+
     table.analisis-table tbody tr:hover td {
       background-color: #f0fdf4;
     }
     table.analisis-table th.col-no,
     table.analisis-table td.col-no {
-      width: 26px;
+      width: var(--no-w, 28px);
+      min-width: var(--no-w, 28px);
+      max-width: var(--no-w, 28px);
       font-weight: 700;
+      position: sticky;
+      left: 0;
+      background: #ffffff;
+      z-index: 8;
+    }
+    table.analisis-table thead th.col-no {
+      background: #dcfce7;
+      z-index: 30;
     }
     table.analisis-table th.col-nama,
     table.analisis-table td.col-nama {
       width: var(--nama-w, 185px);
+      min-width: var(--nama-w, 185px);
+      max-width: var(--nama-w, 185px);
       text-align: left;
       padding-left: 6px;
       padding-right: 5px;
@@ -614,22 +657,42 @@
       line-height: 1.25;
       overflow-wrap: break-word;
       word-break: normal;
+      position: sticky;
+      left: var(--no-w, 28px);
+      background: #ffffff;
+      z-index: 8;
+      box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
     }
+    table.analisis-table thead th.col-nama {
+      background: #dcfce7;
+      z-index: 30;
+    }
+    table.analisis-table tbody tr:hover td.col-no,
+    table.analisis-table tbody tr:hover td.col-nama {
+      background-color: #f0fdf4;
+    }
+
     table.analisis-table th.col-soal,
     table.analisis-table td.col-soal {
       width: var(--angka-w, 28px);
+      min-width: var(--angka-w, 28px);
+      max-width: var(--angka-w, 28px);
       padding-left: 1px;
       padding-right: 1px;
     }
     table.analisis-table th.col-jml,
     table.analisis-table td.col-jml {
       width: var(--jml-w, 42px);
+      min-width: var(--jml-w, 42px);
+      max-width: var(--jml-w, 42px);
       padding-left: 2px;
       padding-right: 2px;
     }
     table.analisis-table th.col-persen,
     table.analisis-table td.col-persen {
       width: 62px;
+      min-width: 62px;
+      max-width: 62px;
       padding-left: 2px;
       padding-right: 2px;
       white-space: normal;
@@ -638,6 +701,8 @@
     table.analisis-table th.col-tuntas,
     table.analisis-table td.col-tuntas {
       width: 68px;
+      min-width: 68px;
+      max-width: 68px;
       padding-left: 2px;
       padding-right: 2px;
       white-space: normal;
@@ -646,6 +711,8 @@
     table.analisis-table th.col-rem,
     table.analisis-table td.col-rem {
       width: var(--rem-w, 28px);
+      min-width: var(--rem-w, 28px);
+      max-width: var(--rem-w, 28px);
       padding-left: 1px;
       padding-right: 1px;
     }
@@ -726,13 +793,32 @@
       box-shadow: 0 0 0 2px rgba(232, 122, 46, 0.25);
       background: #fff7ed;
     }
+
+    /* BARIS RINGKASAN SKOR SOAL STICKY BAWAH */
     tr.rekap-summary-row td {
       font-weight: 700;
       background: #ecfdf5;
+      position: sticky;
+      z-index: 12;
+      height: var(--sticky-sum-h, 24px);
+    }
+    tr.rekap-summary-row[data-sum-idx="0"] td {
+      bottom: calc(var(--sticky-sum-h, 24px) * 2);
+      border-top: 2px solid #10b981;
+    }
+    tr.rekap-summary-row[data-sum-idx="1"] td {
+      bottom: var(--sticky-sum-h, 24px);
+    }
+    tr.rekap-summary-row[data-sum-idx="2"] td {
+      bottom: 0;
     }
     tr.rekap-summary-row td.rekap-label {
       text-align: center;
       font-weight: 700;
+      left: 0;
+      z-index: 18;
+      background: #d1fae5;
+      box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
     }
     .tuntas-ya {
       color: #065f46;
@@ -857,12 +943,6 @@
       }
     }
     @media (max-width: 640px) {
-      html, body {
-        scroll-behavior: auto;
-      }
-      .analisis-table-wrap {
-        scroll-behavior: auto;
-      }
       :root {
         --fs-label: 10.5px;
         --fs-control: 11.5px;
@@ -921,30 +1001,37 @@
       .analisis-info-kanan .analisis-info-nilai {
         white-space: normal;
       }
+      table.analisis-table {
+        --no-w: 24px;
+      }
       table.analisis-table th.col-no,
       table.analisis-table td.col-no {
         position: sticky;
         left: 0;
-        z-index: 2;
+        z-index: 8;
         background: #ffffff;
         width: 24px;
+        min-width: 24px;
+        max-width: 24px;
       }
       table.analisis-table thead th.col-no {
         background: #dcfce7;
-        z-index: 4;
+        z-index: 30;
       }
       table.analisis-table th.col-nama,
       table.analisis-table td.col-nama {
         position: sticky;
         left: 24px;
-        z-index: 2;
+        z-index: 8;
         background: #ffffff;
         width: 120px;
+        min-width: 120px;
+        max-width: 120px;
         box-shadow: 2px 0 4px rgba(15, 23, 42, 0.08);
       }
       table.analisis-table thead th.col-nama {
         background: #dcfce7;
-        z-index: 4;
+        z-index: 30;
       }
       table.rekap-bawah-table td.label-kiri {
         width: 52%;
@@ -1045,6 +1132,7 @@
       }
       .analisis-table-wrap {
         overflow: visible !important;
+        max-height: none !important;
         width: 100% !important;
         border: none !important;
         margin-bottom: 14px !important;
@@ -1054,6 +1142,7 @@
         max-width: 100% !important;
         min-width: 0 !important;
         table-layout: fixed !important;
+        border-collapse: collapse !important;
         font-size: 10px !important;
       }
       table.analisis-table.mode-pgesai {
@@ -1061,8 +1150,11 @@
       }
       table.analisis-table th,
       table.analisis-table td {
+        border: 1px solid #111111 !important;
         padding: 4px 1.5px !important;
         line-height: 1.2 !important;
+        position: static !important;
+        box-shadow: none !important;
       }
       table.analisis-table.mode-pgesai th,
       table.analisis-table.mode-pgesai td {
@@ -1073,19 +1165,16 @@
         overflow-wrap: break-word !important;
       }
       table.analisis-table th.col-no,
-      table.analisis-table td.col-no,
-      table.analisis-table th.col-nama,
-      table.analisis-table td.col-nama {
-        position: static !important;
-        box-shadow: none !important;
-      }
-      table.analisis-table th.col-no,
       table.analisis-table td.col-no {
         width: 22px !important;
+        min-width: 0 !important;
+        max-width: none !important;
       }
       table.analisis-table th.col-nama,
       table.analisis-table td.col-nama {
         width: var(--print-nama-w, 138px) !important;
+        min-width: 0 !important;
+        max-width: none !important;
         padding-left: 4px !important;
         padding-right: 3px !important;
         white-space: normal !important;
@@ -1094,18 +1183,24 @@
       table.analisis-table th.col-soal,
       table.analisis-table td.col-soal {
         width: var(--print-angka-w, 22px) !important;
+        min-width: 0 !important;
+        max-width: none !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
       }
       table.analisis-table th.col-jml,
       table.analisis-table td.col-jml {
         width: var(--print-jml-w, 34px) !important;
+        min-width: 0 !important;
+        max-width: none !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
       }
       table.analisis-table th.col-persen,
       table.analisis-table td.col-persen {
         width: 48px !important;
+        min-width: 0 !important;
+        max-width: none !important;
         font-size: 8.5px !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
@@ -1113,6 +1208,8 @@
       table.analisis-table th.col-tuntas,
       table.analisis-table td.col-tuntas {
         width: 52px !important;
+        min-width: 0 !important;
+        max-width: none !important;
         font-size: 8.5px !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
@@ -1120,6 +1217,8 @@
       table.analisis-table th.col-rem,
       table.analisis-table td.col-rem {
         width: var(--print-rem-w, 22px) !important;
+        min-width: 0 !important;
+        max-width: none !important;
         padding-left: 1px !important;
         padding-right: 1px !important;
       }
@@ -1330,7 +1429,7 @@
       </div>
 
       <!-- TABEL UTAMA ANALISIS -->
-      <div class="analisis-table-wrap">
+      <div class="analisis-table-wrap" id="analisisTableWrap">
         <table class="analisis-table" id="tabelAnalisis">
           <thead id="theadAnalisis"></thead>
           <tbody id="tbodyAnalisis"></tbody>
@@ -1436,12 +1535,6 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
-      }
-      function isUserTypingNow() {
-        const active = document.activeElement;
-        if (!active) return false;
-        const tag = active.tagName ? active.tagName.toUpperCase() : "";
-        return tag === "INPUT" || tag === "TEXTAREA" || Boolean(active.isContentEditable);
       }
       function getPeriodeKey() {
         return `${state.tingkatan}__${state.tp}__${state.semester}`;
@@ -1600,7 +1693,7 @@
             const targetSelect = !kelasAktif ? selKelas : selMapel;
             if (targetSelect) {
               try {
-                targetSelect.scrollIntoView({ behavior: "auto", block: "nearest" });
+                targetSelect.scrollIntoView({ behavior: "smooth", block: "nearest" });
               } catch (_) {}
             }
           }
@@ -1681,12 +1774,11 @@
         if (immediate) {
           dispatch();
         } else {
-          cloudSyncTimer = setTimeout(dispatch, 500);
+          cloudSyncTimer = setTimeout(dispatch, 450);
         }
       }
 
       function syncFrameHeight() {
-        if (isUserTypingNow()) return;
         try {
           const sheet = byId("sheetAnalisis");
           const h = Math.max(
@@ -1701,6 +1793,19 @@
             window.parent.postMessage({ type: "ANALISIS_RESIZE", height: h }, "*");
           }
         } catch (_) {}
+      }
+
+      function sinkronkanTinggiStickyTabel() {
+        const tabel = byId("tabelAnalisis");
+        if (!tabel) return;
+        const theadRows = tabel.querySelectorAll("thead tr");
+        const r1 = theadRows[0] ? Math.max(22, Math.ceil(theadRows[0].getBoundingClientRect().height)) : 24;
+        const r2 = theadRows[1] ? Math.max(22, Math.ceil(theadRows[1].getBoundingClientRect().height)) : 24;
+        const sumRows = tabel.querySelectorAll("tbody tr.rekap-summary-row");
+        const rSum = sumRows[0] ? Math.max(22, Math.ceil(sumRows[0].getBoundingClientRect().height)) : 24;
+        tabel.style.setProperty("--sticky-row1-h", `${r1}px`);
+        tabel.style.setProperty("--sticky-row2-h", `${r2}px`);
+        tabel.style.setProperty("--sticky-sum-h", `${rSum}px`);
       }
 
       function isKelasAkhir(kelasStr) {
@@ -1809,11 +1914,13 @@
       }
 
       function getJudulKopDariJenis(jenis) {
+        const sem = String(state.semester || "").trim().toUpperCase();
         if (jenis === "PILIHAN GANDA + ESAI") {
-          return "ANALISIS PILIHAN GANDA + ESAI";
+          return sem
+            ? `ANALISIS SUMATIF AKHIR SEMESTER ${sem}`
+            : "ANALISIS SUMATIF AKHIR SEMESTER";
         }
         if (jenis === "SUMATIF AKHIR SEMESTER") {
-          const sem = String(state.semester || "").trim().toUpperCase();
           return sem
             ? `ANALISIS SOAL SUMATIF AKHIR SEMESTER (${sem})`
             : "ANALISIS SOAL SUMATIF AKHIR SEMESTER";
@@ -2287,6 +2394,110 @@
         sinkronkanSemuaCustomDropdown();
       }
 
+      /* PASTIKAN SEL INPUT YANG DIFOKUSKAN TIDAK TERTUTUP STICKY KIRI / ATAS / BAWAH */
+      function gulirAgarSelTerlihat(el) {
+        const wrap = byId("analisisTableWrap");
+        const tabel = byId("tabelAnalisis");
+        if (!wrap || !tabel || !el) return;
+
+        const wrapRect = wrap.getBoundingClientRect();
+        const elRect = el.getBoundingClientRect();
+        const noW = tabel.querySelector("th.col-no")?.offsetWidth || 28;
+        const namaW = tabel.querySelector("th.col-nama")?.offsetWidth || 185;
+        const stickyLeftTotal = noW + namaW + 6;
+        const theadH = tabel.querySelector("thead")?.offsetHeight || 74;
+        const sumRowH = (tabel.querySelector("tbody tr.rekap-summary-row")?.offsetHeight || 24) * 3 + 6;
+
+        if (elRect.left < wrapRect.left + stickyLeftTotal) {
+          wrap.scrollLeft -= (wrapRect.left + stickyLeftTotal - elRect.left);
+        } else if (elRect.right > wrapRect.right - 10) {
+          wrap.scrollLeft += (elRect.right - wrapRect.right + 10);
+        }
+
+        if (elRect.top < wrapRect.top + theadH + 4) {
+          wrap.scrollTop -= (wrapRect.top + theadH + 4 - elRect.top);
+        } else if (elRect.bottom > wrapRect.bottom - sumRowH) {
+          wrap.scrollTop += (elRect.bottom - (wrapRect.bottom - sumRowH));
+        }
+      }
+
+      function pasangNavigasiKeyboardTabel() {
+        const tabel = byId("tabelAnalisis");
+        const wrap = byId("analisisTableWrap");
+        if (!tabel) return;
+
+        // Shift + Scroll Roda Mouse -> Geser Horizontal di Laptop
+        if (wrap && !wrap.dataset.wheelBound) {
+          wrap.dataset.wheelBound = "1";
+          wrap.addEventListener("wheel", function (e) {
+            if (e.shiftKey && e.deltaY !== 0) {
+              e.preventDefault();
+              wrap.scrollLeft += e.deltaY;
+            }
+          }, { passive: false });
+        }
+
+        const getGridInputs = () => {
+          const rows = [];
+          const maxRow = Array.from(tabel.querySelectorAll("thead input.max-skor-input"));
+          if (maxRow.length) rows.push(maxRow);
+
+          tabel.querySelectorAll("tbody tr[data-row-siswa]").forEach(tr => {
+            const rowInputs = Array.from(tr.querySelectorAll("input.skor-siswa-input, input.rem-input"));
+            if (rowInputs.length) rows.push(rowInputs);
+          });
+          return rows;
+        };
+
+        tabel.querySelectorAll("input.max-skor-input, input.skor-siswa-input, input.rem-input").forEach(inp => {
+          inp.addEventListener("focus", function () {
+            gulirAgarSelTerlihat(this);
+          });
+
+          inp.addEventListener("keydown", function (e) {
+            const key = e.key;
+            if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].includes(key)) return;
+
+            const grid = getGridInputs();
+            let rIdx = -1;
+            let cIdx = -1;
+            for (let r = 0; r < grid.length; r++) {
+              const found = grid[r].indexOf(this);
+              if (found !== -1) {
+                rIdx = r;
+                cIdx = found;
+                break;
+              }
+            }
+            if (rIdx === -1 || cIdx === -1) return;
+
+            let nextR = rIdx;
+            let nextC = cIdx;
+
+            if (key === "ArrowUp") {
+              nextR = Math.max(0, rIdx - 1);
+            } else if (key === "ArrowDown" || key === "Enter") {
+              nextR = Math.min(grid.length - 1, rIdx + 1);
+            } else if (key === "ArrowLeft") {
+              nextC = Math.max(0, cIdx - 1);
+            } else if (key === "ArrowRight") {
+              nextC = Math.min(grid[rIdx].length - 1, cIdx + 1);
+            }
+
+            if (nextR !== rIdx || nextC !== cIdx) {
+              e.preventDefault();
+              const targetRow = grid[nextR];
+              const targetEl = targetRow[Math.min(nextC, targetRow.length - 1)];
+              if (targetEl) {
+                targetEl.focus();
+                try { targetEl.select(); } catch (_) {}
+                gulirAgarSelTerlihat(targetEl);
+              }
+            }
+          });
+        });
+      }
+
       function renderHalamanAnalisis() {
         const db = bacaDB();
         renderLogoKopAnalisis(db);
@@ -2319,24 +2530,12 @@
         byId("infoJumlahPeserta").textContent = String(siswaList.length);
         byId("infoKKM").textContent = String(kkm);
 
-        if (document.activeElement !== byId("inputJumlahSoal")) {
-          byId("inputJumlahSoal").value = String(dataA.jumlahSoal);
-        }
-        if (document.activeElement !== byId("inputJumlahPG")) {
-          byId("inputJumlahPG").value = String(dataA.jumlahPG);
-        }
-        if (document.activeElement !== byId("inputJumlahEsai")) {
-          byId("inputJumlahEsai").value = String(dataA.jumlahEsai);
-        }
-        if (document.activeElement !== byId("inputKeteranganAnalisis")) {
-          byId("inputKeteranganAnalisis").value = dataA.keteranganAnalisis || "";
-        }
-        if (document.activeElement !== byId("inputNamaGuru")) {
-          byId("inputNamaGuru").value = dataA.namaGuru || "";
-        }
-        if (document.activeElement !== byId("inputNamaKepsek")) {
-          byId("inputNamaKepsek").value = dataA.namaKepsek || "";
-        }
+        byId("inputJumlahSoal").value = String(dataA.jumlahSoal);
+        byId("inputJumlahPG").value = String(dataA.jumlahPG);
+        byId("inputJumlahEsai").value = String(dataA.jumlahEsai);
+        byId("inputKeteranganAnalisis").value = dataA.keteranganAnalisis || "";
+        byId("inputNamaGuru").value = dataA.namaGuru || "";
+        byId("inputNamaKepsek").value = dataA.namaKepsek || "";
         sinkronkanSemuaCustomDropdown();
 
         const ttdTanggalEl = byId("ttdTanggal");
@@ -2459,9 +2658,9 @@
           `;
         });
 
-        let barisJmlSkor = `<tr class="rekap-summary-row"><td class="rekap-label" colspan="2">JUMLAH SKOR</td>`;
-        let barisSkorMax = `<tr class="rekap-summary-row"><td class="rekap-label" colspan="2">SKOR MAX</td>`;
-        let barisPersenSoal = `<tr class="rekap-summary-row"><td class="rekap-label" colspan="2">% SKOR TERCAPAI</td>`;
+        let barisJmlSkor = `<tr class="rekap-summary-row" data-sum-idx="0"><td class="rekap-label" colspan="2">JUMLAH SKOR</td>`;
+        let barisSkorMax = `<tr class="rekap-summary-row" data-sum-idx="1"><td class="rekap-label" colspan="2">SKOR MAX</td>`;
+        let barisPersenSoal = `<tr class="rekap-summary-row" data-sum-idx="2"><td class="rekap-label" colspan="2">% SKOR TERCAPAI</td>`;
         for (let qIdx = 0; qIdx < jmlSoal; qIdx++) {
           barisJmlSkor += `<td class="col-soal sum-soal-jml" data-q="${qIdx}">0</td>`;
           barisSkorMax += `<td class="col-soal sum-soal-max" data-q="${qIdx}">0</td>`;
@@ -2473,10 +2672,12 @@
         tbody.innerHTML = rowsHtml + barisJmlSkor + barisSkorMax + barisPersenSoal;
 
         pasangListenerInput(dataA, siswaList, kkm);
+        pasangNavigasiKeyboardTabel();
         perbaruiSemuaPerhitungan(dataA, siswaList, kkm);
-        if (!isUserTypingNow()) {
-          requestAnimationFrame(syncFrameHeight);
-        }
+        requestAnimationFrame(() => {
+          sinkronkanTinggiStickyTabel();
+          syncFrameHeight();
+        });
       }
 
       function simpanKeStorage(dataA, immediateCloud = false, showAutoStatus = false) {
@@ -2510,7 +2711,7 @@
         simpanDB(db);
         simpanPilihanTerakhir();
         kirimKeParentCloud(key, payloadItem, immediateCloud);
-        if (showAutoStatus && !isUserTypingNow()) {
+        if (showAutoStatus) {
           const jam = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
           setStatus(`Data terbaru tersimpan (${jenisAktif} • ${jam})`, false);
         }
@@ -2544,7 +2745,7 @@
             const lama = dataA.skorSiswa[nama] || [];
             dataA.skorSiswa[nama] = Array.from({ length: jmlBaru }, (_, i) => (lama[i] !== undefined ? lama[i] : ""));
           });
-          simpanKeStorage(dataA, true, false);
+          simpanKeStorage(dataA, true, true);
           renderHalamanAnalisis();
           return;
         }
@@ -2555,7 +2756,7 @@
           const lama = dataA.skorSiswa[nama] || [];
           dataA.skorSiswa[nama] = Array.from({ length: jmlBaru }, (_, i) => (lama[i] !== undefined ? lama[i] : ""));
         });
-        simpanKeStorage(dataA, true, false);
+        simpanKeStorage(dataA, true, true);
         renderHalamanAnalisis();
       }
 
@@ -2629,54 +2830,28 @@
         const persenKetuntasanKlasikal = pesertaCount > 0 ? (jmlTuntas / pesertaCount) * 100 : 0;
         const klasikalTuntas = pesertaCount > 0 && persenKetuntasanKlasikal >= 75;
         const jmlTidakTuntas = Math.max(0, pesertaCount - jmlTuntas);
-
-        const sedangKetikRemedi = document.activeElement && document.activeElement.id === "inputBentukRemedi";
-        const tbodyHasil = byId("tbodyHasilAnalisis");
-        if (sedangKetikRemedi && tbodyHasil && byId("rekapPeroranganJml")) {
-          byId("rekapPeroranganJml").textContent = String(jmlTuntas);
-          byId("rekapPeroranganPersen").textContent = `${formatDesimal(persenKetuntasanKlasikal)}%`;
-          byId("rekapKlasikalStatus").textContent = klasikalTuntas ? "YA" : "TIDAK";
-        } else if (tbodyHasil) {
-          tbodyHasil.innerHTML = `
-            <tr>
-              <td class="label-kiri">1. KETUNTASAN BELAJAR</td>
-              <td colspan="2" style="text-align:left;padding-left:8px;"></td>
-            </tr>
-            <tr>
-              <td class="label-kiri" style="padding-left:16px;">a. Perorangan</td>
-              <td>Jumlah yang tuntas : <strong id="rekapPeroranganJml">${jmlTuntas}</strong></td>
-              <td><strong id="rekapPeroranganPersen">${formatDesimal(persenKetuntasanKlasikal)}%</strong></td>
-            </tr>
-            <tr>
-              <td class="label-kiri" style="padding-left:16px;">b. Klasikal</td>
-              <td><strong id="rekapKlasikalStatus">${klasikalTuntas ? "YA" : "TIDAK"}</strong></td>
-              <td></td>
-            </tr>
-            <tr>
-              <td class="label-kiri">2. BENTUK REMEDI</td>
-              <td colspan="2" style="text-align:left;padding:2px 6px;">
-                <input type="text" id="inputBentukRemedi" class="bentuk-remedi-input" value="${escapeHtml(dataA.bentukRemedi || "")}" placeholder="Ketik bentuk remedi (misal: Bimbingan ulang & tes perbaikan)..." />
-              </td>
-            </tr>
-          `;
-          const inpRemedi = byId("inputBentukRemedi");
-          if (inpRemedi) {
-            inpRemedi.addEventListener("pointerdown", function (e) {
-              if (!pastikanKelasMapelTerpilih(true)) {
-                e.preventDefault();
-              }
-            });
-            inpRemedi.addEventListener("input", function () {
-              if (!pastikanKelasMapelTerpilih(false)) {
-                this.value = dataA.bentukRemedi || "";
-                return;
-              }
-              dataA.bentukRemedi = this.value;
-              simpanKeStorage(dataA, false, false);
-            });
-          }
-        }
-
+        byId("tbodyHasilAnalisis").innerHTML = `
+          <tr>
+            <td class="label-kiri">1. KETUNTASAN BELAJAR</td>
+            <td colspan="2" style="text-align:left;padding-left:8px;"></td>
+          </tr>
+          <tr>
+            <td class="label-kiri" style="padding-left:16px;">a. Perorangan</td>
+            <td>Jumlah yang tuntas : <strong>${jmlTuntas}</strong></td>
+            <td><strong>${formatDesimal(persenKetuntasanKlasikal)}%</strong></td>
+          </tr>
+          <tr>
+            <td class="label-kiri" style="padding-left:16px;">b. Klasikal</td>
+            <td><strong>${klasikalTuntas ? "YA" : "TIDAK"}</strong></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td class="label-kiri">2. BENTUK REMEDI</td>
+            <td colspan="2" style="text-align:left;padding:2px 6px;">
+              <input type="text" id="inputBentukRemedi" class="bentuk-remedi-input" value="${escapeHtml(dataA.bentukRemedi || "")}" placeholder="Ketik bentuk remedi (misal: Bimbingan ulang & tes perbaikan)..." />
+            </td>
+          </tr>
+        `;
         byId("tbodyKesimpulan").innerHTML = `
           <tr>
             <td class="label-kiri">1. Perlu Perbaikan Secara Klasikal</td>
@@ -2697,13 +2872,40 @@
             </td>
           </tr>
         `;
+        const inpRemedi = byId("inputBentukRemedi");
+        if (inpRemedi) {
+          inpRemedi.addEventListener("pointerdown", function () {
+            if (!pastikanKelasMapelTerpilih(true)) {
+              setTimeout(() => this.blur(), 0);
+            }
+          });
+          inpRemedi.addEventListener("focus", function () {
+            if (!pastikanKelasMapelTerpilih(true)) {
+              this.blur();
+            }
+          });
+          inpRemedi.addEventListener("input", function () {
+            if (!pastikanKelasMapelTerpilih(false)) {
+              this.value = dataA.bentukRemedi || "";
+              return;
+            }
+            dataA.bentukRemedi = this.value;
+            simpanKeStorage(dataA, false, true);
+          });
+        }
+        requestAnimationFrame(sinkronkanTinggiStickyTabel);
       }
 
       function pasangListenerInput(dataA, siswaList, kkm) {
         document.querySelectorAll(".max-skor-input").forEach(inp => {
-          inp.addEventListener("pointerdown", function (e) {
+          inp.addEventListener("pointerdown", function () {
             if (!pastikanKelasMapelTerpilih(true)) {
-              e.preventDefault();
+              setTimeout(() => this.blur(), 0);
+            }
+          });
+          inp.addEventListener("focus", function () {
+            if (!pastikanKelasMapelTerpilih(true)) {
+              this.blur();
             }
           });
           inp.addEventListener("paste", function (e) {
@@ -2733,14 +2935,19 @@
                 dataA.skorSiswa[nama][idx] = val;
               }
             });
-            simpanKeStorage(dataA, false, false);
+            simpanKeStorage(dataA, false, true);
             perbaruiSemuaPerhitungan(dataA, siswaList, kkm);
           });
         });
         document.querySelectorAll(".skor-siswa-input").forEach(inp => {
-          inp.addEventListener("pointerdown", function (e) {
+          inp.addEventListener("pointerdown", function () {
             if (!pastikanKelasMapelTerpilih(true)) {
-              e.preventDefault();
+              setTimeout(() => this.blur(), 0);
+            }
+          });
+          inp.addEventListener("focus", function () {
+            if (!pastikanKelasMapelTerpilih(true)) {
+              this.blur();
             }
           });
           inp.addEventListener("paste", function (e) {
@@ -2774,14 +2981,19 @@
               }
               dataA.skorSiswa[nama][qIdx] = num;
             }
-            simpanKeStorage(dataA, false, false);
+            simpanKeStorage(dataA, false, true);
             perbaruiSemuaPerhitungan(dataA, siswaList, kkm);
           });
         });
         document.querySelectorAll(".rem-input").forEach(inp => {
-          inp.addEventListener("pointerdown", function (e) {
+          inp.addEventListener("pointerdown", function () {
             if (!pastikanKelasMapelTerpilih(true)) {
-              e.preventDefault();
+              setTimeout(() => this.blur(), 0);
+            }
+          });
+          inp.addEventListener("focus", function () {
+            if (!pastikanKelasMapelTerpilih(true)) {
+              this.blur();
             }
           });
           inp.addEventListener("input", function () {
@@ -2793,7 +3005,7 @@
             const tipe = this.dataset.rem;
             if (!dataA.remedial[nama]) dataA.remedial[nama] = { r1: "", r2: "", akhir: "" };
             dataA.remedial[nama][tipe] = this.value === "" ? "" : Number(this.value);
-            simpanKeStorage(dataA, false, false);
+            simpanKeStorage(dataA, false, true);
           });
         });
       }
@@ -2848,9 +3060,14 @@
       ["inputJumlahSoal", "inputJumlahPG", "inputJumlahEsai"].forEach(id => {
         const el = byId(id);
         if (!el) return;
-        el.addEventListener("pointerdown", function (e) {
+        el.addEventListener("pointerdown", function () {
           if (!pastikanKelasMapelTerpilih(true)) {
-            e.preventDefault();
+            setTimeout(() => this.blur(), 0);
+          }
+        });
+        el.addEventListener("focus", function () {
+          if (!pastikanKelasMapelTerpilih(true)) {
+            this.blur();
           }
         });
         el.addEventListener("change", terapkanJumlahSoalOtomatis);
@@ -2859,9 +3076,14 @@
       ["inputNamaGuru", "inputNamaKepsek", "inputKeteranganAnalisis"].forEach(id => {
         const el = byId(id);
         if (!el) return;
-        el.addEventListener("pointerdown", function (e) {
+        el.addEventListener("pointerdown", function () {
           if (!pastikanKelasMapelTerpilih(true)) {
-            e.preventDefault();
+            setTimeout(() => this.blur(), 0);
+          }
+        });
+        el.addEventListener("focus", function () {
+          if (!pastikanKelasMapelTerpilih(true)) {
+            this.blur();
           }
         });
         el.addEventListener("input", function () {
@@ -2874,7 +3096,7 @@
             siswaList
           );
           activeDataA = dataA;
-          simpanKeStorage(dataA, false, false);
+          simpanKeStorage(dataA, false, true);
           byId("ttdGuru").textContent = dataA.namaGuru.trim() || "(........................................)";
           byId("ttdKepsek").textContent = dataA.namaKepsek.trim() || "(........................................)";
         });
@@ -2885,6 +3107,12 @@
         ttdTanggalEditable.addEventListener("pointerdown", function (e) {
           if (!pastikanKelasMapelTerpilih(true)) {
             e.preventDefault();
+            setTimeout(() => this.blur(), 0);
+          }
+        });
+        ttdTanggalEditable.addEventListener("focus", function () {
+          if (!pastikanKelasMapelTerpilih(true)) {
+            this.blur();
           }
         });
         ttdTanggalEditable.addEventListener("input", function () {
@@ -2898,7 +3126,7 @@
           );
           dataA.tempatTanggalBulan = this.textContent.trim();
           activeDataA = dataA;
-          simpanKeStorage(dataA, false, false);
+          simpanKeStorage(dataA, false, true);
         });
         ttdTanggalEditable.addEventListener("blur", function () {
           this.textContent = formatTeksTanggalTTD(this.textContent, state.tp);
@@ -3034,7 +3262,6 @@
       });
 
       window.addEventListener("storage", function (event) {
-        if (isUserTypingNow()) return;
         if (event.key === DB_KEY || event.key === PILIHAN_AKTIF_STORAGE_KEY) {
           muatDropdownKelasDanMapel();
           renderHalamanAnalisis();
@@ -3042,8 +3269,10 @@
       });
 
       window.addEventListener("resize", function () {
-        if (isUserTypingNow()) return;
-        requestAnimationFrame(syncFrameHeight);
+        requestAnimationFrame(() => {
+          sinkronkanTinggiStickyTabel();
+          syncFrameHeight();
+        });
       });
 
       if (window.parent && window.parent !== window) {
