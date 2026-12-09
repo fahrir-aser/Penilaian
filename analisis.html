@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Analisis Penilaian</title>
   <style id="dynamicPrintStyle">
     @page {
@@ -37,7 +37,7 @@
       width: 100%;
       max-width: 1380px;
       margin: 0 auto;
-      padding: clamp(6px, 1vw, 12px) clamp(6px, 0.9vw, 12px) 24px;
+      padding: clamp(6px, 1vw, 12px) clamp(6px, 0.9vw, 12px) 76px;
     }
     .analisis-sheet {
       background: #ffffff;
@@ -174,14 +174,23 @@
       min-width: 0;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
     }
+
+    /* BARIS AKSI STICKY AGAR TOMBOL SIMPAN SELALU TERLIHAT */
     .analisis-toolbar-actions {
+      position: sticky;
+      bottom: 8px;
+      z-index: 45;
       display: flex;
       flex-wrap: wrap;
       gap: 8px 12px;
       align-items: center;
       justify-content: space-between;
-      padding-top: 9px;
-      border-top: 1px dashed #86efac;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(236, 253, 245, 0.96);
+      border: 1.5px solid #34d399;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+      backdrop-filter: blur(6px);
     }
     .analisis-btn-group {
       display: flex;
@@ -416,6 +425,56 @@
     }
     .analisis-status:empty {
       display: none;
+    }
+
+    /* PANEL NAVIGASI ARAH KURSOR UNTUK HP */
+    .mobile-arrow-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      background: #ecfdf5;
+      border: 1.5px solid #34d399;
+    }
+    .mobile-arrow-bar.is-visible {
+      display: flex;
+    }
+    .mobile-arrow-info {
+      font-size: 11px;
+      font-weight: 800;
+      color: #065f46;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mobile-arrow-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .mobile-arrow-btn {
+      width: 34px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1.5px solid #059669;
+      background: #ffffff;
+      color: #064e3b;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .mobile-arrow-btn:active {
+      background: #bbf7d0;
+    }
+    .mobile-arrow-btn.is-done {
+      background: #059669;
+      color: #ffffff;
     }
 
     /* KOP */
@@ -750,7 +809,7 @@
     }
 
     @media (max-width: 720px) {
-      .analisis-wrap { padding: 4px 4px 20px; }
+      .analisis-wrap { padding: 4px 4px 72px; }
       .analisis-sheet { padding: 10px 8px; border-radius: 10px; }
       .analisis-side-card { grid-template-columns: 1fr; padding: 9px; }
       .kop-wrap { grid-template-columns: 44px 1fr 0px; gap: 6px; }
@@ -766,7 +825,7 @@
     @media print {
       body { background: #ffffff; }
       .analisis-wrap { padding: 0; max-width: 100%; }
-      .analisis-toolbar, .analisis-popup-toast, .cursor-callout-notif, .custom-dd-menu, .no-print { display: none !important; }
+      .analisis-toolbar, .analisis-toolbar-actions, .mobile-arrow-bar, .analisis-popup-toast, .cursor-callout-notif, .custom-dd-menu, .no-print { display: none !important; }
       .analisis-sheet { border: none; box-shadow: none; padding: 0; }
       .table-wrap { max-height: none; overflow: visible; border: 1px solid #000; }
       table.main-table thead th,
@@ -855,15 +914,6 @@
             </div>
           </div>
         </div>
-
-        <div class="analisis-toolbar-actions">
-          <div class="analisis-btn-group">
-            <button type="button" class="analisis-btn" id="btnSimpanAnalisis">Simpan</button>
-            <button type="button" class="analisis-btn-danger" id="btnHapusNilaiAnalisis">Hapus Nilai</button>
-            <button type="button" class="analisis-btn-secondary" id="btnCetakAnalisis">Cetak</button>
-          </div>
-          <div class="analisis-status" id="statusAnalisis" role="status" aria-live="polite"></div>
-        </div>
       </div>
 
       <div class="kop-wrap">
@@ -917,6 +967,17 @@
         </table>
       </div>
 
+      <div class="mobile-arrow-bar no-print" id="mobileArrowBar" aria-label="Navigasi kolom skor">
+        <span class="mobile-arrow-info" id="mobileArrowInfo">Kolom aktif</span>
+        <div class="mobile-arrow-btns">
+          <button type="button" class="mobile-arrow-btn" id="btnNavLeft" title="Kiri">&larr;</button>
+          <button type="button" class="mobile-arrow-btn" id="btnNavUp" title="Atas">&uarr;</button>
+          <button type="button" class="mobile-arrow-btn" id="btnNavDown" title="Bawah">&darr;</button>
+          <button type="button" class="mobile-arrow-btn" id="btnNavRight" title="Kanan">&rarr;</button>
+          <button type="button" class="mobile-arrow-btn is-done" id="btnNavDone" title="Selesai">&times;</button>
+        </div>
+      </div>
+
       <div class="table-wrap" id="tableWrap">
         <table class="main-table" id="tabelAnalisis">
           <thead id="theadAnalisis"></thead>
@@ -940,6 +1001,15 @@
           <div>NIP : <span class="ttd-editable" id="ttdNipGuru" contenteditable="true" style="min-width: 110px;">-</span></div>
         </div>
       </div>
+
+      <div class="analisis-toolbar-actions no-print">
+        <div class="analisis-btn-group">
+          <button type="button" class="analisis-btn" id="btnSimpanAnalisis">Simpan</button>
+          <button type="button" class="analisis-btn-danger" id="btnHapusNilaiAnalisis">Hapus Nilai</button>
+          <button type="button" class="analisis-btn-secondary" id="btnCetakAnalisis">Cetak</button>
+        </div>
+        <div class="analisis-status" id="statusAnalisis" role="status" aria-live="polite"></div>
+      </div>
     </div>
   </div>
 
@@ -947,6 +1017,8 @@
     (function () {
       const DB_KEY = "db_nilai_asadiyah_v4";
       const PILIHAN_KEY = "analisis_pilihan_aktif_v1";
+      const LAST_SESSION_KEY = "analisis_sesi_terakhir_v1";
+      const GURU_LAST_KEY = "analisis_pilihan_guru_terakhir_v1";
       const PESAN_SKOR_MAX_KOSONG = "Silahkan isi skor maksimum anda lebih dahulu";
 
       const OPSI_SUMATIF = [
@@ -1015,6 +1087,7 @@
         modeSimulasi: false
       };
 
+      let activeCellEl = null;
       let saveTimer = null;
       let popupTimer = null;
       let cursorCalloutTimer = null;
@@ -1023,6 +1096,13 @@
       function fmt(num, dec = 2) {
         if (isNaN(num) || !isFinite(num)) return "0";
         return Number.isInteger(num) ? String(num) : num.toFixed(dec).replace(/\.?0+$/, "");
+      }
+
+      function normalisasiTingkatan(val) {
+        const s = String(val || "").trim().toLowerCase();
+        if (s.includes("mts") || s === "tsanawiyah") return "MTs";
+        if (s.includes("ma") || s === "aliyah") return "MA";
+        return String(val || "MA").trim();
       }
 
       function normalisasiSemester(val) {
@@ -1057,9 +1137,25 @@
         return `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}__${ctx.jenisAnalisis}`;
       }
 
+      function cariCocokDalamDaftar(daftar, target) {
+        if (!Array.isArray(daftar) || !daftar.length || !target) return "";
+        const exact = daftar.find(item => item === target);
+        if (exact) return exact;
+        const tNorm = String(target).trim().toLowerCase().replace(/\s+/g, "");
+        const looseMatch = daftar.find(item => String(item).trim().toLowerCase().replace(/\s+/g, "") === tNorm);
+        return looseMatch || "";
+      }
+
       function bacaPilihanTersimpan() {
         try {
+          let guruLast = null;
+          let lastSession = null;
+          let sessionStore = null;
           const store = JSON.parse(localStorage.getItem(PILIHAN_KEY) || "{}");
+          try { guruLast = JSON.parse(localStorage.getItem(GURU_LAST_KEY) || "null"); } catch (_) {}
+          try { lastSession = JSON.parse(localStorage.getItem(LAST_SESSION_KEY) || "null"); } catch (_) {}
+          try { sessionStore = JSON.parse(sessionStorage.getItem(GURU_LAST_KEY) || "null"); } catch (_) {}
+
           const pKey = getPeriodeKey();
           const tKey = getTingkatanTpKey();
           const byPeriode = store[pKey] && typeof store[pKey] === "object" ? store[pKey] : null;
@@ -1067,27 +1163,46 @@
           const byTingkatan = store[ctx.tingkatan] && typeof store[ctx.tingkatan] === "object" ? store[ctx.tingkatan] : null;
           const lastAny = store._lastAny && typeof store._lastAny === "object" ? store._lastAny : null;
 
-          return {
-            kelas: byPeriode?.kelas || byTingkatanTp?.kelas || byTingkatan?.kelas || lastAny?.kelas || "",
-            mapel: byPeriode?.mapel || byTingkatanTp?.mapel || byTingkatan?.mapel || lastAny?.mapel || "",
-            jenisAnalisis: byPeriode?.jenisAnalisis || byTingkatanTp?.jenisAnalisis || byTingkatan?.jenisAnalisis || lastAny?.jenisAnalisis || ""
-          };
+          const pick = [sessionStore, guruLast, lastSession, byPeriode, byTingkatanTp, byTingkatan, lastAny];
+
+          const kelas = pick.map(x => x && x.kelas).find(v => typeof v === "string" && v.trim()) || "";
+          const mapel = pick.map(x => x && x.mapel).find(v => typeof v === "string" && v.trim()) || "";
+          const jenisAnalisis = pick.map(x => x && x.jenisAnalisis).find(v => typeof v === "string" && v.trim()) || "";
+
+          return { kelas, mapel, jenisAnalisis };
         } catch (_) {
           return { kelas: "", mapel: "", jenisAnalisis: "" };
         }
       }
 
-      function simpanPilihanAktifKeLocal() {
+      function simpanPilihanAktifKeLocal(overrides = {}) {
         try {
-          const pChoice = JSON.parse(localStorage.getItem(PILIHAN_KEY) || "{}");
+          const prev = bacaPilihanTersimpan();
+          const kelasVal = overrides.kelas !== undefined
+            ? overrides.kelas
+            : (byId("pilihKelasAnalisis")?.value || ctx.kelas || prev.kelas || "");
+          const mapelVal = overrides.mapel !== undefined
+            ? overrides.mapel
+            : (byId("pilihMapelAnalisis")?.value || ctx.mapel || prev.mapel || "");
+          const jenisVal = overrides.jenisAnalisis !== undefined
+            ? overrides.jenisAnalisis
+            : (byId("pilihJenisAnalisis")?.value || ctx.jenisAnalisis || prev.jenisAnalisis || "SUMATIF AKHIR SEMESTER");
+
           const entry = {
-            kelas: ctx.kelas || "",
-            mapel: ctx.mapel || "",
-            jenisAnalisis: ctx.jenisAnalisis || "SUMATIF AKHIR SEMESTER",
+            kelas: kelasVal,
+            mapel: mapelVal,
+            jenisAnalisis: jenisVal,
             tingkatan: ctx.tingkatan,
             tp: ctx.tp,
-            semester: ctx.semester
+            semester: ctx.semester,
+            updatedAt: Date.now()
           };
+
+          localStorage.setItem(GURU_LAST_KEY, JSON.stringify(entry));
+          localStorage.setItem(LAST_SESSION_KEY, JSON.stringify(entry));
+          try { sessionStorage.setItem(GURU_LAST_KEY, JSON.stringify(entry)); } catch (_) {}
+
+          const pChoice = JSON.parse(localStorage.getItem(PILIHAN_KEY) || "{}");
           pChoice[getPeriodeKey()] = entry;
           pChoice[getTingkatanTpKey()] = entry;
           pChoice[ctx.tingkatan] = entry;
@@ -1214,6 +1329,95 @@
         } catch (_) {}
       }
 
+      /* NAVIGASI KURSOR UNTUK HP */
+      function updateMobileArrowBar(el) {
+        const bar = byId("mobileArrowBar");
+        const info = byId("mobileArrowInfo");
+        if (!bar || !info) return;
+        if (!el || window.innerWidth > 900) {
+          bar.classList.remove("is-visible");
+          return;
+        }
+        if (el.classList.contains("cell-max-input")) {
+          const q = Number(el.dataset.maxQ) || 0;
+          const label = ctx.pgesaiItems[q]?.label || String(q + 1);
+          info.textContent = `Skor Maks Soal ${label}`;
+        } else if (el.classList.contains("cell-input")) {
+          const s = Number(el.dataset.s) || 0;
+          const q = Number(el.dataset.q) || 0;
+          const nama = ctx.siswaList[s] || `Siswa ${s + 1}`;
+          const label = ctx.pgesaiItems[q]?.label || String(q + 1);
+          info.textContent = `${s + 1}. ${nama} • Soal ${label}`;
+        } else {
+          bar.classList.remove("is-visible");
+          return;
+        }
+        bar.classList.add("is-visible");
+      }
+
+      function getGridInputs() {
+        const tabel = byId("tabelAnalisis");
+        if (!tabel) return [];
+        const rows = [];
+        const maxInputs = Array.from(tabel.querySelectorAll("thead .cell-max-input"));
+        if (maxInputs.length) rows.push(maxInputs);
+        tabel.querySelectorAll("tbody tr[data-row-s]").forEach(tr => {
+          const rInputs = Array.from(tr.querySelectorAll(".cell-input"));
+          if (rInputs.length) rows.push(rInputs);
+        });
+        return rows;
+      }
+
+      function pindahKeArah(dir) {
+        const grid = getGridInputs();
+        if (!grid.length) return;
+        const curr = activeCellEl || document.activeElement;
+        let rIdx = 0, cIdx = 0;
+        let found = false;
+        for (let r = 0; r < grid.length; r++) {
+          const c = grid[r].indexOf(curr);
+          if (c !== -1) { rIdx = r; cIdx = c; found = true; break; }
+        }
+        if (!found) {
+          rIdx = grid.length > 1 ? 1 : 0;
+          cIdx = 0;
+        } else {
+          if (dir === "up") rIdx = Math.max(0, rIdx - 1);
+          else if (dir === "down") rIdx = Math.min(grid.length - 1, rIdx + 1);
+          else if (dir === "left") cIdx = Math.max(0, cIdx - 1);
+          else if (dir === "right") {
+            if (cIdx < grid[rIdx].length - 1) cIdx += 1;
+            else if (rIdx < grid.length - 1) { rIdx += 1; cIdx = 0; }
+          }
+        }
+        const target = grid[rIdx]?.[Math.min(cIdx, grid[rIdx].length - 1)];
+        if (target) {
+          activeCellEl = target;
+          target.focus({ preventScroll: false });
+          pastikanSelTerlihat(target);
+          updateMobileArrowBar(target);
+          if (target.classList.contains("cell-input")) {
+            const qTarget = Number(target.dataset.q);
+            if (!punyaSkorMaksimumValid(qTarget)) {
+              tampilkanNotifDiDepanKursor(target, null, PESAN_SKOR_MAX_KOSONG);
+            }
+          }
+        }
+      }
+
+      byId("btnNavLeft").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("left"); });
+      byId("btnNavRight").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("right"); });
+      byId("btnNavUp").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("up"); });
+      byId("btnNavDown").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("down"); });
+      byId("btnNavDone").addEventListener("pointerdown", e => {
+        e.preventDefault();
+        activeCellEl = null;
+        byId("mobileArrowBar").classList.remove("is-visible");
+        if (document.activeElement && typeof document.activeElement.blur === "function") {
+          document.activeElement.blur();
+        }
+      });
+
       /* DROPDOWN KUSTOM */
       function tutupSemuaCustomDropdown(kecualiWrapper = null) {
         document.querySelectorAll(".custom-dd.is-open").forEach(el => {
@@ -1234,7 +1438,8 @@
         if (valEl) valEl.textContent = selectedOption ? selectedOption.textContent : "-- Pilih --";
         if (dotEl) {
           const idx = Math.max(0, sel.selectedIndex);
-          dotEl.style.background = PALET_PILIHAN[idx % PALET_PILIHAN.length].color;
+          const palet = PALET_PILIHAN[idx % PALET_PILIHAN.length];
+          dotEl.style.background = palet.color;
         }
       }
 
@@ -1293,6 +1498,9 @@
         if (!e.target.closest("#cursorCalloutSkorMax") && !e.target.closest(".cell-input")) {
           sembunyikanNotifDepanKursor();
         }
+        if (!e.target.closest(".cell-input") && !e.target.closest(".cell-max-input") && !e.target.closest("#mobileArrowBar")) {
+          byId("mobileArrowBar")?.classList.remove("is-visible");
+        }
       });
 
       /* KONTEKS & DATABASE */
@@ -1303,17 +1511,18 @@
             const t = pDoc.getElementById("globalTingkatan")?.value;
             const tp = pDoc.getElementById("globalTP")?.value;
             const s = pDoc.getElementById("globalSemester")?.value;
-            if (t && String(t).trim()) ctx.tingkatan = String(t).trim();
+            if (t && String(t).trim()) ctx.tingkatan = normalisasiTingkatan(t);
             if (tp && String(tp).trim()) ctx.tp = String(tp).trim();
             if (s && String(s).trim()) ctx.semester = normalisasiSemester(s);
           }
         } catch (_) {}
         try {
           const params = new URLSearchParams(window.location.search || "");
-          if (params.get("tingkatan")) ctx.tingkatan = String(params.get("tingkatan")).trim();
+          if (params.get("tingkatan")) ctx.tingkatan = normalisasiTingkatan(params.get("tingkatan"));
           if (params.get("tp")) ctx.tp = String(params.get("tp")).trim();
           if (params.get("semester")) ctx.semester = normalisasiSemester(params.get("semester"));
         } catch (_) {}
+        ctx.tingkatan = normalisasiTingkatan(ctx.tingkatan);
         ctx.semester = normalisasiSemester(ctx.semester);
       }
 
@@ -1499,11 +1708,8 @@
         }
 
         const savedChoice = bacaPilihanTersimpan();
-
-        if (!ctx.kelas || !kelasList.includes(ctx.kelas)) {
-          ctx.kelas = savedChoice.kelas && kelasList.includes(savedChoice.kelas)
-            ? savedChoice.kelas : kelasList[0];
-        }
+        const matchedKelas = cariCocokDalamDaftar(kelasList, savedChoice.kelas) || cariCocokDalamDaftar(kelasList, ctx.kelas);
+        ctx.kelas = matchedKelas || kelasList[0] || "";
 
         selKelas.innerHTML = kelasList.map(k => `<option value="${k}">${k}</option>`).join("");
         selKelas.value = ctx.kelas;
@@ -1514,15 +1720,13 @@
         syncDropdownJenis(ctx.kelas, preferPGESAI);
 
         const mapelList = getDaftarMapel(pData, ctx.kelas, db);
-        if (!ctx.mapel || !mapelList.includes(ctx.mapel)) {
-          ctx.mapel = savedChoice.mapel && mapelList.includes(savedChoice.mapel)
-            ? savedChoice.mapel : (mapelList[0] || "");
-        }
+        const matchedMapel = cariCocokDalamDaftar(mapelList, savedChoice.mapel) || cariCocokDalamDaftar(mapelList, ctx.mapel);
+        ctx.mapel = matchedMapel || mapelList[0] || "";
 
         selMapel.innerHTML = mapelList.map(m => `<option value="${m}">${m}</option>`).join("");
         selMapel.value = ctx.mapel;
         sinkronkanSemuaCustomDropdown();
-        simpanPilihanAktifKeLocal();
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
 
         const cfg = pData.kelasConfig?.[ctx.kelas] || {};
         ctx.kkm = Number(cfg.kkm ?? 70);
@@ -2275,20 +2479,35 @@
         }
 
         tabel.querySelectorAll(".cell-max-input").forEach(inp => {
-          inp.addEventListener("pointerdown", sembunyikanNotifDepanKursor);
-          inp.addEventListener("focus", sembunyikanNotifDepanKursor);
+          inp.addEventListener("pointerdown", () => {
+            activeCellEl = inp;
+            sembunyikanNotifDepanKursor();
+          });
+          inp.addEventListener("focus", () => {
+            activeCellEl = inp;
+            sembunyikanNotifDepanKursor();
+            updateMobileArrowBar(inp);
+          });
           inp.addEventListener("input", e => {
+            activeCellEl = e.target;
             const q = Number(e.target.dataset.maxQ);
-            const cleaned = String(e.target.value ?? "").replace(",", ".").replace(/[^0-9.]/g, "");
-            if (e.target.value !== cleaned) e.target.value = cleaned;
+            const raw = String(e.target.value ?? "");
+            const cleaned = raw.replace(",", ".").replace(/[^0-9.]/g, "");
+            if (raw !== cleaned) {
+              const pos = e.target.selectionStart ?? cleaned.length;
+              e.target.value = cleaned;
+              try { e.target.setSelectionRange(pos, pos); } catch (_) {}
+            }
             const parsed = parseAngkaManual(cleaned);
             ctx.maxPerSoal[q] = parsed === null ? "" : Math.max(0, parsed);
             if (ctx.modePGESAI && ctx.pgesaiItems[q]) {
               ctx.pgesaiItems[q].maxSkor = ctx.maxPerSoal[q] === "" ? "" : ctx.maxPerSoal[q];
             }
-            sinkronkanStatusSkorMaksimum();
             hitungSemuaRumusExcel();
             jadwalkanSimpanOtomatis();
+          });
+          inp.addEventListener("blur", () => {
+            sinkronkanStatusSkorMaksimum();
           });
         });
 
@@ -2303,8 +2522,15 @@
             return true;
           };
 
-          inp.addEventListener("pointerdown", function (e) { cekMax(e, false); });
-          inp.addEventListener("focus", function (e) { cekMax(e, false); });
+          inp.addEventListener("pointerdown", function (e) {
+            activeCellEl = this;
+            cekMax(e, false);
+          });
+          inp.addEventListener("focus", function (e) {
+            activeCellEl = this;
+            cekMax(e, false);
+            updateMobileArrowBar(this);
+          });
           inp.addEventListener("beforeinput", function (e) {
             if (e.inputType === "deleteContentBackward" || e.inputType === "deleteContentForward") return;
             if (!cekMax(e, true)) {
@@ -2329,10 +2555,16 @@
           });
 
           inp.addEventListener("input", function (e) {
+            activeCellEl = this;
             const nama = decodeURIComponent(this.dataset.nama);
             const q = Number(this.dataset.q);
-            const cleaned = String(e.target.value ?? "").replace(",", ".").replace(/[^0-9.]/g, "");
-            if (this.value !== cleaned) this.value = cleaned;
+            const raw = String(e.target.value ?? "");
+            const cleaned = raw.replace(",", ".").replace(/[^0-9.]/g, "");
+            if (raw !== cleaned) {
+              const pos = e.target.selectionStart ?? cleaned.length;
+              this.value = cleaned;
+              try { this.setSelectionRange(pos, pos); } catch (_) {}
+            }
 
             if (cleaned !== "" && !punyaSkorMaksimumValid(q)) {
               this.value = "";
@@ -2357,49 +2589,14 @@
           });
         });
 
-        const getGrid = () => {
-          const rows = [];
-          const maxInputs = Array.from(tabel.querySelectorAll("thead .cell-max-input"));
-          if (maxInputs.length) rows.push(maxInputs);
-          tabel.querySelectorAll("tbody tr[data-row-s]").forEach(tr => {
-            const rInputs = Array.from(tr.querySelectorAll(".cell-input"));
-            if (rInputs.length) rows.push(rInputs);
-          });
-          return rows;
-        };
-
         tabel.querySelectorAll(".cell-max-input, .cell-input").forEach(inp => {
-          inp.addEventListener("focus", function () { pastikanSelTerlihat(this); });
           inp.addEventListener("keydown", function (e) {
             if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Enter"].includes(e.key)) return;
-            const grid = getGrid();
-            let rIdx = -1, cIdx = -1;
-            for (let r = 0; r < grid.length; r++) {
-              const c = grid[r].indexOf(this);
-              if (c !== -1) { rIdx = r; cIdx = c; break; }
-            }
-            if (rIdx === -1) return;
-            let nr = rIdx, nc = cIdx;
-            if (e.key === "ArrowUp") nr = Math.max(0, rIdx - 1);
-            else if (e.key === "ArrowDown" || e.key === "Enter") nr = Math.min(grid.length - 1, rIdx + 1);
-            else if (e.key === "ArrowLeft") nc = Math.max(0, cIdx - 1);
-            else if (e.key === "ArrowRight") nc = Math.min(grid[rIdx].length - 1, cIdx + 1);
-
-            if (nr !== rIdx || nc !== cIdx) {
-              e.preventDefault();
-              sembunyikanNotifDepanKursor();
-              const target = grid[nr][Math.min(nc, grid[nr].length - 1)];
-              if (target) {
-                target.focus();
-                pastikanSelTerlihat(target);
-                if (target.classList.contains("cell-input")) {
-                  const qTarget = Number(target.dataset.q);
-                  if (!punyaSkorMaksimumValid(qTarget)) {
-                    tampilkanNotifDiDepanKursor(target, null, PESAN_SKOR_MAX_KOSONG);
-                  }
-                }
-              }
-            }
+            e.preventDefault();
+            if (e.key === "ArrowUp") pindahKeArah("up");
+            else if (e.key === "ArrowDown" || e.key === "Enter") pindahKeArah("down");
+            else if (e.key === "ArrowLeft") pindahKeArah("left");
+            else if (e.key === "ArrowRight") pindahKeArah("right");
           });
         });
 
@@ -2413,7 +2610,7 @@
       }
 
       function simpanAnalisisSekarang(tampilkanNotif = true) {
-        simpanPilihanAktifKeLocal();
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
         const db = bacaDB();
         if (!db.analisis) db.analisis = {};
         const key = getAnalisisKey();
@@ -2458,7 +2655,7 @@
       }
 
       function jadwalkanSimpanOtomatis() {
-        simpanPilihanAktifKeLocal();
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
         clearTimeout(saveTimer);
         saveTimer = setTimeout(() => simpanAnalisisSekarang(false), 600);
       }
@@ -2484,21 +2681,21 @@
         sembunyikanNotifDepanKursor();
         ctx.kelas = e.target.value;
         ctx.mapel = "";
-        simpanPilihanAktifKeLocal();
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: "", jenisAnalisis: ctx.jenisAnalisis });
         muatDariAdmin({ preferPGESAI: false, userPickedJenis: false });
       });
 
       byId("pilihMapelAnalisis").addEventListener("change", e => {
         sembunyikanNotifDepanKursor();
         ctx.mapel = e.target.value;
-        simpanPilihanAktifKeLocal();
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
         muatDariAdmin({ preferPGESAI: false, userPickedJenis: false });
       });
 
       byId("pilihJenisAnalisis").addEventListener("change", e => {
         sembunyikanNotifDepanKursor();
         ctx.jenisAnalisis = e.target.value;
-        simpanPilihanAktifKeLocal();
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
         muatDariAdmin({
           preferPGESAI: e.target.value === "PILIHAN GANDA + ESAI",
           userPickedJenis: true
@@ -2567,8 +2764,7 @@
         const data = event?.data;
         if (!data || typeof data !== "object") return;
         if (data.type === "ANALISIS_SYNC") {
-          const prevPeriode = getPeriodeKey();
-          if (data.tingkatan) ctx.tingkatan = String(data.tingkatan).trim();
+          if (data.tingkatan) ctx.tingkatan = normalisasiTingkatan(data.tingkatan);
           if (data.tp) ctx.tp = String(data.tp).trim();
           if (data.semester) ctx.semester = normalisasiSemester(data.semester);
 
@@ -2583,25 +2779,10 @@
             });
           }
 
-          if (prevPeriode !== getPeriodeKey()) {
-            ctx.kelas = "";
-            ctx.mapel = "";
-          }
-
           const savedChoice = bacaPilihanTersimpan();
-          if (data.kelas && String(data.kelas).trim()) {
-            ctx.kelas = String(data.kelas).trim();
-          } else if (!ctx.kelas && savedChoice.kelas) {
-            ctx.kelas = savedChoice.kelas;
-          }
-
-          if (data.mapel && String(data.mapel).trim()) {
-            ctx.mapel = String(data.mapel).trim();
-          } else if (!ctx.mapel && savedChoice.mapel) {
-            ctx.mapel = savedChoice.mapel;
-          }
-
-          if (!ctx.jenisAnalisis && savedChoice.jenisAnalisis) {
+          ctx.kelas = savedChoice.kelas || (data.kelas && String(data.kelas).trim()) || ctx.kelas || "";
+          ctx.mapel = savedChoice.mapel || (data.mapel && String(data.mapel).trim()) || ctx.mapel || "";
+          if (savedChoice.jenisAnalisis) {
             ctx.jenisAnalisis = savedChoice.jenisAnalisis;
           }
 
@@ -2614,21 +2795,30 @@
       });
 
       window.addEventListener("storage", e => {
-        if (e.key === DB_KEY || e.key === PILIHAN_KEY) {
+        if (e.key === DB_KEY || e.key === PILIHAN_KEY || e.key === LAST_SESSION_KEY || e.key === GURU_LAST_KEY) {
           muatDariAdmin({ preferPGESAI: false, userPickedJenis: false });
         }
       });
 
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
+        }
+      });
+
       window.addEventListener("pagehide", () => {
-        simpanPilihanAktifKeLocal();
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
       });
 
       window.addEventListener("beforeunload", () => {
-        simpanPilihanAktifKeLocal();
+        simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
       });
 
       window.addEventListener("resize", () => {
         sembunyikanNotifDepanKursor();
+        if (activeCellEl && document.activeElement === activeCellEl) {
+          updateMobileArrowBar(activeCellEl);
+        }
         requestAnimationFrame(() => {
           sinkronkanTinggiSticky();
           kirimTinggiFrameKeParent();
