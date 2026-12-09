@@ -37,7 +37,7 @@
       width: 100%;
       max-width: 1380px;
       margin: 0 auto;
-      padding: clamp(6px, 1vw, 12px) clamp(6px, 0.9vw, 12px) 76px;
+      padding: clamp(6px, 1vw, 12px) clamp(6px, 0.9vw, 12px) 24px;
     }
     .analisis-sheet {
       background: #ffffff;
@@ -49,13 +49,13 @@
       min-width: 0;
     }
 
-    /* NOTIFIKASI KECIL INTERAKTIF DI DEKAT KURSOR */
+    /* NOTIFIKASI KECIL INTERAKTIF (LAPTOP & HP) */
     .cursor-callout-notif {
       position: fixed;
       top: 0;
       left: 0;
       z-index: 10000;
-      max-width: min(88vw, 270px);
+      max-width: min(86vw, 260px);
       background: #991b1b;
       color: #ffffff;
       border: 1.5px solid #fca5a5;
@@ -142,7 +142,7 @@
       flex-shrink: 0;
     }
 
-    /* PANEL KONTROL */
+    /* PANEL KONTROL ATAS (SIMPAN, HAPUS NILAI & CETAK BERSAMA DI SINI) */
     .analisis-toolbar {
       display: flex;
       flex-direction: column;
@@ -174,23 +174,14 @@
       min-width: 0;
       box-shadow: 0 3px 10px rgba(15, 23, 42, 0.03);
     }
-
-    /* BARIS AKSI STICKY AGAR TOMBOL SIMPAN SELALU TERLIHAT */
     .analisis-toolbar-actions {
-      position: sticky;
-      bottom: 8px;
-      z-index: 45;
       display: flex;
       flex-wrap: wrap;
       gap: 8px 12px;
       align-items: center;
       justify-content: space-between;
-      padding: 8px 10px;
-      border-radius: 12px;
-      background: rgba(236, 253, 245, 0.96);
-      border: 1.5px solid #34d399;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
-      backdrop-filter: blur(6px);
+      padding-top: 9px;
+      border-top: 1px dashed #86efac;
     }
     .analisis-btn-group {
       display: flex;
@@ -407,6 +398,7 @@
       font-weight: 800;
       cursor: pointer;
     }
+
     .analisis-status {
       font-size: var(--fs-label);
       font-weight: 700;
@@ -427,7 +419,7 @@
       display: none;
     }
 
-    /* PANEL NAVIGASI ARAH KURSOR UNTUK HP */
+    /* PANEL 4 ARAH KURSOR (AKTIF TERUS DI HP & MODE MOBILE) */
     .mobile-arrow-bar {
       display: none;
       align-items: center;
@@ -471,10 +463,6 @@
     }
     .mobile-arrow-btn:active {
       background: #bbf7d0;
-    }
-    .mobile-arrow-btn.is-done {
-      background: #059669;
-      color: #ffffff;
     }
 
     /* KOP */
@@ -680,15 +668,19 @@
       color: #052e16;
       border-radius: 3px;
       padding: 0;
+      caret-color: #052e16;
     }
     .cell-max-input.is-empty-max {
       background: #fef08a;
       border-color: #dc2626;
       color: #7f1d1d;
+      caret-color: #7f1d1d;
     }
-    .cell-max-input:focus {
+    .cell-max-input:focus,
+    .cell-max-input.is-cursor-active {
       outline: 2px solid #064e3b;
       background: #ffffff;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.35);
     }
     .cell-input {
       width: 34px;
@@ -701,6 +693,7 @@
       color: #0f172a;
       border-radius: 3px;
       padding: 0;
+      caret-color: #059669;
     }
     .cell-input.is-locked-max {
       background: #fef2f2;
@@ -710,10 +703,12 @@
       border-color: #10b981;
       background: #f0fdf4;
     }
-    .cell-input:focus {
+    .cell-input:focus,
+    .cell-input.is-cursor-active {
       outline: 2px solid #059669;
       background: #fef9c3;
       border-color: #059669;
+      box-shadow: 0 0 0 2px rgba(5, 150, 105, 0.28);
     }
     input[type="number"]::-webkit-outer-spin-button,
     input[type="number"]::-webkit-inner-spin-button {
@@ -730,6 +725,12 @@
     tbody tr:hover td.col-no,
     tbody tr:hover td.col-nama {
       background-color: #dcfce7;
+    }
+    tbody tr.is-active-row td.col-no,
+    tbody tr.is-active-row td.col-nama {
+      background-color: #d1fae5;
+      color: #064e3b;
+      font-weight: 800;
     }
 
     .badge-l {
@@ -809,14 +810,14 @@
     }
 
     @media (max-width: 720px) {
-      .analisis-wrap { padding: 4px 4px 72px; }
+      .analisis-wrap { padding: 4px; }
       .analisis-sheet { padding: 10px 8px; border-radius: 10px; }
       .analisis-side-card { grid-template-columns: 1fr; padding: 9px; }
       .kop-wrap { grid-template-columns: 44px 1fr 0px; gap: 6px; }
       .kop-logo { width: 42px; height: 42px; }
       .kop-spacer { display: none; }
       table.main-table { --no-w: 28px; --nama-w: 132px; }
-      .cell-max-input, .cell-input { width: 32px; height: 26px; font-size: 12px; }
+      .cell-max-input, .cell-input { width: 34px; height: 28px; font-size: 13px; }
       .info-grid { grid-template-columns: 1fr; gap: 6px; }
       .ttd-grid { grid-template-columns: 1fr; gap: 16px; }
       .ttd-box, .ttd-box-right { justify-self: start; padding-left: 0; padding-right: 0; }
@@ -825,7 +826,7 @@
     @media print {
       body { background: #ffffff; }
       .analisis-wrap { padding: 0; max-width: 100%; }
-      .analisis-toolbar, .analisis-toolbar-actions, .mobile-arrow-bar, .analisis-popup-toast, .cursor-callout-notif, .custom-dd-menu, .no-print { display: none !important; }
+      .analisis-toolbar, .mobile-arrow-bar, .analisis-popup-toast, .cursor-callout-notif, .custom-dd-menu, .no-print { display: none !important; }
       .analisis-sheet { border: none; box-shadow: none; padding: 0; }
       .table-wrap { max-height: none; overflow: visible; border: 1px solid #000; }
       table.main-table thead th,
@@ -914,6 +915,15 @@
             </div>
           </div>
         </div>
+
+        <div class="analisis-toolbar-actions">
+          <div class="analisis-btn-group">
+            <button type="button" class="analisis-btn" id="btnSimpanAnalisis">Simpan</button>
+            <button type="button" class="analisis-btn-danger" id="btnHapusNilaiAnalisis">Hapus Nilai</button>
+            <button type="button" class="analisis-btn-secondary" id="btnCetakAnalisis">Cetak</button>
+          </div>
+          <div class="analisis-status" id="statusAnalisis" role="status" aria-live="polite"></div>
+        </div>
       </div>
 
       <div class="kop-wrap">
@@ -974,7 +984,6 @@
           <button type="button" class="mobile-arrow-btn" id="btnNavUp" title="Atas">&uarr;</button>
           <button type="button" class="mobile-arrow-btn" id="btnNavDown" title="Bawah">&darr;</button>
           <button type="button" class="mobile-arrow-btn" id="btnNavRight" title="Kanan">&rarr;</button>
-          <button type="button" class="mobile-arrow-btn is-done" id="btnNavDone" title="Selesai">&times;</button>
         </div>
       </div>
 
@@ -1000,15 +1009,6 @@
           <div><strong><span class="ttd-editable" id="ttdGuru" contenteditable="true">-</span></strong></div>
           <div>NIP : <span class="ttd-editable" id="ttdNipGuru" contenteditable="true" style="min-width: 110px;">-</span></div>
         </div>
-      </div>
-
-      <div class="analisis-toolbar-actions no-print">
-        <div class="analisis-btn-group">
-          <button type="button" class="analisis-btn" id="btnSimpanAnalisis">Simpan</button>
-          <button type="button" class="analisis-btn-danger" id="btnHapusNilaiAnalisis">Hapus Nilai</button>
-          <button type="button" class="analisis-btn-secondary" id="btnCetakAnalisis">Cetak</button>
-        </div>
-        <div class="analisis-status" id="statusAnalisis" role="status" aria-live="polite"></div>
       </div>
     </div>
   </div>
@@ -1088,6 +1088,7 @@
       };
 
       let activeCellEl = null;
+      let isKeyboardOpen = false;
       let saveTimer = null;
       let popupTimer = null;
       let cursorCalloutTimer = null;
@@ -1237,7 +1238,7 @@
         popup.classList.toggle("is-info", !isWarn);
         popup.classList.add("is-show");
         if (popupTimer) clearTimeout(popupTimer);
-        popupTimer = setTimeout(() => popup.classList.remove("is-show"), 2800);
+        popupTimer = setTimeout(() => popup.classList.remove("is-show"), 2600);
       }
 
       function sembunyikanNotifDepanKursor() {
@@ -1280,10 +1281,37 @@
         tip.classList.toggle("is-flip-left", flipLeft);
         tip.style.left = `${Math.round(left)}px`;
         tip.style.top = `${Math.round(top)}px`;
-        setStatus(`⚠ ${pesan}`, true);
 
         if (cursorCalloutTimer) clearTimeout(cursorCalloutTimer);
-        cursorCalloutTimer = setTimeout(sembunyikanNotifDepanKursor, 2800);
+        cursorCalloutTimer = setTimeout(sembunyikanNotifDepanKursor, 2600);
+      }
+
+      /* MENJAGA KURSOR & KEYBOARD STANDBY SETELAH MENGETIK */
+      function pertahankanKursorDanKeyboard(el) {
+        if (!el) return;
+        activeCellEl = el;
+        isKeyboardOpen = true;
+        sorotSelAktif(el);
+        try {
+          if (document.activeElement !== el) {
+            el.focus({ preventScroll: true });
+          }
+          const len = String(el.value ?? "").length;
+          el.setSelectionRange(len, len);
+        } catch (_) {}
+      }
+
+      function sorotSelAktif(el) {
+        document.querySelectorAll(".cell-input.is-cursor-active, .cell-max-input.is-cursor-active").forEach(x => {
+          if (x !== el) x.classList.remove("is-cursor-active");
+        });
+        document.querySelectorAll("tbody tr.is-active-row").forEach(tr => tr.classList.remove("is-active-row"));
+
+        if (el) {
+          el.classList.add("is-cursor-active");
+          const tr = el.closest("tr[data-row-s]");
+          if (tr) tr.classList.add("is-active-row");
+        }
       }
 
       function punyaSkorMaksimumValid(qIdx) {
@@ -1298,7 +1326,7 @@
         return !Number.isNaN(num) && num > 0;
       }
 
-      function sinkronkanStatusSkorMaksimum() {
+      function sinkronkanStatusSkorMaksimum(perbaruiPesanStatus = true) {
         const n = Math.max(1, Number(ctx.jumlahSoal) || 1);
         const soalKosong = [];
         for (let q = 0; q < n; q++) {
@@ -1310,10 +1338,11 @@
             sInp.classList.toggle("is-locked-max", !valid);
           });
         }
+        if (!perbaruiPesanStatus) return;
         if (soalKosong.length === n) {
           setStatus(`⚠ ${PESAN_SKOR_MAX_KOSONG}`, true);
         } else if (soalKosong.length > 0) {
-          setStatus(`⚠ Skor maks soal ${soalKosong.join(", ")} kosong — isi dulu untuk mengedit soal tsb`, true);
+          setStatus(`⚠ Skor maks soal ${soalKosong.join(", ")} kosong`, true);
         } else {
           const st = byId("statusAnalisis");
           if (st && st.classList.contains("is-warning")) setStatus("", false);
@@ -1321,6 +1350,7 @@
       }
 
       function kirimTinggiFrameKeParent() {
+        if (isKeyboardOpen) return;
         if (!window.parent || window.parent === window) return;
         try {
           const sheet = byId("sheetAnalisis");
@@ -1329,22 +1359,27 @@
         } catch (_) {}
       }
 
-      /* NAVIGASI KURSOR UNTUK HP */
+      /* 4 ARAH KURSOR (AKTIF TERUS DI HP & MODE MOBILE) */
+      function isTampilanMobile() {
+        return (window.innerWidth || document.documentElement.clientWidth || 0) <= 900;
+      }
+
       function updateMobileArrowBar(el) {
         const bar = byId("mobileArrowBar");
         const info = byId("mobileArrowInfo");
         if (!bar || !info) return;
-        if (!el || window.innerWidth > 900) {
+        const target = el || activeCellEl;
+        if (!target || !isTampilanMobile()) {
           bar.classList.remove("is-visible");
           return;
         }
-        if (el.classList.contains("cell-max-input")) {
-          const q = Number(el.dataset.maxQ) || 0;
+        if (target.classList.contains("cell-max-input")) {
+          const q = Number(target.dataset.maxQ) || 0;
           const label = ctx.pgesaiItems[q]?.label || String(q + 1);
           info.textContent = `Skor Maks Soal ${label}`;
-        } else if (el.classList.contains("cell-input")) {
-          const s = Number(el.dataset.s) || 0;
-          const q = Number(el.dataset.q) || 0;
+        } else if (target.classList.contains("cell-input")) {
+          const s = Number(target.dataset.s) || 0;
+          const q = Number(target.dataset.q) || 0;
           const nama = ctx.siswaList[s] || `Siswa ${s + 1}`;
           const label = ctx.pgesaiItems[q]?.label || String(q + 1);
           info.textContent = `${s + 1}. ${nama} • Soal ${label}`;
@@ -1392,8 +1427,7 @@
         }
         const target = grid[rIdx]?.[Math.min(cIdx, grid[rIdx].length - 1)];
         if (target) {
-          activeCellEl = target;
-          target.focus({ preventScroll: false });
+          pertahankanKursorDanKeyboard(target);
           pastikanSelTerlihat(target);
           updateMobileArrowBar(target);
           if (target.classList.contains("cell-input")) {
@@ -1409,14 +1443,6 @@
       byId("btnNavRight").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("right"); });
       byId("btnNavUp").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("up"); });
       byId("btnNavDown").addEventListener("pointerdown", e => { e.preventDefault(); pindahKeArah("down"); });
-      byId("btnNavDone").addEventListener("pointerdown", e => {
-        e.preventDefault();
-        activeCellEl = null;
-        byId("mobileArrowBar").classList.remove("is-visible");
-        if (document.activeElement && typeof document.activeElement.blur === "function") {
-          document.activeElement.blur();
-        }
-      });
 
       /* DROPDOWN KUSTOM */
       function tutupSemuaCustomDropdown(kecualiWrapper = null) {
@@ -1497,9 +1523,6 @@
         if (!e.target.closest(".custom-dd")) tutupSemuaCustomDropdown();
         if (!e.target.closest("#cursorCalloutSkorMax") && !e.target.closest(".cell-input")) {
           sembunyikanNotifDepanKursor();
-        }
-        if (!e.target.closest(".cell-input") && !e.target.closest(".cell-max-input") && !e.target.closest("#mobileArrowBar")) {
-          byId("mobileArrowBar")?.classList.remove("is-visible");
         }
       });
 
@@ -2202,7 +2225,7 @@
           kirimTinggiFrameKeParent();
         });
         pasangEventTabelDanKeyboard();
-        sinkronkanStatusSkorMaksimum();
+        sinkronkanStatusSkorMaksimum(true);
         hitungSemuaRumusExcel();
       }
 
@@ -2481,33 +2504,46 @@
         tabel.querySelectorAll(".cell-max-input").forEach(inp => {
           inp.addEventListener("pointerdown", () => {
             activeCellEl = inp;
+            isKeyboardOpen = true;
+            sorotSelAktif(inp);
             sembunyikanNotifDepanKursor();
           });
           inp.addEventListener("focus", () => {
             activeCellEl = inp;
+            isKeyboardOpen = true;
+            sorotSelAktif(inp);
             sembunyikanNotifDepanKursor();
             updateMobileArrowBar(inp);
           });
           inp.addEventListener("input", e => {
             activeCellEl = e.target;
+            isKeyboardOpen = true;
+            sorotSelAktif(e.target);
             const q = Number(e.target.dataset.maxQ);
             const raw = String(e.target.value ?? "");
             const cleaned = raw.replace(",", ".").replace(/[^0-9.]/g, "");
             if (raw !== cleaned) {
-              const pos = e.target.selectionStart ?? cleaned.length;
               e.target.value = cleaned;
-              try { e.target.setSelectionRange(pos, pos); } catch (_) {}
             }
             const parsed = parseAngkaManual(cleaned);
             ctx.maxPerSoal[q] = parsed === null ? "" : Math.max(0, parsed);
             if (ctx.modePGESAI && ctx.pgesaiItems[q]) {
               ctx.pgesaiItems[q].maxSkor = ctx.maxPerSoal[q] === "" ? "" : ctx.maxPerSoal[q];
             }
+            sinkronkanStatusSkorMaksimum(false);
             hitungSemuaRumusExcel();
+            updateMobileArrowBar(e.target);
+            pertahankanKursorDanKeyboard(e.target);
             jadwalkanSimpanOtomatis();
           });
           inp.addEventListener("blur", () => {
-            sinkronkanStatusSkorMaksimum();
+            sinkronkanStatusSkorMaksimum(true);
+            setTimeout(() => {
+              const act = document.activeElement;
+              if (!act || (!act.classList.contains("cell-input") && !act.classList.contains("cell-max-input") && !act.closest("#mobileArrowBar"))) {
+                isKeyboardOpen = false;
+              }
+            }, 150);
           });
         });
 
@@ -2524,12 +2560,24 @@
 
           inp.addEventListener("pointerdown", function (e) {
             activeCellEl = this;
+            isKeyboardOpen = true;
+            sorotSelAktif(this);
             cekMax(e, false);
           });
           inp.addEventListener("focus", function (e) {
             activeCellEl = this;
+            isKeyboardOpen = true;
+            sorotSelAktif(this);
             cekMax(e, false);
             updateMobileArrowBar(this);
+          });
+          inp.addEventListener("blur", function () {
+            setTimeout(() => {
+              const act = document.activeElement;
+              if (!act || (!act.classList.contains("cell-input") && !act.classList.contains("cell-max-input") && !act.closest("#mobileArrowBar"))) {
+                isKeyboardOpen = false;
+              }
+            }, 150);
           });
           inp.addEventListener("beforeinput", function (e) {
             if (e.inputType === "deleteContentBackward" || e.inputType === "deleteContentForward") return;
@@ -2556,14 +2604,14 @@
 
           inp.addEventListener("input", function (e) {
             activeCellEl = this;
+            isKeyboardOpen = true;
+            sorotSelAktif(this);
             const nama = decodeURIComponent(this.dataset.nama);
             const q = Number(this.dataset.q);
             const raw = String(e.target.value ?? "");
             const cleaned = raw.replace(",", ".").replace(/[^0-9.]/g, "");
             if (raw !== cleaned) {
-              const pos = e.target.selectionStart ?? cleaned.length;
               this.value = cleaned;
-              try { this.setSelectionRange(pos, pos); } catch (_) {}
             }
 
             if (cleaned !== "" && !punyaSkorMaksimumValid(q)) {
@@ -2571,6 +2619,7 @@
               if (!ctx.skorSiswa[nama]) ctx.skorSiswa[nama] = [];
               ctx.skorSiswa[nama][q] = "";
               tampilkanNotifDiDepanKursor(this, e, PESAN_SKOR_MAX_KOSONG);
+              pertahankanKursorDanKeyboard(this);
               return;
             }
 
@@ -2580,11 +2629,12 @@
             if (val !== "" && val > maxQ) {
               val = maxQ;
               this.value = String(maxQ);
-              showToast(`Skor maksimal soal ${q + 1} adalah ${maxQ}`, true);
             }
             if (!ctx.skorSiswa[nama]) ctx.skorSiswa[nama] = [];
             ctx.skorSiswa[nama][q] = val;
             hitungSemuaRumusExcel();
+            updateMobileArrowBar(this);
+            pertahankanKursorDanKeyboard(this);
             jadwalkanSimpanOtomatis();
           });
         });
@@ -2764,6 +2814,7 @@
         const data = event?.data;
         if (!data || typeof data !== "object") return;
         if (data.type === "ANALISIS_SYNC") {
+          if (isKeyboardOpen) return;
           if (data.tingkatan) ctx.tingkatan = normalisasiTingkatan(data.tingkatan);
           if (data.tp) ctx.tp = String(data.tp).trim();
           if (data.semester) ctx.semester = normalisasiSemester(data.semester);
@@ -2795,6 +2846,7 @@
       });
 
       window.addEventListener("storage", e => {
+        if (isKeyboardOpen) return;
         if (e.key === DB_KEY || e.key === PILIHAN_KEY || e.key === LAST_SESSION_KEY || e.key === GURU_LAST_KEY) {
           muatDariAdmin({ preferPGESAI: false, userPickedJenis: false });
         }
@@ -2816,13 +2868,15 @@
 
       window.addEventListener("resize", () => {
         sembunyikanNotifDepanKursor();
-        if (activeCellEl && document.activeElement === activeCellEl) {
+        if (activeCellEl) {
           updateMobileArrowBar(activeCellEl);
         }
-        requestAnimationFrame(() => {
-          sinkronkanTinggiSticky();
-          kirimTinggiFrameKeParent();
-        });
+        if (!isKeyboardOpen) {
+          requestAnimationFrame(() => {
+            sinkronkanTinggiSticky();
+            kirimTinggiFrameKeParent();
+          });
+        }
       });
 
       if (window.parent && window.parent !== window) {
