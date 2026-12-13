@@ -142,7 +142,7 @@
       flex-shrink: 0;
     }
 
-    /* PANEL KONTROL ATAS (SIMPAN, HAPUS NILAI & CETAK BERSAMA DI SINI) */
+    /* PANEL KONTROL ATAS */
     .analisis-toolbar {
       display: flex;
       flex-direction: column;
@@ -419,7 +419,7 @@
       display: none;
     }
 
-    /* PANEL 4 ARAH KURSOR (AKTIF TERUS DI HP & MODE MOBILE) */
+    /* PANEL 4 ARAH KURSOR */
     .mobile-arrow-bar {
       display: none;
       align-items: center;
@@ -780,18 +780,24 @@
       background: #ffffff;
     }
 
-    /* TANDA TANGAN */
+    /* TANDA TANGAN BERSIH (KIRI KAMAD, KANAN GURU) */
     .ttd-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      justify-content: space-between;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 32px;
+      row-gap: 16px;
       align-items: start;
       margin-top: 16px;
       font-size: 11.5px;
+      width: 100%;
     }
     .ttd-box {
+      min-width: 0;
+      width: 100%;
+      max-width: 340px;
       padding-left: 24px;
       text-align: left;
+      line-height: 1.45;
     }
     .ttd-box-right {
       justify-self: end;
@@ -802,11 +808,39 @@
     .ttd-space {
       height: 52px;
     }
-    .ttd-editable {
-      border-bottom: 1px dashed #94a3b8;
-      padding: 1px 3px;
-      display: inline-block;
-      min-width: 160px;
+    .ttd-nip-line {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      width: 100%;
+    }
+    .ttd-nip-label {
+      flex-shrink: 0;
+    }
+    .ttd-input {
+      width: 100%;
+      min-width: 0;
+      border: none;
+      outline: none;
+      padding: 1px 2px;
+      margin: 0;
+      background: transparent;
+      color: inherit;
+      font-size: 11.5px;
+      font-family: Arial, Helvetica, sans-serif;
+      line-height: 1.4;
+    }
+    .ttd-input-bold {
+      font-weight: 700;
+    }
+    .ttd-input::placeholder {
+      color: #94a3b8;
+      font-weight: 400;
+    }
+    .ttd-input:focus {
+      background: #f0fdf4;
+      border-radius: 3px;
     }
 
     @media (max-width: 720px) {
@@ -819,8 +853,14 @@
       table.main-table { --no-w: 28px; --nama-w: 132px; }
       .cell-max-input, .cell-input { width: 34px; height: 28px; font-size: 13px; }
       .info-grid { grid-template-columns: 1fr; gap: 6px; }
-      .ttd-grid { grid-template-columns: 1fr; gap: 16px; }
-      .ttd-box, .ttd-box-right { justify-self: start; padding-left: 0; padding-right: 0; }
+      .ttd-grid { column-gap: 12px; }
+      .ttd-box { padding-left: 4px; }
+      .ttd-box-right { padding-right: 4px; }
+    }
+
+    @media (max-width: 540px) {
+      .ttd-grid { grid-template-columns: 1fr; gap: 14px; }
+      .ttd-box, .ttd-box-right { justify-self: start; padding-left: 0; padding-right: 0; max-width: 100%; }
     }
 
     @media print {
@@ -837,7 +877,9 @@
       }
       .cell-max-input, .cell-input { border: none; background: transparent; }
       .remedi-textarea { border: none; resize: none; padding: 0; }
-      .ttd-editable { border-bottom: none; }
+      .ttd-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
+      .ttd-input { border: none !important; background: transparent !important; }
+      .ttd-input::placeholder { color: transparent !important; }
     }
   </style>
 </head>
@@ -999,15 +1041,15 @@
           <div>Mengetahui,</div>
           <div>Kepala Madrasah</div>
           <div class="ttd-space"></div>
-          <div><strong><span class="ttd-editable" id="ttdKepsek" contenteditable="true">-</span></strong></div>
-          <div>NIP : <span class="ttd-editable" id="ttdNipKepsek" contenteditable="true" style="min-width: 110px;">-</span></div>
+          <div><input type="text" class="ttd-input ttd-input-bold" id="ttdKepsek" placeholder="Nama Kepala Madrasah" autocomplete="off" spellcheck="false" /></div>
+          <div class="ttd-nip-line"><span class="ttd-nip-label">NIP :</span><input type="text" class="ttd-input" id="ttdNipKepsek" placeholder="" autocomplete="off" spellcheck="false" /></div>
         </div>
         <div class="ttd-box ttd-box-right">
-          <div><span class="ttd-editable" id="ttdTanggal" contenteditable="true">Bantaeng, ............ 2026</span></div>
+          <div><input type="text" class="ttd-input" id="ttdTanggal" placeholder="Bantaeng, Tanggal Bulan Tahun" autocomplete="off" spellcheck="false" /></div>
           <div>Guru Bidang Studi</div>
           <div class="ttd-space"></div>
-          <div><strong><span class="ttd-editable" id="ttdGuru" contenteditable="true">-</span></strong></div>
-          <div>NIP : <span class="ttd-editable" id="ttdNipGuru" contenteditable="true" style="min-width: 110px;">-</span></div>
+          <div><input type="text" class="ttd-input ttd-input-bold" id="ttdGuru" placeholder="Nama Guru Bidang Studi" autocomplete="off" spellcheck="false" /></div>
+          <div class="ttd-nip-line"><span class="ttd-nip-label">NIP :</span><input type="text" class="ttd-input" id="ttdNipGuru" placeholder="" autocomplete="off" spellcheck="false" /></div>
         </div>
       </div>
     </div>
@@ -1019,6 +1061,7 @@
       const PILIHAN_KEY = "analisis_pilihan_aktif_v1";
       const LAST_SESSION_KEY = "analisis_sesi_terakhir_v1";
       const GURU_LAST_KEY = "analisis_pilihan_guru_terakhir_v1";
+      const GURU_MAPEL_SYNC_KEY = "analisis_guru_mapel_sync_v1";
       const PESAN_SKOR_MAX_KOSONG = "Silahkan isi skor maksimum anda lebih dahulu";
 
       const OPSI_SUMATIF = [
@@ -1029,6 +1072,11 @@
         "SUMATIF AKHIR SEMESTER"
       ];
 
+      const SEMUA_JENIS_ANALISIS = [
+        ...OPSI_SUMATIF,
+        "PILIHAN GANDA + ESAI"
+      ];
+
       const NAMA_MADRASAH = {
         MA: "MA. AS'ADIYAH ERENG-ERENG",
         MTs: "MTs. AS'ADIYAH ERENG-ERENG"
@@ -1037,6 +1085,17 @@
       const ALAMAT_MADRASAH = {
         MA: "Jl. H. Muh. Thahir No. 4, Kelurahan Ereng-Ereng, Kecamatan Tompobulu, Kabupaten Bantaeng, Sulawesi Selatan",
         MTs: "Pattiro, Kelurahan Ereng-Ereng, Kecamatan Tompobulu, Kabupaten Bantaeng, Sulawesi Selatan"
+      };
+
+      const KAMAD_MADRASAH = {
+        MA: {
+          namaKepsek: "ANDI ARIFUDDIN NOWA, S.Sos",
+          nipKepsek: ""
+        },
+        MTs: {
+          namaKepsek: "Hj.NAJDIAH. S.Ag, S.Pd.I",
+          nipKepsek: "197106262007102002"
+        }
       };
 
       const KELAS_FALLBACK = {
@@ -1083,12 +1142,16 @@
         skorSiswa: {},
         bentukRemedi: "",
         namaGuru: "",
+        nipGuru: "",
         namaKepsek: "",
+        nipKepsek: "",
+        tempatTanggalBulan: "",
         modeSimulasi: false
       };
 
       let activeCellEl = null;
       let isKeyboardOpen = false;
+      let isEditingTtd = false;
       let saveTimer = null;
       let popupTimer = null;
       let cursorCalloutTimer = null;
@@ -1109,6 +1172,135 @@
       function normalisasiSemester(val) {
         const s = String(val || "GANJIL").trim().toUpperCase();
         return s.includes("GENAP") ? "GENAP" : "GANJIL";
+      }
+
+      function bersihkanTeksKosong(val) {
+        const s = String(val ?? "").replace(/\u00a0/g, " ").trim();
+        if (!s || s === "-" || /^\.+$/.test(s) || /^\(?\s*\.{3,}\s*\)?$/.test(s)) {
+          return "";
+        }
+        return s;
+      }
+
+      function getKamadBawaanTingkatan(tingkatanVal) {
+        const t = normalisasiTingkatan(tingkatanVal || ctx.tingkatan);
+        const cfg = KAMAD_MADRASAH[t] || KAMAD_MADRASAH.MA;
+        return {
+          namaKepsek: bersihkanTeksKosong(cfg.namaKepsek),
+          nipKepsek: bersihkanTeksKosong(cfg.nipKepsek)
+        };
+      }
+
+      function getMapelSyncKey() {
+        return `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}`;
+      }
+
+      function bacaGuruMapelSyncCache() {
+        if (!ctx.kelas || !ctx.mapel) return { namaGuru: "", nipGuru: "", updatedAt: 0 };
+        const key = getMapelSyncKey();
+        try {
+          const store = JSON.parse(localStorage.getItem(GURU_MAPEL_SYNC_KEY) || "{}");
+          const item = store?.[key];
+          if (item && typeof item === "object") {
+            return {
+              namaGuru: bersihkanTeksKosong(item.namaGuru),
+              nipGuru: bersihkanTeksKosong(item.nipGuru),
+              updatedAt: Number(item.updatedAt || 0)
+            };
+          }
+        } catch (_) {}
+        return { namaGuru: "", nipGuru: "", updatedAt: 0 };
+      }
+
+      function simpanGuruMapelSyncCache(namaGuru, nipGuru) {
+        if (!ctx.kelas || !ctx.mapel) return;
+        const cleanNama = bersihkanTeksKosong(namaGuru);
+        const cleanNip = bersihkanTeksKosong(nipGuru);
+        const key = getMapelSyncKey();
+        try {
+          const store = JSON.parse(localStorage.getItem(GURU_MAPEL_SYNC_KEY) || "{}");
+          const prev = store?.[key] || {};
+          store[key] = {
+            namaGuru: cleanNama || bersihkanTeksKosong(prev.namaGuru) || "",
+            nipGuru: cleanNip || bersihkanTeksKosong(prev.nipGuru) || "",
+            updatedAt: Date.now()
+          };
+          localStorage.setItem(GURU_MAPEL_SYNC_KEY, JSON.stringify(store));
+        } catch (_) {}
+      }
+
+      function cariGuruMapelTersimpan(db) {
+        const syncCache = bacaGuruMapelSyncCache();
+        let namaGuru = syncCache.namaGuru;
+        let nipGuru = syncCache.nipGuru;
+        let latestTime = syncCache.updatedAt;
+
+        const mapAnalisis = db?.analisis || {};
+        if (!ctx.kelas || !ctx.mapel) return { namaGuru, nipGuru };
+
+        const urutanCek = [
+          ctx.jenisAnalisis,
+          ...SEMUA_JENIS_ANALISIS
+        ].filter(Boolean);
+
+        for (const jenis of urutanCek) {
+          const k = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}__${jenis}`;
+          const item = mapAnalisis[k];
+          if (!item) continue;
+          const itemTime = Date.parse(item.updatedAt || 0) || 0;
+          const itemNama = bersihkanTeksKosong(item.namaGuru);
+          const itemNip = bersihkanTeksKosong(item.nipGuru);
+
+          if (!namaGuru && itemNama) {
+            namaGuru = itemNama;
+            latestTime = Math.max(latestTime, itemTime);
+          } else if (itemNama && itemTime > latestTime) {
+            namaGuru = itemNama;
+            latestTime = itemTime;
+          }
+
+          if (!nipGuru && itemNip) {
+            nipGuru = itemNip;
+          } else if (itemNip && itemTime >= latestTime) {
+            nipGuru = itemNip;
+          }
+        }
+
+        if (!namaGuru || !nipGuru) {
+          const legacyKey = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}`;
+          const leg = mapAnalisis[legacyKey];
+          if (leg) {
+            if (!namaGuru) namaGuru = bersihkanTeksKosong(leg.namaGuru);
+            if (!nipGuru) nipGuru = bersihkanTeksKosong(leg.nipGuru);
+          }
+        }
+
+        return { namaGuru, nipGuru };
+      }
+
+      function sinkronkanGuruKeSemuaJenisMapel(db, namaGuru, nipGuru) {
+        if (!db || !db.analisis || !ctx.kelas || !ctx.mapel) return;
+        const cleanNama = bersihkanTeksKosong(namaGuru);
+        const cleanNip = bersihkanTeksKosong(nipGuru);
+        simpanGuruMapelSyncCache(cleanNama, cleanNip);
+
+        const nowIso = new Date().toISOString();
+        SEMUA_JENIS_ANALISIS.forEach(jenis => {
+          const k = `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}__${jenis}`;
+          if (k === getAnalisisKey()) return;
+          if (!db.analisis[k]) {
+            db.analisis[k] = {
+              jenisAnalisis: jenis,
+              namaGuru: cleanNama,
+              nipGuru: cleanNip,
+              updatedAt: nowIso
+            };
+          } else {
+            db.analisis[k].namaGuru = cleanNama;
+            db.analisis[k].nipGuru = cleanNip;
+            db.analisis[k].updatedAt = nowIso;
+          }
+        });
       }
 
       function parseAngkaManual(rawStr) {
@@ -1286,7 +1478,6 @@
         cursorCalloutTimer = setTimeout(sembunyikanNotifDepanKursor, 2600);
       }
 
-      /* MENJAGA KURSOR & KEYBOARD STANDBY SETELAH MENGETIK */
       function pertahankanKursorDanKeyboard(el) {
         if (!el) return;
         activeCellEl = el;
@@ -1350,7 +1541,7 @@
       }
 
       function kirimTinggiFrameKeParent() {
-        if (isKeyboardOpen) return;
+        if (isKeyboardOpen || isEditingTtd) return;
         if (!window.parent || window.parent === window) return;
         try {
           const sheet = byId("sheetAnalisis");
@@ -1359,7 +1550,7 @@
         } catch (_) {}
       }
 
-      /* 4 ARAH KURSOR (AKTIF TERUS DI HP & MODE MOBILE) */
+      /* 4 ARAH KURSOR */
       function isTampilanMobile() {
         return (window.innerWidth || document.documentElement.clientWidth || 0) <= 900;
       }
@@ -1724,6 +1915,12 @@
           ctx.maxPerSoal = Array(ctx.jumlahSoal).fill("");
           ctx.skorSiswa = {};
           ctx.siswaList.forEach(s => { ctx.skorSiswa[s] = Array(ctx.jumlahSoal).fill(""); });
+          const kamadSim = getKamadBawaanTingkatan(ctx.tingkatan);
+          ctx.namaKepsek = kamadSim.namaKepsek;
+          ctx.nipKepsek = kamadSim.nipKepsek;
+          ctx.namaGuru = "";
+          ctx.nipGuru = "";
+          ctx.tempatTanggalBulan = "";
           sinkronkanSemuaCustomDropdown();
           perbaruiIdentitasKop(db, pData, null);
           renderTabel();
@@ -1788,9 +1985,15 @@
           });
         }
 
+        const kamadDefault = getKamadBawaanTingkatan(ctx.tingkatan);
+        const guruShared = cariGuruMapelTersimpan(db);
+
         ctx.bentukRemedi = existing?.bentukRemedi || "";
-        ctx.namaGuru = existing?.namaGuru || "";
-        ctx.namaKepsek = existing?.namaKepsek || "";
+        ctx.namaKepsek = bersihkanTeksKosong(existing?.namaKepsek) || kamadDefault.namaKepsek;
+        ctx.nipKepsek = bersihkanTeksKosong(existing?.nipKepsek) || kamadDefault.nipKepsek;
+        ctx.namaGuru = guruShared.namaGuru || bersihkanTeksKosong(existing?.namaGuru) || "";
+        ctx.nipGuru = guruShared.nipGuru || bersihkanTeksKosong(existing?.nipGuru) || "";
+        ctx.tempatTanggalBulan = bersihkanTeksKosong(existing?.tempatTanggalBulan);
 
         ctx.skorSiswa = {};
         ctx.siswaList.forEach(nama => {
@@ -1823,14 +2026,23 @@
         byId("dispJmlPeserta").textContent = ctx.siswaList.length;
         byId("dispKKM").textContent = ctx.kkm;
 
-        const ttdKelas = pData?.ttdPerKelas?.[ctx.kelas] || {};
-        const kepsek = existing?.namaKepsek || ttdKelas.kepalaMadrasah || (ctx.tingkatan === "MA" ? "ANDI ARIFUDDIN NOWA, S.Sos" : "(........................................)");
-        const guru = existing?.namaGuru || ttdKelas.waliKelas || "(........................................)";
-        const tgl = existing?.tempatTanggalBulan || ttdKelas.tanggalLengkap || ttdKelas.tanggalBulan || "Bantaeng, ............ 2026";
+        if (isEditingTtd) return;
 
-        byId("ttdKepsek").textContent = kepsek;
-        byId("ttdGuru").textContent = guru;
-        byId("ttdTanggal").textContent = tgl;
+        const kamadDefault = getKamadBawaanTingkatan(ctx.tingkatan);
+        const guruShared = cariGuruMapelTersimpan(db);
+        const ttdKelas = pData?.ttdPerKelas?.[ctx.kelas] || {};
+
+        const kepsek = bersihkanTeksKosong(existing?.namaKepsek) || kamadDefault.namaKepsek;
+        const nipKepsek = bersihkanTeksKosong(existing?.nipKepsek) || kamadDefault.nipKepsek;
+        const guru = guruShared.namaGuru || bersihkanTeksKosong(existing?.namaGuru) || "";
+        const nipGuru = guruShared.nipGuru || bersihkanTeksKosong(existing?.nipGuru) || "";
+        const tgl = bersihkanTeksKosong(existing?.tempatTanggalBulan) || bersihkanTeksKosong(ttdKelas.tanggalLengkap) || bersihkanTeksKosong(ttdKelas.tanggalBulan) || "";
+
+        if (document.activeElement !== byId("ttdKepsek")) byId("ttdKepsek").value = kepsek;
+        if (document.activeElement !== byId("ttdNipKepsek")) byId("ttdNipKepsek").value = nipKepsek;
+        if (document.activeElement !== byId("ttdGuru")) byId("ttdGuru").value = guru;
+        if (document.activeElement !== byId("ttdNipGuru")) byId("ttdNipGuru").value = nipGuru;
+        if (document.activeElement !== byId("ttdTanggal")) byId("ttdTanggal").value = tgl;
       }
 
       function sinkronkanTinggiSticky() {
@@ -2668,6 +2880,21 @@
         if (ctx.jenisAnalisis === "SUMATIF 1" && db.analisis[legacyKey]) {
           delete db.analisis[legacyKey];
         }
+
+        const kamadDefault = getKamadBawaanTingkatan(ctx.tingkatan);
+        const namaKepsek = bersihkanTeksKosong(byId("ttdKepsek")?.value) || kamadDefault.namaKepsek;
+        const nipKepsek = bersihkanTeksKosong(byId("ttdNipKepsek")?.value) || kamadDefault.nipKepsek;
+        const namaGuru = bersihkanTeksKosong(byId("ttdGuru")?.value);
+        const nipGuru = bersihkanTeksKosong(byId("ttdNipGuru")?.value);
+        const tempatTanggalBulan = bersihkanTeksKosong(byId("ttdTanggal")?.value);
+
+        ctx.namaKepsek = namaKepsek;
+        ctx.nipKepsek = nipKepsek;
+        ctx.namaGuru = namaGuru;
+        ctx.nipGuru = nipGuru;
+        ctx.tempatTanggalBulan = tempatTanggalBulan;
+        simpanGuruMapelSyncCache(namaGuru, nipGuru);
+
         const payload = {
           jenisAnalisis: ctx.jenisAnalisis,
           judul: buatJudulKop(),
@@ -2678,12 +2905,15 @@
           maxPerSoal: [...ctx.maxPerSoal],
           skorSiswa: JSON.parse(JSON.stringify(ctx.skorSiswa)),
           bentukRemedi: ctx.bentukRemedi,
-          namaKepsek: byId("ttdKepsek")?.textContent.trim() || "",
-          namaGuru: byId("ttdGuru")?.textContent.trim() || "",
-          tempatTanggalBulan: byId("ttdTanggal")?.textContent.trim() || "",
+          namaKepsek,
+          nipKepsek,
+          namaGuru,
+          nipGuru,
+          tempatTanggalBulan,
           updatedAt: new Date().toISOString()
         };
         db.analisis[key] = payload;
+        sinkronkanGuruKeSemuaJenisMapel(db, namaGuru, nipGuru);
         simpanDB(db);
 
         if (window.parent && window.parent !== window) {
@@ -2692,6 +2922,7 @@
               type: "ANALISIS_SAVED",
               analisisKey: key,
               analisisData: payload,
+              db: db,
               replaceExisting: true
             }, "*");
           } catch (_) {}
@@ -2758,10 +2989,29 @@
 
       ["ttdKepsek", "ttdNipKepsek", "ttdGuru", "ttdNipGuru", "ttdTanggal"].forEach(id => {
         const el = byId(id);
-        if (el) el.addEventListener("input", () => jadwalkanSimpanOtomatis());
+        if (!el) return;
+        el.addEventListener("focus", () => {
+          isEditingTtd = true;
+        });
+        el.addEventListener("input", () => {
+          isEditingTtd = true;
+          if (id === "ttdGuru" || id === "ttdNipGuru") {
+            ctx.namaGuru = bersihkanTeksKosong(byId("ttdGuru")?.value);
+            ctx.nipGuru = bersihkanTeksKosong(byId("ttdNipGuru")?.value);
+            simpanGuruMapelSyncCache(ctx.namaGuru, ctx.nipGuru);
+            jadwalkanSimpanOtomatis();
+          }
+        });
+        el.addEventListener("blur", () => {
+          isEditingTtd = false;
+          simpanAnalisisSekarang(false);
+        });
       });
 
-      byId("btnSimpanAnalisis").addEventListener("click", () => simpanAnalisisSekarang(true));
+      byId("btnSimpanAnalisis").addEventListener("click", () => {
+        isEditingTtd = false;
+        simpanAnalisisSekarang(true);
+      });
 
       function jalankanKosongkanSkor() {
         ctx.siswaList.forEach(nama => {
@@ -2814,7 +3064,7 @@
         const data = event?.data;
         if (!data || typeof data !== "object") return;
         if (data.type === "ANALISIS_SYNC") {
-          if (isKeyboardOpen) return;
+          if (isKeyboardOpen || isEditingTtd) return;
           if (data.tingkatan) ctx.tingkatan = normalisasiTingkatan(data.tingkatan);
           if (data.tp) ctx.tp = String(data.tp).trim();
           if (data.semester) ctx.semester = normalisasiSemester(data.semester);
@@ -2846,8 +3096,8 @@
       });
 
       window.addEventListener("storage", e => {
-        if (isKeyboardOpen) return;
-        if (e.key === DB_KEY || e.key === PILIHAN_KEY || e.key === LAST_SESSION_KEY || e.key === GURU_LAST_KEY) {
+        if (isKeyboardOpen || isEditingTtd) return;
+        if (e.key === DB_KEY || e.key === PILIHAN_KEY || e.key === LAST_SESSION_KEY || e.key === GURU_LAST_KEY || e.key === GURU_MAPEL_SYNC_KEY) {
           muatDariAdmin({ preferPGESAI: false, userPickedJenis: false });
         }
       });
@@ -2871,7 +3121,7 @@
         if (activeCellEl) {
           updateMobileArrowBar(activeCellEl);
         }
-        if (!isKeyboardOpen) {
+        if (!isKeyboardOpen && !isEditingTtd) {
           requestAnimationFrame(() => {
             sinkronkanTinggiSticky();
             kirimTinggiFrameKeParent();
