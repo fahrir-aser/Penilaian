@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content" />
   <title>Analisis Penilaian</title>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style id="dynamicPrintStyle">
     @page {
       size: 330mm 216mm landscape;
@@ -49,7 +51,137 @@
       min-width: 0;
     }
 
-    /* NOTIFIKASI KECIL INTERAKTIF (LAPTOP & HP) */
+    /* KARTU NOTIFIKASI KONFIRMASI DOWNLOAD EXCEL */
+    .excel-confirm-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 10050;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .excel-confirm-backdrop.is-open {
+      display: flex;
+      opacity: 1;
+    }
+    .excel-confirm-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+      border: 1.5px solid #6ee7b7;
+      border-top: 5px solid #059669;
+      border-radius: 16px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.28);
+      padding: 18px 20px 16px;
+      transform: translateY(10px) scale(0.97);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .excel-confirm-backdrop.is-open .excel-confirm-card {
+      transform: translateY(0) scale(1);
+    }
+    .excel-confirm-head {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .excel-confirm-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 8px 16px rgba(5, 150, 105, 0.28);
+    }
+    .excel-confirm-title {
+      margin: 0 0 3px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #064e3b;
+    }
+    .excel-confirm-sub {
+      margin: 0;
+      font-size: 12px;
+      color: #475569;
+      line-height: 1.4;
+    }
+    .excel-confirm-meta {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 16px;
+      display: grid;
+      gap: 6px;
+      font-size: 11.5px;
+    }
+    .excel-confirm-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      align-items: baseline;
+    }
+    .excel-confirm-key {
+      color: #065f46;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+    .excel-confirm-val {
+      color: #0f172a;
+      font-weight: 800;
+      text-align: right;
+      word-break: break-word;
+    }
+    .excel-confirm-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+    .excel-btn-cancel {
+      min-height: 38px;
+      padding: 0 16px;
+      border-radius: 10px;
+      border: 1.5px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .excel-btn-cancel:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+    .excel-btn-confirm {
+      min-height: 38px;
+      padding: 0 18px;
+      border-radius: 10px;
+      border: 1.5px solid #047857;
+      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(5, 150, 105, 0.25);
+    }
+    .excel-btn-confirm:hover {
+      filter: brightness(1.05);
+      transform: translateY(-1px);
+    }
+
+    /* NOTIFIKASI KECIL INTERAKTIF */
     .cursor-callout-notif {
       position: fixed;
       top: 0;
@@ -398,6 +530,20 @@
       font-weight: 800;
       cursor: pointer;
     }
+    .analisis-btn-excel {
+      min-height: var(--ctrl-h);
+      padding: 5px 15px;
+      border-radius: 10px;
+      border: 1.5px solid #047857;
+      background: linear-gradient(135deg, #10b981 0%, #059669 60%, #047857 100%);
+      color: #ffffff;
+      font-size: var(--fs-btn);
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .analisis-btn-excel:hover {
+      filter: brightness(1.05);
+    }
 
     .analisis-status {
       font-size: var(--fs-label);
@@ -479,7 +625,7 @@
       width: 56px;
       height: 56px;
       object-fit: contain;
-      justify-self: start;
+      justify-self: center;
     }
     .kop-spacer {
       width: 64px;
@@ -778,35 +924,41 @@
       resize: vertical;
       margin-top: 4px;
       background: #ffffff;
+      color: #0f172a;
+    }
+    .print-mirror-text {
+      display: none;
     }
 
-    /* TANDA TANGAN BERSIH (KIRI KAMAD, KANAN GURU) */
+    /* TANDA TANGAN */
     .ttd-grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 32px;
       row-gap: 16px;
       align-items: start;
       margin-top: 16px;
       font-size: 11.5px;
       width: 100%;
+      break-inside: avoid;
+      page-break-inside: avoid;
     }
-    .ttd-box {
+    .ttd-box,
+    .ttd-box-right {
       min-width: 0;
       width: 100%;
       max-width: 340px;
       padding-left: 24px;
+      padding-right: 12px;
       text-align: left;
       line-height: 1.45;
+      justify-self: start;
     }
     .ttd-box-right {
       justify-self: end;
-      padding-left: 0;
-      padding-right: 24px;
-      text-align: left;
     }
     .ttd-space {
-      height: 52px;
+      height: 54px;
     }
     .ttd-nip-line {
       display: flex;
@@ -817,6 +969,7 @@
     }
     .ttd-nip-label {
       flex-shrink: 0;
+      font-weight: 600;
     }
     .ttd-input {
       width: 100%;
@@ -826,7 +979,7 @@
       padding: 1px 2px;
       margin: 0;
       background: transparent;
-      color: inherit;
+      color: #0f172a;
       font-size: 11.5px;
       font-family: Arial, Helvetica, sans-serif;
       line-height: 1.4;
@@ -854,32 +1007,152 @@
       .cell-max-input, .cell-input { width: 34px; height: 28px; font-size: 13px; }
       .info-grid { grid-template-columns: 1fr; gap: 6px; }
       .ttd-grid { column-gap: 12px; }
-      .ttd-box { padding-left: 4px; }
-      .ttd-box-right { padding-right: 4px; }
+      .ttd-box, .ttd-box-right { padding-left: 8px; padding-right: 4px; }
     }
 
     @media (max-width: 540px) {
       .ttd-grid { grid-template-columns: 1fr; gap: 14px; }
-      .ttd-box, .ttd-box-right { justify-self: start; padding-left: 0; padding-right: 0; max-width: 100%; }
+      .ttd-box, .ttd-box-right {
+        justify-self: start;
+        padding-left: 4px;
+        padding-right: 4px;
+        max-width: 100%;
+      }
+      .excel-confirm-actions {
+        flex-direction: column-reverse;
+      }
+      .excel-btn-cancel, .excel-btn-confirm {
+        width: 100%;
+      }
     }
 
     @media print {
-      body { background: #ffffff; }
-      .analisis-wrap { padding: 0; max-width: 100%; }
-      .analisis-toolbar, .mobile-arrow-bar, .analisis-popup-toast, .cursor-callout-notif, .custom-dd-menu, .no-print { display: none !important; }
-      .analisis-sheet { border: none; box-shadow: none; padding: 0; }
-      .table-wrap { max-height: none; overflow: visible; border: 1px solid #000; }
+      * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      html, body {
+        background: #ffffff !important;
+        width: 100% !important;
+        overflow: visible !important;
+      }
+      .analisis-wrap {
+        padding: 0 !important;
+        margin: 0 !important;
+        max-width: 100% !important;
+        width: 100% !important;
+      }
+      .analisis-toolbar,
+      .mobile-arrow-bar,
+      .analisis-popup-toast,
+      .cursor-callout-notif,
+      .excel-confirm-backdrop,
+      .custom-dd-menu,
+      .no-print {
+        display: none !important;
+      }
+      .analisis-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        padding: 0 !important;
+        border-radius: 0 !important;
+        width: 100% !important;
+      }
+      .kop-wrap {
+        grid-template-columns: 54px 1fr 54px !important;
+        gap: 8px !important;
+        padding-bottom: 6px !important;
+        margin-bottom: 8px !important;
+      }
+      .kop-logo {
+        width: 48px !important;
+        height: 48px !important;
+        display: block !important;
+      }
+      .kop-spacer {
+        display: block !important;
+        width: 54px !important;
+      }
+      .info-grid {
+        grid-template-columns: 1.2fr 1fr !important;
+        gap: 10px !important;
+        margin-bottom: 8px !important;
+        font-size: 10px !important;
+      }
+      .table-wrap {
+        max-height: none !important;
+        overflow: visible !important;
+        border: 1px solid #0f172a !important;
+        border-radius: 0 !important;
+        margin-bottom: 10px !important;
+      }
+      table.main-table {
+        width: 100% !important;
+        min-width: 0 !important;
+        table-layout: auto !important;
+        font-size: 8.8px !important;
+        --no-w: 24px !important;
+        --nama-w: 135px !important;
+      }
+      table.main-table th,
+      table.main-table td {
+        padding: 2px 2px !important;
+        border-color: #0f172a !important;
+      }
       table.main-table thead th,
       table.main-table thead td,
-      .col-no, .col-nama, td.sticky-rekap-label {
+      .col-no,
+      .col-nama,
+      td.sticky-rekap-label {
         position: static !important;
         box-shadow: none !important;
       }
-      .cell-max-input, .cell-input { border: none; background: transparent; }
-      .remedi-textarea { border: none; resize: none; padding: 0; }
-      .ttd-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important; }
-      .ttd-input { border: none !important; background: transparent !important; }
-      .ttd-input::placeholder { color: transparent !important; }
+      table.main-table thead tr:nth-child(3) th,
+      table.main-table thead tr:nth-child(3) td {
+        background: #22c55e !important;
+        color: #052e16 !important;
+      }
+      table.main-table thead th.blok-pg-hdr {
+        background: #99f6e4 !important;
+        color: #115e59 !important;
+      }
+      table.main-table thead th.blok-esai-hdr {
+        background: #fed7aa !important;
+        color: #7c2d12 !important;
+      }
+      tr {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+      .cell-max-input,
+      .cell-input,
+      .remedi-textarea,
+      .ttd-input {
+        display: none !important;
+      }
+      .print-mirror-text {
+        display: inline-block !important;
+        width: 100%;
+        white-space: pre-wrap;
+        word-break: break-word;
+        line-height: 1.35;
+      }
+      .ttd-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        column-gap: 28px !important;
+        margin-top: 12px !important;
+        font-size: 10.5px !important;
+      }
+      .ttd-box,
+      .ttd-box-right {
+        justify-self: center !important;
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        max-width: 300px !important;
+      }
+      .ttd-space {
+        height: 46px !important;
+      }
     }
   </style>
 </head>
@@ -889,6 +1162,41 @@
   <div class="analisis-popup-toast no-print" id="popupNotifAnalisis" role="alert" aria-live="assertive">
     <span id="popupNotifTeks"></span>
     <button type="button" class="analisis-popup-close" id="btnTutupPopupNotif" aria-label="Tutup notifikasi">&times;</button>
+  </div>
+
+  <!-- KARTU KONFIRMASI DOWNLOAD EXCEL -->
+  <div class="excel-confirm-backdrop no-print" id="excelConfirmModal" role="dialog" aria-modal="true" aria-labelledby="excelConfirmTitle">
+    <div class="excel-confirm-card">
+      <div class="excel-confirm-head">
+        <div class="excel-confirm-icon">XLSX</div>
+        <div>
+          <h3 class="excel-confirm-title" id="excelConfirmTitle">Konfirmasi Download Excel</h3>
+          <p class="excel-confirm-sub">Apakah Anda ingin mengunduh hasil analisis dalam format Excel (.xlsx) sesuai tampilan cetak?</p>
+        </div>
+      </div>
+      <div class="excel-confirm-meta">
+        <div class="excel-confirm-row">
+          <span class="excel-confirm-key">Madrasah / Kelas</span>
+          <span class="excel-confirm-val" id="excelMetaKelas">-</span>
+        </div>
+        <div class="excel-confirm-row">
+          <span class="excel-confirm-key">Mata Pelajaran</span>
+          <span class="excel-confirm-val" id="excelMetaMapel">-</span>
+        </div>
+        <div class="excel-confirm-row">
+          <span class="excel-confirm-key">Jenis Analisis</span>
+          <span class="excel-confirm-val" id="excelMetaJenis">-</span>
+        </div>
+        <div class="excel-confirm-row">
+          <span class="excel-confirm-key">Nama File</span>
+          <span class="excel-confirm-val" id="excelMetaFile">-</span>
+        </div>
+      </div>
+      <div class="excel-confirm-actions">
+        <button type="button" class="excel-btn-cancel" id="btnBatalDownloadExcel">Batal</button>
+        <button type="button" class="excel-btn-confirm" id="btnYaDownloadExcel">Ya, Download Excel</button>
+      </div>
+    </div>
   </div>
 
   <div class="analisis-wrap">
@@ -963,13 +1271,14 @@
             <button type="button" class="analisis-btn" id="btnSimpanAnalisis">Simpan</button>
             <button type="button" class="analisis-btn-danger" id="btnHapusNilaiAnalisis">Hapus Nilai</button>
             <button type="button" class="analisis-btn-secondary" id="btnCetakAnalisis">Cetak</button>
+            <button type="button" class="analisis-btn-excel" id="btnDownloadExcel">Download Excel</button>
           </div>
           <div class="analisis-status" id="statusAnalisis" role="status" aria-live="polite"></div>
         </div>
       </div>
 
       <div class="kop-wrap">
-        <img src="./logoaser.jpg" alt="Logo" class="kop-logo" id="kopLogo" />
+        <img src="./logoaser.jpg" alt="Logo" class="kop-logo" id="kopLogo" crossorigin="anonymous" />
         <div class="kop-text">
           <h1 id="kopJudul">ANALISIS ASESMEN SUMATIF AKHIR SEMESTER GANJIL</h1>
           <h2 id="kopMadrasah">MA. AS'ADIYAH ERENG-ERENG</h2>
@@ -1041,15 +1350,32 @@
           <div>Mengetahui,</div>
           <div>Kepala Madrasah</div>
           <div class="ttd-space"></div>
-          <div><input type="text" class="ttd-input ttd-input-bold" id="ttdKepsek" placeholder="Nama Kepala Madrasah" autocomplete="off" spellcheck="false" /></div>
-          <div class="ttd-nip-line"><span class="ttd-nip-label">NIP :</span><input type="text" class="ttd-input" id="ttdNipKepsek" placeholder="" autocomplete="off" spellcheck="false" /></div>
+          <div>
+            <input type="text" class="ttd-input ttd-input-bold" id="ttdKepsek" placeholder="Nama Kepala Madrasah" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdKepsek" style="font-weight:700;"></span>
+          </div>
+          <div class="ttd-nip-line">
+            <span class="ttd-nip-label">NIP :</span>
+            <input type="text" class="ttd-input" id="ttdNipKepsek" placeholder="" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdNipKepsek"></span>
+          </div>
         </div>
         <div class="ttd-box ttd-box-right">
-          <div><input type="text" class="ttd-input" id="ttdTanggal" placeholder="Bantaeng, Tanggal Bulan Tahun" autocomplete="off" spellcheck="false" /></div>
+          <div>
+            <input type="text" class="ttd-input" id="ttdTanggal" placeholder="Bantaeng, Tanggal Bulan Tahun" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdTanggal"></span>
+          </div>
           <div>Guru Bidang Studi</div>
           <div class="ttd-space"></div>
-          <div><input type="text" class="ttd-input ttd-input-bold" id="ttdGuru" placeholder="Nama Guru Bidang Studi" autocomplete="off" spellcheck="false" /></div>
-          <div class="ttd-nip-line"><span class="ttd-nip-label">NIP :</span><input type="text" class="ttd-input" id="ttdNipGuru" placeholder="" autocomplete="off" spellcheck="false" /></div>
+          <div>
+            <input type="text" class="ttd-input ttd-input-bold" id="ttdGuru" placeholder="Nama Guru Bidang Studi" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdGuru" style="font-weight:700;"></span>
+          </div>
+          <div class="ttd-nip-line">
+            <span class="ttd-nip-label">NIP :</span>
+            <input type="text" class="ttd-input" id="ttdNipGuru" placeholder="" autocomplete="off" spellcheck="false" />
+            <span class="print-mirror-text" id="mirrorTtdNipGuru"></span>
+          </div>
         </div>
       </div>
     </div>
@@ -1084,7 +1410,7 @@
 
       const ALAMAT_MADRASAH = {
         MA: "Jl. H. Muh. Thahir No. 4, Kelurahan Ereng-Ereng, Kecamatan Tompobulu, Kabupaten Bantaeng, Sulawesi Selatan",
-        MTs: "Pattiro, Kelurahan Ereng-Ereng, Kecamatan Tompobulu, Kabupaten Bantaeng, Sulawesi Selatan"
+        MTs: "Kelurahan Ereng-Ereng, Kecamatan Tompobulu, Kabupaten Bantaeng, Sulawesi Selatan"
       };
 
       const KAMAD_MADRASAH = {
@@ -1548,6 +1874,42 @@
           const h = Math.ceil((sheet ? sheet.scrollHeight : document.body.scrollHeight) + 24);
           window.parent.postMessage({ type: "ANALISIS_RESIZE", height: h }, "*");
         } catch (_) {}
+      }
+
+      function sinkronkanMirrorCetak() {
+        const pairs = [
+          ["ttdKepsek", "mirrorTtdKepsek"],
+          ["ttdNipKepsek", "mirrorTtdNipKepsek"],
+          ["ttdTanggal", "mirrorTtdTanggal"],
+          ["ttdGuru", "mirrorTtdGuru"],
+          ["ttdNipGuru", "mirrorTtdNipGuru"]
+        ];
+        pairs.forEach(([srcId, dstId]) => {
+          const src = byId(srcId);
+          const dst = byId(dstId);
+          if (src && dst) dst.textContent = src.value || "";
+        });
+
+        document.querySelectorAll(".cell-max-input, .cell-input").forEach(inp => {
+          let mirror = inp.parentElement?.querySelector(".print-mirror-text");
+          if (!mirror && inp.parentElement) {
+            mirror = document.createElement("span");
+            mirror.className = "print-mirror-text";
+            inp.parentElement.appendChild(mirror);
+          }
+          if (mirror) mirror.textContent = inp.value || "";
+        });
+
+        const remInp = byId("inpBentukRemedi");
+        if (remInp) {
+          let remMirror = remInp.parentElement?.querySelector(".print-mirror-text");
+          if (!remMirror && remInp.parentElement) {
+            remMirror = document.createElement("div");
+            remMirror.className = "print-mirror-text";
+            remInp.parentElement.appendChild(remMirror);
+          }
+          if (remMirror) remMirror.textContent = remInp.value || "-";
+        }
       }
 
       /* 4 ARAH KURSOR */
@@ -2043,6 +2405,7 @@
         if (document.activeElement !== byId("ttdGuru")) byId("ttdGuru").value = guru;
         if (document.activeElement !== byId("ttdNipGuru")) byId("ttdNipGuru").value = nipGuru;
         if (document.activeElement !== byId("ttdTanggal")) byId("ttdTanggal").value = tgl;
+        sinkronkanMirrorCetak();
       }
 
       function sinkronkanTinggiSticky() {
@@ -2086,12 +2449,12 @@
           const esaiN = esaiIndices.length;
           const thNoSoalPG = pgIndices.map(q => `<th class="col-soal">${ctx.pgesaiItems[q].label}</th>`).join("");
           const thMaxSoalPG = pgIndices.map(q =>
-            `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-max-input" data-max-q="${q}" value="${ctx.maxPerSoal[q]}" placeholder="-" /></td>`
+            `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-max-input" data-max-q="${q}" value="${ctx.maxPerSoal[q]}" placeholder="-" /><span class="print-mirror-text">${ctx.maxPerSoal[q]}</span></td>`
           ).join("");
 
           const thNoSoalEsai = esaiIndices.map(q => `<th class="col-soal">${ctx.pgesaiItems[q].label}</th>`).join("");
           const thMaxSoalEsai = esaiIndices.map(q =>
-            `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-max-input" data-max-q="${q}" value="${ctx.maxPerSoal[q]}" placeholder="-" /></td>`
+            `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-max-input" data-max-q="${q}" value="${ctx.maxPerSoal[q]}" placeholder="-" /><span class="print-mirror-text">${ctx.maxPerSoal[q]}</span></td>`
           ).join("");
 
           byId("theadAnalisis").innerHTML = `
@@ -2127,7 +2490,7 @@
           let thMaxSoal = "";
           for (let q = 0; q < n; q++) {
             thNoSoal += `<th class="col-soal">${q + 1}</th>`;
-            thMaxSoal += `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-max-input" data-max-q="${q}" value="${ctx.maxPerSoal[q]}" placeholder="-" /></td>`;
+            thMaxSoal += `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-max-input" data-max-q="${q}" value="${ctx.maxPerSoal[q]}" placeholder="-" /><span class="print-mirror-text">${ctx.maxPerSoal[q]}</span></td>`;
           }
 
           byId("theadAnalisis").innerHTML = `
@@ -2161,13 +2524,13 @@
             const tdPG = pgIndices.map(q => {
               const val = ctx.skorSiswa[nama]?.[q];
               const disp = val === "" || val === null || val === undefined ? "" : val;
-              return `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-input" data-s="${sIdx}" data-nama="${enc}" data-q="${q}" value="${disp}" /></td>`;
+              return `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-input" data-s="${sIdx}" data-nama="${enc}" data-q="${q}" value="${disp}" /><span class="print-mirror-text">${disp}</span></td>`;
             }).join("");
 
             const tdEsai = esaiIndices.map(q => {
               const val = ctx.skorSiswa[nama]?.[q];
               const disp = val === "" || val === null || val === undefined ? "" : val;
-              return `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-input" data-s="${sIdx}" data-nama="${enc}" data-q="${q}" value="${disp}" /></td>`;
+              return `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-input" data-s="${sIdx}" data-nama="${enc}" data-q="${q}" value="${disp}" /><span class="print-mirror-text">${disp}</span></td>`;
             }).join("");
 
             bodyHtml += `
@@ -2191,7 +2554,7 @@
             for (let q = 0; q < n; q++) {
               const val = ctx.skorSiswa[nama]?.[q];
               const disp = val === "" || val === null || val === undefined ? "" : val;
-              tdSkor += `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-input" data-s="${sIdx}" data-nama="${enc}" data-q="${q}" value="${disp}" /></td>`;
+              tdSkor += `<td><input type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" class="cell-input" data-s="${sIdx}" data-nama="${enc}" data-q="${q}" value="${disp}" /><span class="print-mirror-text">${disp}</span></td>`;
             }
             bodyHtml += `
               <tr data-row-s="${sIdx}">
@@ -2320,6 +2683,7 @@
               <td colspan="5" rowspan="6" class="box-rekap-kanan">
                 <div><strong>BENTUK REMEDI :</strong></div>
                 <textarea id="inpBentukRemedi" class="remedi-textarea" placeholder="Tuliskan bentuk remedi...">${ctx.bentukRemedi || ""}</textarea>
+                <span class="print-mirror-text">${ctx.bentukRemedi || "-"}</span>
                 <div style="margin-top:6px; font-size:10.5px; color:#334155;">
                   <div><strong>Soal Belum Tuntas (&lt; KKM):</strong> <span id="listSoalBelum">-</span></div>
                   <div><strong>Soal Sudah Tuntas (&ge; KKM):</strong> <span id="listSoalTuntas">-</span></div>
@@ -2402,6 +2766,7 @@
               <td colspan="6" rowspan="6" class="box-rekap-kanan">
                 <div><strong>BENTUK REMEDI :</strong></div>
                 <textarea id="inpBentukRemedi" class="remedi-textarea" placeholder="Tuliskan bentuk remedi...">${ctx.bentukRemedi || ""}</textarea>
+                <span class="print-mirror-text">${ctx.bentukRemedi || "-"}</span>
                 <div style="margin-top:6px; font-size:10.5px; color:#334155;">
                   <div><strong>Soal Belum Tuntas (&lt; KKM):</strong> <span id="listSoalBelum">-</span></div>
                   <div><strong>Soal Sudah Tuntas (&ge; KKM):</strong> <span id="listSoalTuntas">-</span></div>
@@ -2434,6 +2799,7 @@
         byId("tbodyAnalisis").innerHTML = bodyHtml;
         requestAnimationFrame(() => {
           sinkronkanTinggiSticky();
+          sinkronkanMirrorCetak();
           kirimTinggiFrameKeParent();
         });
         pasangEventTabelDanKeyboard();
@@ -2744,11 +3110,13 @@
             }
             sinkronkanStatusSkorMaksimum(false);
             hitungSemuaRumusExcel();
+            sinkronkanMirrorCetak();
             updateMobileArrowBar(e.target);
             pertahankanKursorDanKeyboard(e.target);
             jadwalkanSimpanOtomatis();
           });
           inp.addEventListener("blur", () => {
+            sinkronkanMirrorCetak();
             sinkronkanStatusSkorMaksimum(true);
             setTimeout(() => {
               const act = document.activeElement;
@@ -2784,6 +3152,7 @@
             updateMobileArrowBar(this);
           });
           inp.addEventListener("blur", function () {
+            sinkronkanMirrorCetak();
             setTimeout(() => {
               const act = document.activeElement;
               if (!act || (!act.classList.contains("cell-input") && !act.classList.contains("cell-max-input") && !act.closest("#mobileArrowBar"))) {
@@ -2830,6 +3199,7 @@
               this.value = "";
               if (!ctx.skorSiswa[nama]) ctx.skorSiswa[nama] = [];
               ctx.skorSiswa[nama][q] = "";
+              sinkronkanMirrorCetak();
               tampilkanNotifDiDepanKursor(this, e, PESAN_SKOR_MAX_KOSONG);
               pertahankanKursorDanKeyboard(this);
               return;
@@ -2845,6 +3215,7 @@
             if (!ctx.skorSiswa[nama]) ctx.skorSiswa[nama] = [];
             ctx.skorSiswa[nama][q] = val;
             hitungSemuaRumusExcel();
+            sinkronkanMirrorCetak();
             updateMobileArrowBar(this);
             pertahankanKursorDanKeyboard(this);
             jadwalkanSimpanOtomatis();
@@ -2866,6 +3237,7 @@
         if (remEl) {
           remEl.addEventListener("input", e => {
             ctx.bentukRemedi = e.target.value;
+            sinkronkanMirrorCetak();
             jadwalkanSimpanOtomatis();
           });
         }
@@ -2958,6 +3330,536 @@
         jadwalkanSimpanOtomatis();
       }
 
+      /* KONFIRMASI & EKSPOR EXCEL BERDASAR TAMPILAN CETAK (#sheetAnalisis) */
+      function getNamaFileExcel() {
+        const safeKelas = String(ctx.kelas || "Kelas").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const safeMapel = String(ctx.mapel || "Mapel").replace(/[^a-zA-Z0-9_-]/g, "_");
+        const safeJenis = String(ctx.jenisAnalisis || "Analisis").replace(/[^a-zA-Z0-9_-]/g, "_");
+        return `Analisis_${ctx.tingkatan}_${safeKelas}_${safeMapel}_${safeJenis}.xlsx`;
+      }
+
+      function bukaKartuKonfirmasiExcel() {
+        sembunyikanNotifDepanKursor();
+        const modal = byId("excelConfirmModal");
+        if (!modal) return;
+        const namaMadrasah = NAMA_MADRASAH[ctx.tingkatan] || NAMA_MADRASAH.MA;
+        byId("excelMetaKelas").textContent = `${namaMadrasah} (${ctx.kelas || "-"})`;
+        byId("excelMetaMapel").textContent = (ctx.mapel || "-").toUpperCase();
+        byId("excelMetaJenis").textContent = ctx.jenisAnalisis || "SUMATIF AKHIR SEMESTER";
+        byId("excelMetaFile").textContent = getNamaFileExcel();
+        modal.classList.add("is-open");
+      }
+
+      function tutupKartuKonfirmasiExcel() {
+        const modal = byId("excelConfirmModal");
+        if (modal) modal.classList.remove("is-open");
+      }
+
+      function picuUnduhanBlob(blob, namaFile) {
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = namaFile;
+        link.style.display = "none";
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          URL.revokeObjectURL(url);
+          link.remove();
+        }, 1500);
+      }
+
+      function formatTeksCellUntukExcel(cell) {
+        const inp = cell.querySelector("input, textarea");
+        if (inp) {
+          const rawV = String(inp.value ?? "").trim();
+          if (rawV !== "" && inp.tagName !== "TEXTAREA" && !Number.isNaN(Number(rawV))) {
+            return Number(rawV);
+          }
+          return rawV;
+        }
+
+        const clone = cell.cloneNode(true);
+        clone.querySelectorAll(".print-mirror-text").forEach(el => el.remove());
+        clone.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+        const txt = (clone.textContent || "")
+          .split("\n")
+          .map(line => line.replace(/[ \t]+/g, " ").trim())
+          .filter(Boolean)
+          .join("\n");
+
+        if (txt !== "" && !txt.includes("\n") && !Number.isNaN(Number(txt)) && !cell.classList.contains("col-no")) {
+          return Number(txt);
+        }
+        return txt;
+      }
+
+      function ambilGambarLogoUntukExcelJS(workbook) {
+        try {
+          const logoImg = byId("kopLogo");
+          if (!logoImg || logoImg.style.display === "none") return null;
+          const src = String(logoImg.getAttribute("src") || "").trim();
+          if (!src) return null;
+
+          if (src.startsWith("data:image/")) {
+            const extMatch = src.match(/^data:image\/(png|jpeg|jpg);base64,/i);
+            const ext = extMatch ? (extMatch[1].toLowerCase() === "jpg" ? "jpeg" : extMatch[1].toLowerCase()) : "jpeg";
+            const base64Data = src.split(",")[1];
+            if (base64Data) {
+              return workbook.addImage({ base64: base64Data, extension: ext });
+            }
+          }
+
+          if (logoImg.complete && logoImg.naturalWidth > 0 && logoImg.naturalHeight > 0) {
+            const canvas = document.createElement("canvas");
+            canvas.width = logoImg.naturalWidth;
+            canvas.height = logoImg.naturalHeight;
+            const c2d = canvas.getContext("2d");
+            c2d.drawImage(logoImg, 0, 0);
+            const dataUrl = canvas.toDataURL("image/png");
+            const base64Data = dataUrl.split(",")[1];
+            if (base64Data) {
+              return workbook.addImage({ base64: base64Data, extension: "png" });
+            }
+          }
+        } catch (_) {}
+        return null;
+      }
+
+      function bangunStrukturDasarCetak() {
+        hitungSemuaRumusExcel();
+        sinkronkanMirrorCetak();
+
+        const tabel = byId("tabelAnalisis");
+        if (!tabel) return null;
+
+        const semNorm = normalisasiSemester(ctx.semester);
+        const semTeks = semNorm === "GENAP" ? "Genap" : "Ganjil";
+        const namaMadrasah = NAMA_MADRASAH[ctx.tingkatan] || NAMA_MADRASAH.MA;
+        const alamatMadrasah = ALAMAT_MADRASAH[ctx.tingkatan] || ALAMAT_MADRASAH.MA;
+        const judulKop = buatJudulKop();
+
+        const kepsek = bersihkanTeksKosong(byId("ttdKepsek")?.value) || ctx.namaKepsek || getKamadBawaanTingkatan(ctx.tingkatan).namaKepsek;
+        const nipKepsek = bersihkanTeksKosong(byId("ttdNipKepsek")?.value) || ctx.nipKepsek || "";
+        const guru = bersihkanTeksKosong(byId("ttdGuru")?.value) || ctx.namaGuru || "";
+        const nipGuru = bersihkanTeksKosong(byId("ttdNipGuru")?.value) || ctx.nipGuru || "";
+        const tglTtd = bersihkanTeksKosong(byId("ttdTanggal")?.value) || ctx.tempatTanggalBulan || "";
+
+        const allTrs = Array.from(tabel.querySelectorAll("tr"));
+        const grid = Array.from({ length: allTrs.length }, () => []);
+        const metaGrid = Array.from({ length: allTrs.length }, () => []);
+        const tableMerges = [];
+
+        allTrs.forEach((tr, rIdx) => {
+          let cIdx = 0;
+          const cells = Array.from(tr.children);
+          cells.forEach(cell => {
+            while (grid[rIdx][cIdx] !== undefined) cIdx++;
+
+            const val = formatTeksCellUntukExcel(cell);
+            const rowspan = Math.max(1, Number(cell.getAttribute("rowspan") || 1));
+            const colspan = Math.max(1, Number(cell.getAttribute("colspan") || 1));
+            const isHeader = Boolean(cell.closest("thead"));
+            const isMaxRow = isHeader && tr.parentElement?.tagName === "THEAD" && tr.rowIndex === 2;
+            const isRekapRow = tr.classList.contains("row-rekap");
+            const isAnalisisHdr = tr.classList.contains("row-analisis-hdr");
+            const isAnalisisRow = tr.classList.contains("row-analisis");
+            const isBadgeL = cell.classList.contains("badge-l");
+            const isBadgeTL = cell.classList.contains("badge-tl");
+            const isPgHdr = cell.classList.contains("blok-pg-hdr");
+            const isEsaiHdr = cell.classList.contains("blok-esai-hdr");
+            const isLeftAlign = cell.classList.contains("col-nama") ||
+              cell.classList.contains("sticky-rekap-label") ||
+              cell.classList.contains("label-left") ||
+              cell.classList.contains("box-rekap-kanan") ||
+              isAnalisisHdr ||
+              String(cell.style?.textAlign || "").toLowerCase() === "left";
+
+            for (let dr = 0; dr < rowspan; dr++) {
+              if (!grid[rIdx + dr]) grid[rIdx + dr] = [];
+              if (!metaGrid[rIdx + dr]) metaGrid[rIdx + dr] = [];
+              for (let dc = 0; dc < colspan; dc++) {
+                grid[rIdx + dr][cIdx + dc] = (dr === 0 && dc === 0) ? val : "";
+                metaGrid[rIdx + dr][cIdx + dc] = {
+                  isHeader,
+                  isMaxRow,
+                  isRekapRow,
+                  isAnalisisHdr,
+                  isAnalisisRow,
+                  isBadgeL,
+                  isBadgeTL,
+                  isPgHdr,
+                  isEsaiHdr,
+                  isLeftAlign,
+                  isBoxRekap: cell.classList.contains("box-rekap-kanan")
+                };
+              }
+            }
+
+            if (rowspan > 1 || colspan > 1) {
+              tableMerges.push({
+                s: { r: rIdx, c: cIdx },
+                e: { r: rIdx + rowspan - 1, c: cIdx + colspan - 1 }
+              });
+            }
+            cIdx += colspan;
+          });
+        });
+
+        const maxTableCols = Math.max(14, ...grid.map(r => r.length));
+        const aoa = [];
+        const merges = [];
+        const rowKinds = [];
+
+        const rowKop1 = Array(maxTableCols).fill("");
+        const rowKop2 = Array(maxTableCols).fill("");
+        const rowKop3 = Array(maxTableCols).fill("");
+        rowKop1[0] = judulKop;
+        rowKop2[0] = namaMadrasah;
+        rowKop3[0] = alamatMadrasah;
+        aoa.push(rowKop1, rowKop2, rowKop3, Array(maxTableCols).fill(""));
+        rowKinds.push("kop1", "kop2", "kop3", "blank");
+
+        merges.push({ s: { r: 0, c: 0 }, e: { r: 0, c: maxTableCols - 1 } });
+        merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: maxTableCols - 1 } });
+        merges.push({ s: { r: 2, c: 0 }, e: { r: 2, c: maxTableCols - 1 } });
+
+        const rightLabelCol = Math.min(Math.max(6, Math.floor(maxTableCols * 0.52)), maxTableCols - 5);
+        const rightSepCol = rightLabelCol + 2;
+        const rightValCol = rightLabelCol + 3;
+
+        const makeInfoRow = (lLabel, lVal, rLabel, rVal) => {
+          const row = Array(maxTableCols).fill("");
+          row[0] = lLabel;
+          row[2] = ":";
+          row[3] = lVal;
+          row[rightLabelCol] = rLabel;
+          row[rightSepCol] = ":";
+          row[rightValCol] = rVal;
+          return row;
+        };
+
+        const infoStartRow = aoa.length;
+        aoa.push(makeInfoRow("MATA PELAJARAN", (ctx.mapel || "-").toUpperCase(), "JUMLAH SOAL", `${ctx.jumlahSoal} (${ctx.bentukSoal})`));
+        aoa.push(makeInfoRow("KELAS / SEMESTER", `${ctx.kelas || "-"} / ${semTeks}`, "JUMLAH PESERTA", ctx.siswaList.length));
+        aoa.push(makeInfoRow("TAHUN PELAJARAN", String(ctx.tp || "2026/2027").replace("/", "-"), "KKM (DARI ADMIN)", Number(ctx.kkm) || 70));
+        rowKinds.push("info", "info", "info");
+
+        for (let i = 0; i < 3; i++) {
+          const r = infoStartRow + i;
+          merges.push({ s: { r, c: 0 }, e: { r, c: 1 } });
+          if (rightLabelCol - 1 > 3) {
+            merges.push({ s: { r, c: 3 }, e: { r, c: rightLabelCol - 1 } });
+          }
+          if (rightSepCol - 1 > rightLabelCol) {
+            merges.push({ s: { r, c: rightLabelCol }, e: { r, c: rightSepCol - 1 } });
+          }
+          if (maxTableCols - 1 > rightValCol) {
+            merges.push({ s: { r, c: rightValCol }, e: { r, c: maxTableCols - 1 } });
+          }
+        }
+        aoa.push(Array(maxTableCols).fill(""));
+        rowKinds.push("blank");
+
+        const offsetRow = aoa.length;
+        const tableMetaOffset = [];
+        grid.forEach((r, idx) => {
+          const padded = Array.from({ length: maxTableCols }, (_, cIdx) => (r[cIdx] !== undefined ? r[cIdx] : ""));
+          const mRow = Array.from({ length: maxTableCols }, (_, cIdx) => (metaGrid[idx]?.[cIdx] || {}));
+          aoa.push(padded);
+          tableMetaOffset.push(mRow);
+          rowKinds.push("table");
+        });
+        tableMerges.forEach(m => {
+          merges.push({
+            s: { r: m.s.r + offsetRow, c: m.s.c },
+            e: { r: m.e.r + offsetRow, c: m.e.c }
+          });
+        });
+
+        aoa.push(Array(maxTableCols).fill(""));
+        rowKinds.push("blank");
+
+        const ttdStartRow = aoa.length;
+        const leftTtdStart = 1;
+        const leftTtdEnd = Math.min(5, Math.floor(maxTableCols / 2) - 1);
+        const rightTtdStart = Math.max(leftTtdEnd + 2, maxTableCols - 5);
+        const rightTtdEnd = maxTableCols - 1;
+
+        const makeTtdRow = (leftText, rightText) => {
+          const row = Array(maxTableCols).fill("");
+          row[leftTtdStart] = leftText || "";
+          row[rightTtdStart] = rightText || "";
+          return row;
+        };
+
+        aoa.push(makeTtdRow("Mengetahui,", tglTtd || ""));
+        aoa.push(makeTtdRow("Kepala Madrasah", "Guru Bidang Studi"));
+        aoa.push(Array(maxTableCols).fill(""));
+        aoa.push(Array(maxTableCols).fill(""));
+        aoa.push(makeTtdRow(kepsek || "", guru || ""));
+        aoa.push(makeTtdRow(`NIP : ${nipKepsek || ""}`, `NIP : ${nipGuru || ""}`));
+        for (let i = 0; i < 6; i++) rowKinds.push("ttd");
+
+        for (let i = 0; i < 6; i++) {
+          const r = ttdStartRow + i;
+          if (leftTtdEnd > leftTtdStart) {
+            merges.push({ s: { r, c: leftTtdStart }, e: { r, c: leftTtdEnd } });
+          }
+          if (rightTtdEnd > rightTtdStart) {
+            merges.push({ s: { r, c: rightTtdStart }, e: { r, c: rightTtdEnd } });
+          }
+        }
+
+        const soalEndCol = ctx.modePGESAI
+          ? (2 + ctx.jumlahSoal + 3)
+          : (2 + ctx.jumlahSoal - 1);
+
+        const colWidths = Array.from({ length: maxTableCols }, (_, cIdx) => {
+          if (cIdx === 0) return 9.5;
+          if (cIdx === 1) return 30;
+          if (cIdx === 2) return 3.5;
+          if (cIdx === rightLabelCol || cIdx === rightLabelCol + 1) return 13.5;
+          if (cIdx === rightSepCol) return 3.5;
+          if (cIdx >= 2 && cIdx <= soalEndCol) {
+            const hdrTop = String(grid[0]?.[cIdx] || "");
+            const hdrMid = String(grid[1]?.[cIdx] || "");
+            if (hdrTop.includes("JUMLAH") || hdrMid.includes("JUMLAH") || hdrMid.includes("KETER")) {
+              return 13.5;
+            }
+            return 7.5;
+          }
+          let maxLen = 10;
+          for (let r = 0; r < 3; r++) {
+            const cellTxt = String(grid[r]?.[cIdx] || "");
+            if (cellTxt.length > maxLen) maxLen = cellTxt.length;
+          }
+          return Math.min(22, Math.max(12, maxLen + 2));
+        });
+
+        return {
+          aoa,
+          merges,
+          rowKinds,
+          tableMetaOffset,
+          offsetRow,
+          ttdStartRow,
+          leftTtdStart,
+          rightTtdStart,
+          maxTableCols,
+          colWidths,
+          judulKop,
+          namaMadrasah,
+          alamatMadrasah
+        };
+      }
+
+      async function eksporDenganExcelJS(pack, namaFile) {
+        const wb = new window.ExcelJS.Workbook();
+        wb.creator = "Sistem Analisis Asesmen";
+        wb.created = new Date();
+
+        const ws = wb.addWorksheet("Analisis", {
+          pageSetup: {
+            orientation: "landscape",
+            paperSize: 5,
+            fitToPage: true,
+            fitToWidth: 1,
+            fitToHeight: 0,
+            margins: { left: 0.3, right: 0.3, top: 0.35, bottom: 0.35, header: 0.15, footer: 0.15 }
+          },
+          views: [{ showGridLines: true }]
+        });
+
+        const thinBorder = {
+          top: { style: "thin", color: { argb: "FF0F172A" } },
+          left: { style: "thin", color: { argb: "FF0F172A" } },
+          bottom: { style: "thin", color: { argb: "FF0F172A" } },
+          right: { style: "thin", color: { argb: "FF0F172A" } }
+        };
+
+        const fillHeader = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDCFCE7" } };
+        const fillMax = { type: "pattern", pattern: "solid", fgColor: { argb: "FF22C55E" } };
+        const fillPg = { type: "pattern", pattern: "solid", fgColor: { argb: "FF99F6E4" } };
+        const fillEsai = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFED7AA" } };
+        const fillRekap = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF8FAFC" } };
+        const fillAnalisisHdr = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+        const fillTuntas = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD1FAE5" } };
+        const fillBelum = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEE2E2" } };
+
+        pack.aoa.forEach((rowArr, rIdx) => {
+          const excelRow = ws.addRow(rowArr);
+          const kind = pack.rowKinds[rIdx];
+
+          if (kind === "kop1") {
+            excelRow.height = 24;
+            const c = excelRow.getCell(1);
+            c.font = { name: "Arial", size: 13, bold: true, color: { argb: "FF0F172A" } };
+            c.alignment = { horizontal: "center", vertical: "middle" };
+          } else if (kind === "kop2") {
+            excelRow.height = 20;
+            const c = excelRow.getCell(1);
+            c.font = { name: "Arial", size: 12, bold: true, color: { argb: "FF0F172A" } };
+            c.alignment = { horizontal: "center", vertical: "middle" };
+          } else if (kind === "kop3") {
+            excelRow.height = 18;
+            const c = excelRow.getCell(1);
+            c.font = { name: "Arial", size: 9.5, italic: false, color: { argb: "FF334155" } };
+            c.alignment = { horizontal: "center", vertical: "middle" };
+          } else if (kind === "info") {
+            excelRow.height = 22;
+            for (let cIdx = 0; cIdx < pack.maxTableCols; cIdx++) {
+              const cell = excelRow.getCell(cIdx + 1);
+              const v = rowArr[cIdx];
+              if (v !== "") {
+                cell.font = {
+                  name: "Arial",
+                  size: 10,
+                  bold: true,
+                  color: { argb: "FF0F172A" }
+                };
+                cell.alignment = {
+                  horizontal: v === ":" ? "center" : "left",
+                  vertical: "middle",
+                  wrapText: true
+                };
+              }
+            }
+          } else if (kind === "table") {
+            const tRowIdx = rIdx - pack.offsetRow;
+            const metaRow = pack.tableMetaOffset[tRowIdx] || [];
+            const isAnyHdr = metaRow.some(m => m.isHeader);
+            const isAnyRekap = metaRow.some(m => m.isRekapRow);
+            const isAnyAnHdr = metaRow.some(m => m.isAnalisisHdr);
+            excelRow.height = isAnyHdr ? 22 : (isAnyAnHdr ? 20 : (isAnyRekap ? 19 : 18));
+
+            for (let cIdx = 0; cIdx < pack.maxTableCols; cIdx++) {
+              const cell = excelRow.getCell(cIdx + 1);
+              const meta = metaRow[cIdx] || {};
+              cell.border = thinBorder;
+
+              let fontColor = "FF0F172A";
+              let isBold = false;
+              let fillObj = null;
+
+              if (meta.isHeader) {
+                isBold = true;
+                fontColor = meta.isMaxRow ? "FF052E16" : (meta.isPgHdr ? "FF115E59" : (meta.isEsaiHdr ? "FF7C2D12" : "FF064E3B"));
+                fillObj = meta.isMaxRow ? fillMax : (meta.isPgHdr ? fillPg : (meta.isEsaiHdr ? fillEsai : fillHeader));
+              } else if (meta.isAnalisisHdr) {
+                isBold = true;
+                fillObj = fillAnalisisHdr;
+              } else if (meta.isRekapRow) {
+                isBold = true;
+                fillObj = fillRekap;
+              } else if (meta.isBadgeL) {
+                isBold = true;
+                fontColor = "FF065F46";
+                fillObj = fillTuntas;
+              } else if (meta.isBadgeTL) {
+                isBold = true;
+                fontColor = "FFB91C1C";
+                fillObj = fillBelum;
+              } else if (meta.isAnalisisRow) {
+                isBold = true;
+              }
+
+              if (fillObj) cell.fill = fillObj;
+              cell.font = {
+                name: "Arial",
+                size: meta.isHeader ? 9.5 : 10,
+                bold: isBold,
+                color: { argb: fontColor }
+              };
+              cell.alignment = {
+                horizontal: meta.isLeftAlign ? "left" : "center",
+                vertical: meta.isBoxRekap ? "top" : "middle",
+                wrapText: true
+              };
+            }
+          } else if (kind === "ttd") {
+            const tOffset = rIdx - pack.ttdStartRow;
+            excelRow.height = (tOffset === 2 || tOffset === 3) ? 20 : 18;
+            [pack.leftTtdStart, pack.rightTtdStart].forEach(col0 => {
+              const cell = excelRow.getCell(col0 + 1);
+              cell.font = {
+                name: "Arial",
+                size: 10,
+                bold: tOffset === 4,
+                color: { argb: "FF0F172A" }
+              };
+              cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
+            });
+          } else {
+            excelRow.height = 10;
+          }
+        });
+
+        pack.merges.forEach(m => {
+          ws.mergeCells(m.s.r + 1, m.s.c + 1, m.e.r + 1, m.e.c + 1);
+        });
+
+        pack.colWidths.forEach((w, idx) => {
+          ws.getColumn(idx + 1).width = w;
+        });
+
+        const logoId = ambilGambarLogoUntukExcelJS(wb);
+        if (logoId !== null) {
+          ws.addImage(logoId, {
+            tl: { col: 0.15, row: 0.15 },
+            ext: { width: 52, height: 52 }
+          });
+        }
+
+        const buffer = await wb.xlsx.writeBuffer();
+        const blob = new Blob([buffer], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        picuUnduhanBlob(blob, namaFile);
+      }
+
+      function eksporDenganSheetJS(pack, namaFile) {
+        if (typeof XLSX === "undefined") {
+          throw new Error("Library ExcelJS dan SheetJS tidak tersedia.");
+        }
+        const ws = XLSX.utils.aoa_to_sheet(pack.aoa);
+        ws["!merges"] = pack.merges;
+        ws["!cols"] = pack.colWidths.map(w => ({ wch: w }));
+        ws["!pageSetup"] = {
+          orientation: "landscape",
+          paperSize: 5,
+          fitToWidth: 1,
+          fitToHeight: 0
+        };
+        const wb = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(wb, ws, "Analisis");
+        const wbOut = XLSX.write(wb, { bookType: "xlsx", type: "array" });
+        const blob = new Blob([wbOut], {
+          type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        });
+        picuUnduhanBlob(blob, namaFile);
+      }
+
+      async function eksporDariTabelPreviewKeSheetJS() {
+        try {
+          const pack = bangunStrukturDasarCetak();
+          if (!pack) return;
+          const namaFile = getNamaFileExcel();
+
+          if (window.ExcelJS && typeof window.ExcelJS.Workbook === "function") {
+            await eksporDenganExcelJS(pack, namaFile);
+          } else {
+            eksporDenganSheetJS(pack, namaFile);
+          }
+
+          setStatus(`✓ Excel diunduh (${namaFile})`, false);
+          showToast("File Excel (.xlsx) berhasil diunduh sesuai tampilan cetak!");
+        } catch (err) {
+          setStatus("⚠ Gagal mengunduh file Excel", true);
+          showToast(`Gagal download Excel: ${err?.message || "terjadi kesalahan"}`, true);
+        }
+      }
+
       byId("pilihKelasAnalisis").addEventListener("change", e => {
         sembunyikanNotifDepanKursor();
         ctx.kelas = e.target.value;
@@ -2995,6 +3897,7 @@
         });
         el.addEventListener("input", () => {
           isEditingTtd = true;
+          sinkronkanMirrorCetak();
           if (id === "ttdGuru" || id === "ttdNipGuru") {
             ctx.namaGuru = bersihkanTeksKosong(byId("ttdGuru")?.value);
             ctx.nipGuru = bersihkanTeksKosong(byId("ttdNipGuru")?.value);
@@ -3003,6 +3906,7 @@
           }
         });
         el.addEventListener("blur", () => {
+          sinkronkanMirrorCetak();
           isEditingTtd = false;
           simpanAnalisisSekarang(false);
         });
@@ -3010,6 +3914,7 @@
 
       byId("btnSimpanAnalisis").addEventListener("click", () => {
         isEditingTtd = false;
+        sinkronkanMirrorCetak();
         simpanAnalisisSekarang(true);
       });
 
@@ -3053,8 +3958,35 @@
 
       byId("btnCetakAnalisis").addEventListener("click", () => {
         sembunyikanNotifDepanKursor();
+        sinkronkanMirrorCetak();
         window.print();
       });
+
+      byId("btnDownloadExcel").addEventListener("click", bukaKartuKonfirmasiExcel);
+
+      byId("btnBatalDownloadExcel").addEventListener("click", () => {
+        tutupKartuKonfirmasiExcel();
+        showToast("Download Excel dibatalkan.", true);
+      });
+
+      byId("btnYaDownloadExcel").addEventListener("click", () => {
+        tutupKartuKonfirmasiExcel();
+        eksporDariTabelPreviewKeSheetJS();
+      });
+
+      byId("excelConfirmModal").addEventListener("click", e => {
+        if (e.target === byId("excelConfirmModal")) {
+          tutupKartuKonfirmasiExcel();
+        }
+      });
+
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape" && byId("excelConfirmModal")?.classList.contains("is-open")) {
+          tutupKartuKonfirmasiExcel();
+        }
+      });
+
+      window.addEventListener("beforeprint", sinkronkanMirrorCetak);
 
       byId("btnTutupPopupNotif").addEventListener("click", () => {
         byId("popupNotifAnalisis").classList.remove("is-show");
