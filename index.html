@@ -1185,6 +1185,19 @@
       window.location.href = "./login.html";
     }
 
+    // Merapikan URL: hilangkan "index.html" dan parameter (?tingkatan=...&tp=...&semester=...)
+    // Dipanggil SETELAH sesi tersimpan di localStorage, jadi refresh halaman tetap aman.
+    function rapikanUrl() {
+      try {
+        const pathBersih = window.location.pathname.replace(/index\.html$/i, "");
+        const urlBersih = pathBersih + window.location.hash;
+        const urlSekarang = window.location.pathname + window.location.search + window.location.hash;
+        if (urlBersih !== urlSekarang) {
+          window.history.replaceState(null, "", urlBersih);
+        }
+      } catch (_) {}
+    }
+
     function terapkanSesiDariLogin() {
       const params = new URLSearchParams(window.location.search);
       let sesi = null;
@@ -2948,6 +2961,7 @@
     });
 
     if (terapkanSesiDariLogin()) {
+      rapikanUrl();
       refreshAllViews();
       updateStorageBadge();
       sinkronkanSekarang();
