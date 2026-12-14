@@ -8,8 +8,8 @@
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style id="dynamicPrintStyle">
     @page {
-      size: 330mm 216mm landscape;
-      margin: 6mm 8mm 6mm 11mm;
+      size: 216mm 330mm portrait;
+      margin: 7mm 8mm 7mm 9mm;
     }
   </style>
   <style>
@@ -930,12 +930,12 @@
       display: none;
     }
 
-    /* TANDA TANGAN */
+    /* TANDA TANGAN (SELALU 2 KOLOM SEJAJAR KE SAMPING DI SEMUA LAYAR & CETAK) */
     .ttd-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      column-gap: 32px;
-      row-gap: 16px;
+      column-gap: clamp(12px, 3vw, 40px);
+      row-gap: 14px;
       align-items: start;
       margin-top: 16px;
       font-size: 11.5px;
@@ -947,9 +947,9 @@
     .ttd-box-right {
       min-width: 0;
       width: 100%;
-      max-width: 340px;
-      padding-left: 24px;
-      padding-right: 12px;
+      max-width: 360px;
+      padding-left: 20px;
+      padding-right: 8px;
       text-align: left;
       line-height: 1.45;
       justify-self: start;
@@ -1006,18 +1006,36 @@
       table.main-table { --no-w: 28px; --nama-w: 132px; }
       .cell-max-input, .cell-input { width: 34px; height: 28px; font-size: 13px; }
       .info-grid { grid-template-columns: 1fr; gap: 6px; }
-      .ttd-grid { column-gap: 12px; }
-      .ttd-box, .ttd-box-right { padding-left: 8px; padding-right: 4px; }
+      .ttd-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 10px;
+        font-size: 10.5px;
+      }
+      .ttd-box, .ttd-box-right {
+        max-width: 100%;
+        padding-left: 6px;
+        padding-right: 4px;
+        justify-self: stretch;
+      }
+      .ttd-input { font-size: 10.5px; }
+      .ttd-space { height: 44px; }
     }
 
     @media (max-width: 540px) {
-      .ttd-grid { grid-template-columns: 1fr; gap: 14px; }
-      .ttd-box, .ttd-box-right {
-        justify-self: start;
-        padding-left: 4px;
-        padding-right: 4px;
-        max-width: 100%;
+      .ttd-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 8px;
+        font-size: 9.5px;
       }
+      .ttd-box, .ttd-box-right {
+        max-width: 100%;
+        padding-left: 2px;
+        padding-right: 2px;
+        justify-self: stretch;
+        line-height: 1.35;
+      }
+      .ttd-input { font-size: 9.5px; }
+      .ttd-space { height: 38px; }
       .excel-confirm-actions {
         flex-direction: column-reverse;
       }
@@ -1059,45 +1077,64 @@
         width: 100% !important;
       }
       .kop-wrap {
-        grid-template-columns: 54px 1fr 54px !important;
-        gap: 8px !important;
-        padding-bottom: 6px !important;
-        margin-bottom: 8px !important;
+        grid-template-columns: 52px 1fr 52px !important;
+        gap: 6px !important;
+        padding-bottom: 5px !important;
+        margin-bottom: 6px !important;
       }
       .kop-logo {
-        width: 48px !important;
-        height: 48px !important;
+        width: 46px !important;
+        height: 46px !important;
         display: block !important;
       }
       .kop-spacer {
         display: block !important;
-        width: 54px !important;
+        width: 52px !important;
       }
       .info-grid {
         grid-template-columns: 1.2fr 1fr !important;
-        gap: 10px !important;
-        margin-bottom: 8px !important;
-        font-size: 10px !important;
+        gap: 8px !important;
+        margin-bottom: 6px !important;
+        font-size: 9.5px !important;
       }
       .table-wrap {
         max-height: none !important;
         overflow: visible !important;
         border: 1px solid #0f172a !important;
         border-radius: 0 !important;
-        margin-bottom: 10px !important;
+        margin-bottom: 8px !important;
       }
       table.main-table {
         width: 100% !important;
         min-width: 0 !important;
+        table-layout: fixed !important;
+        font-size: 7.4pt !important;
+        --no-w: 20px !important;
+        --nama-w: 112px !important;
+      }
+      body.print-landscape-pg-esai table.main-table {
         table-layout: auto !important;
-        font-size: 8.8px !important;
+        font-size: 8.2pt !important;
         --no-w: 24px !important;
         --nama-w: 135px !important;
       }
       table.main-table th,
       table.main-table td {
-        padding: 2px 2px !important;
+        padding: 1.5px 1.5px !important;
         border-color: #0f172a !important;
+        overflow-wrap: break-word;
+      }
+      body:not(.print-landscape-pg-esai) table.main-table .col-soal {
+        min-width: 0 !important;
+        width: auto !important;
+      }
+      body:not(.print-landscape-pg-esai) table.main-table .col-num {
+        min-width: 0 !important;
+        width: 34px !important;
+      }
+      body:not(.print-landscape-pg-esai) table.main-table .col-ket {
+        min-width: 0 !important;
+        width: 24px !important;
       }
       table.main-table thead th,
       table.main-table thead td,
@@ -1135,23 +1172,27 @@
         width: 100%;
         white-space: pre-wrap;
         word-break: break-word;
-        line-height: 1.35;
+        line-height: 1.3;
       }
       .ttd-grid {
+        display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-        column-gap: 28px !important;
-        margin-top: 12px !important;
-        font-size: 10.5px !important;
+        column-gap: 24px !important;
+        row-gap: 0 !important;
+        margin-top: 10px !important;
+        font-size: 9.5pt !important;
+        width: 100% !important;
       }
       .ttd-box,
       .ttd-box-right {
-        justify-self: center !important;
+        justify-self: stretch !important;
         padding-left: 16px !important;
-        padding-right: 16px !important;
-        max-width: 300px !important;
+        padding-right: 12px !important;
+        max-width: 100% !important;
+        width: 100% !important;
       }
       .ttd-space {
-        height: 46px !important;
+        height: 40px !important;
       }
     }
   </style>
@@ -1171,7 +1212,7 @@
         <div class="excel-confirm-icon">XLSX</div>
         <div>
           <h3 class="excel-confirm-title" id="excelConfirmTitle">Konfirmasi Download Excel</h3>
-          <p class="excel-confirm-sub">Apakah Anda ingin mengunduh hasil analisis dalam format Excel (.xlsx) sesuai tampilan cetak?</p>
+          <p class="excel-confirm-sub">Apakah Anda ingin mengunduh hasil analisis dalam format Excel (.xlsx) yang meniru format cetak PDF?</p>
         </div>
       </div>
       <div class="excel-confirm-meta">
@@ -1321,7 +1362,7 @@
             <td class="info-val" id="dispJmlPeserta">0</td>
           </tr>
           <tr>
-            <td class="info-label">KKM (DARI ADMIN)</td>
+            <td class="info-label">KKM</td>
             <td class="info-sep">:</td>
             <td class="info-val" id="dispKKM">70</td>
           </tr>
@@ -1483,9 +1524,24 @@
       let cursorCalloutTimer = null;
       const byId = id => document.getElementById(id);
 
-      function fmt(num, dec = 2) {
+      function isLandscapeModeAktif() {
+        return Boolean(ctx.modePGESAI || String(ctx.jenisAnalisis || "").trim().toUpperCase() === "PILIHAN GANDA + ESAI");
+      }
+
+      function sinkronkanOrientasiCetak() {
+        const isLand = isLandscapeModeAktif();
+        document.body.classList.toggle("print-landscape-pg-esai", isLand);
+        const dynStyle = byId("dynamicPrintStyle");
+        if (dynStyle) {
+          dynStyle.textContent = isLand
+            ? `@page { size: 330mm 216mm landscape; margin: 6mm 8mm 6mm 9mm; }`
+            : `@page { size: 216mm 330mm portrait; margin: 7mm 8mm 7mm 9mm; }`;
+        }
+      }
+
+      function fmt(num) {
         if (isNaN(num) || !isFinite(num)) return "0";
-        return Number.isInteger(num) ? String(num) : num.toFixed(dec).replace(/\.?0+$/, "");
+        return String(Math.round(num));
       }
 
       function normalisasiTingkatan(val) {
@@ -1877,6 +1933,7 @@
       }
 
       function sinkronkanMirrorCetak() {
+        sinkronkanOrientasiCetak();
         const pairs = [
           ["ttdKepsek", "mirrorTtdKepsek"],
           ["ttdNipKepsek", "mirrorTtdNipKepsek"],
@@ -2197,6 +2254,7 @@
         byId("fieldJumlahPG").style.display = ctx.modePGESAI ? "" : "none";
         byId("fieldJumlahEsai").style.display = ctx.modePGESAI ? "" : "none";
         sinkronkanTampilanCustomDropdown("pilihJenisAnalisis");
+        sinkronkanOrientasiCetak();
       }
 
       function buildPGESAIItems(jmlPG, jmlEsai, savedMaxArr = []) {
@@ -2265,9 +2323,9 @@
         const selMapel = byId("pilihMapelAnalisis");
 
         if (ctx.modeSimulasi) {
-          selKelas.innerHTML = `<option value="XII.MA">XII.MA</option>`;
+          selKelas.innerHTML = `<option value="X.MA">X.MA</option>`;
           selMapel.innerHTML = `<option value="BIOLOGI">BIOLOGI</option>`;
-          ctx.kelas = "XII.MA";
+          ctx.kelas = "X.MA";
           ctx.mapel = "BIOLOGI";
           syncDropdownJenis(ctx.kelas, false);
           ctx.kkm = 70;
@@ -2418,6 +2476,7 @@
       }
 
       function renderTabel() {
+        sinkronkanOrientasiCetak();
         const n = Math.max(1, Number(ctx.jumlahSoal) || 1);
         while (ctx.maxPerSoal.length < n) ctx.maxPerSoal.push("");
         ctx.maxPerSoal = ctx.maxPerSoal.slice(0, n);
@@ -3330,7 +3389,7 @@
         jadwalkanSimpanOtomatis();
       }
 
-      /* KONFIRMASI & EKSPOR EXCEL BERDASAR TAMPILAN CETAK (#sheetAnalisis) */
+      /* KONFIRMASI & EKSPOR EXCEL MENIRU TOTAL FORMAT CETAK PDF */
       function getNamaFileExcel() {
         const safeKelas = String(ctx.kelas || "Kelas").replace(/[^a-zA-Z0-9_-]/g, "_");
         const safeMapel = String(ctx.mapel || "Mapel").replace(/[^a-zA-Z0-9_-]/g, "_");
@@ -3343,9 +3402,10 @@
         const modal = byId("excelConfirmModal");
         if (!modal) return;
         const namaMadrasah = NAMA_MADRASAH[ctx.tingkatan] || NAMA_MADRASAH.MA;
+        const orientLabel = isLandscapeModeAktif() ? "Landscape" : "Portrait";
         byId("excelMetaKelas").textContent = `${namaMadrasah} (${ctx.kelas || "-"})`;
         byId("excelMetaMapel").textContent = (ctx.mapel || "-").toUpperCase();
-        byId("excelMetaJenis").textContent = ctx.jenisAnalisis || "SUMATIF AKHIR SEMESTER";
+        byId("excelMetaJenis").textContent = `${ctx.jenisAnalisis || "SUMATIF AKHIR SEMESTER"} (${orientLabel})`;
         byId("excelMetaFile").textContent = getNamaFileExcel();
         modal.classList.add("is-open");
       }
@@ -3370,11 +3430,18 @@
       }
 
       function formatTeksCellUntukExcel(cell) {
-        const inp = cell.querySelector("input, textarea");
+        if (cell.classList.contains("box-rekap-kanan")) {
+          const remVal = (byId("inpBentukRemedi")?.value || "").trim() || "-";
+          const belumTxt = (byId("listSoalBelum")?.textContent || "-").trim();
+          const tuntasTxt = (byId("listSoalTuntas")?.textContent || "-").trim();
+          return `BENTUK REMEDI :\n${remVal}\nSoal Belum Tuntas (< KKM): ${belumTxt}\nSoal Sudah Tuntas (≥ KKM): ${tuntasTxt}`;
+        }
+
+        const inp = cell.querySelector("input");
         if (inp) {
           const rawV = String(inp.value ?? "").trim();
-          if (rawV !== "" && inp.tagName !== "TEXTAREA" && !Number.isNaN(Number(rawV))) {
-            return Number(rawV);
+          if (rawV !== "" && !Number.isNaN(Number(rawV))) {
+            return Math.round(Number(rawV));
           }
           return rawV;
         }
@@ -3389,7 +3456,7 @@
           .join("\n");
 
         if (txt !== "" && !txt.includes("\n") && !Number.isNaN(Number(txt)) && !cell.classList.contains("col-no")) {
-          return Number(txt);
+          return Math.round(Number(txt));
         }
         return txt;
       }
@@ -3426,35 +3493,26 @@
         return null;
       }
 
+      /* MEMBANGUN STRUKTUR EXCEL PERSIS TAMPILAN CETAK PDF (#sheetAnalisis) */
       function bangunStrukturDasarCetak() {
         hitungSemuaRumusExcel();
         sinkronkanMirrorCetak();
 
+        const sheet = byId("sheetAnalisis");
         const tabel = byId("tabelAnalisis");
-        if (!tabel) return null;
+        if (!sheet || !tabel) return null;
 
-        const semNorm = normalisasiSemester(ctx.semester);
-        const semTeks = semNorm === "GENAP" ? "Genap" : "Ganjil";
-        const namaMadrasah = NAMA_MADRASAH[ctx.tingkatan] || NAMA_MADRASAH.MA;
-        const alamatMadrasah = ALAMAT_MADRASAH[ctx.tingkatan] || ALAMAT_MADRASAH.MA;
-        const judulKop = buatJudulKop();
-
-        const kepsek = bersihkanTeksKosong(byId("ttdKepsek")?.value) || ctx.namaKepsek || getKamadBawaanTingkatan(ctx.tingkatan).namaKepsek;
-        const nipKepsek = bersihkanTeksKosong(byId("ttdNipKepsek")?.value) || ctx.nipKepsek || "";
-        const guru = bersihkanTeksKosong(byId("ttdGuru")?.value) || ctx.namaGuru || "";
-        const nipGuru = bersihkanTeksKosong(byId("ttdNipGuru")?.value) || ctx.nipGuru || "";
-        const tglTtd = bersihkanTeksKosong(byId("ttdTanggal")?.value) || ctx.tempatTanggalBulan || "";
-
+        const isLandscape = isLandscapeModeAktif();
         const allTrs = Array.from(tabel.querySelectorAll("tr"));
-        const grid = Array.from({ length: allTrs.length }, () => []);
-        const metaGrid = Array.from({ length: allTrs.length }, () => []);
-        const tableMerges = [];
+        const rawGrid = Array.from({ length: allTrs.length }, () => []);
+        const rawMeta = Array.from({ length: allTrs.length }, () => []);
+        const rawMerges = [];
 
         allTrs.forEach((tr, rIdx) => {
           let cIdx = 0;
           const cells = Array.from(tr.children);
           cells.forEach(cell => {
-            while (grid[rIdx][cIdx] !== undefined) cIdx++;
+            while (rawGrid[rIdx][cIdx] !== undefined) cIdx++;
 
             const val = formatTeksCellUntukExcel(cell);
             const rowspan = Math.max(1, Number(cell.getAttribute("rowspan") || 1));
@@ -3468,19 +3526,20 @@
             const isBadgeTL = cell.classList.contains("badge-tl");
             const isPgHdr = cell.classList.contains("blok-pg-hdr");
             const isEsaiHdr = cell.classList.contains("blok-esai-hdr");
+            const isBoxRekap = cell.classList.contains("box-rekap-kanan");
             const isLeftAlign = cell.classList.contains("col-nama") ||
               cell.classList.contains("sticky-rekap-label") ||
               cell.classList.contains("label-left") ||
-              cell.classList.contains("box-rekap-kanan") ||
+              isBoxRekap ||
               isAnalisisHdr ||
               String(cell.style?.textAlign || "").toLowerCase() === "left";
 
             for (let dr = 0; dr < rowspan; dr++) {
-              if (!grid[rIdx + dr]) grid[rIdx + dr] = [];
-              if (!metaGrid[rIdx + dr]) metaGrid[rIdx + dr] = [];
+              if (!rawGrid[rIdx + dr]) rawGrid[rIdx + dr] = [];
+              if (!rawMeta[rIdx + dr]) rawMeta[rIdx + dr] = [];
               for (let dc = 0; dc < colspan; dc++) {
-                grid[rIdx + dr][cIdx + dc] = (dr === 0 && dc === 0) ? val : "";
-                metaGrid[rIdx + dr][cIdx + dc] = {
+                rawGrid[rIdx + dr][cIdx + dc] = (dr === 0 && dc === 0) ? val : "";
+                rawMeta[rIdx + dr][cIdx + dc] = {
                   isHeader,
                   isMaxRow,
                   isRekapRow,
@@ -3490,33 +3549,73 @@
                   isBadgeTL,
                   isPgHdr,
                   isEsaiHdr,
-                  isLeftAlign,
-                  isBoxRekap: cell.classList.contains("box-rekap-kanan")
+                  isBoxRekap,
+                  isLeftAlign
                 };
               }
             }
 
             if (rowspan > 1 || colspan > 1) {
-              tableMerges.push({
+              rawMerges.push({
                 s: { r: rIdx, c: cIdx },
-                e: { r: rIdx + rowspan - 1, c: cIdx + colspan - 1 }
+                e: { r: rIdx + rowspan - 1, c: cIdx + colspan - 1 },
+                stretchToEnd: isBoxRekap
               });
             }
             cIdx += colspan;
           });
         });
 
-        const maxTableCols = Math.max(14, ...grid.map(r => r.length));
+        const maxTableCols = Math.max(12, ...rawGrid.map(r => r.length));
+
+        const grid = rawGrid.map((r, rIdx) => {
+          const row = Array.from({ length: maxTableCols }, (_, cIdx) => (r[cIdx] !== undefined ? r[cIdx] : ""));
+          const mRow = rawMeta[rIdx] || [];
+          const hasBox = mRow.some(m => m && m.isBoxRekap);
+          if (hasBox) {
+            const startBox = mRow.findIndex(m => m && m.isBoxRekap);
+            if (startBox >= 0 && maxTableCols - 1 > startBox) {
+              for (let c = startBox + 1; c < maxTableCols; c++) {
+                row[c] = "";
+              }
+            }
+          }
+          return row;
+        });
+
+        const metaGrid = rawMeta.map(mRow => {
+          const arr = Array.from({ length: maxTableCols }, (_, cIdx) => (mRow[cIdx] || {}));
+          const startBox = arr.findIndex(m => m && m.isBoxRekap);
+          if (startBox >= 0) {
+            for (let c = startBox; c < maxTableCols; c++) {
+              arr[c] = { ...arr[startBox] };
+            }
+          }
+          return arr;
+        });
+
+        const tableMerges = rawMerges.map(m => {
+          if (m.stretchToEnd) {
+            return { s: { r: m.s.r, c: m.s.c }, e: { r: m.e.r, c: maxTableCols - 1 } };
+          }
+          return { s: { r: m.s.r, c: m.s.c }, e: { r: m.e.r, c: m.e.c } };
+        });
+
         const aoa = [];
         const merges = [];
         const rowKinds = [];
 
+        /* 1. KOP CETAK */
+        const kopJudulTxt = (byId("kopJudul")?.textContent || buatJudulKop()).trim();
+        const kopMadrasahTxt = (byId("kopMadrasah")?.textContent || "").trim();
+        const kopAlamatTxt = (byId("kopAlamat")?.textContent || "").trim();
+
         const rowKop1 = Array(maxTableCols).fill("");
         const rowKop2 = Array(maxTableCols).fill("");
         const rowKop3 = Array(maxTableCols).fill("");
-        rowKop1[0] = judulKop;
-        rowKop2[0] = namaMadrasah;
-        rowKop3[0] = alamatMadrasah;
+        rowKop1[0] = kopJudulTxt;
+        rowKop2[0] = kopMadrasahTxt;
+        rowKop3[0] = kopAlamatTxt;
         aoa.push(rowKop1, rowKop2, rowKop3, Array(maxTableCols).fill(""));
         rowKinds.push("kop1", "kop2", "kop3", "blank");
 
@@ -3524,50 +3623,63 @@
         merges.push({ s: { r: 1, c: 0 }, e: { r: 1, c: maxTableCols - 1 } });
         merges.push({ s: { r: 2, c: 0 }, e: { r: 2, c: maxTableCols - 1 } });
 
-        const rightLabelCol = Math.min(Math.max(6, Math.floor(maxTableCols * 0.52)), maxTableCols - 5);
-        const rightSepCol = rightLabelCol + 2;
-        const rightValCol = rightLabelCol + 3;
+        /* 2. INFO GRID CETAK */
+        const infoTables = Array.from(sheet.querySelectorAll(".info-grid .info-table"));
+        const leftInfoRows = Array.from(infoTables[0]?.querySelectorAll("tr") || []).map(tr => {
+          const tds = tr.querySelectorAll("td");
+          return {
+            label: (tds[0]?.textContent || "").trim(),
+            val: (tds[2]?.textContent || "").replace(/\s+/g, " ").trim()
+          };
+        });
+        const rightInfoRows = Array.from(infoTables[1]?.querySelectorAll("tr") || []).map(tr => {
+          const tds = tr.querySelectorAll("td");
+          return {
+            label: (tds[0]?.textContent || "").trim(),
+            val: (tds[2]?.textContent || "").replace(/\s+/g, " ").trim()
+          };
+        });
 
-        const makeInfoRow = (lLabel, lVal, rLabel, rVal) => {
-          const row = Array(maxTableCols).fill("");
-          row[0] = lLabel;
-          row[2] = ":";
-          row[3] = lVal;
-          row[rightLabelCol] = rLabel;
-          row[rightSepCol] = ":";
-          row[rightValCol] = rVal;
-          return row;
-        };
+        const rightLabelStart = Math.max(6, maxTableCols - 6);
+        const rightLabelEnd = rightLabelStart + 2;
+        const rightSepCol = rightLabelEnd + 1;
+        const rightValStart = rightSepCol + 1;
 
         const infoStartRow = aoa.length;
-        aoa.push(makeInfoRow("MATA PELAJARAN", (ctx.mapel || "-").toUpperCase(), "JUMLAH SOAL", `${ctx.jumlahSoal} (${ctx.bentukSoal})`));
-        aoa.push(makeInfoRow("KELAS / SEMESTER", `${ctx.kelas || "-"} / ${semTeks}`, "JUMLAH PESERTA", ctx.siswaList.length));
-        aoa.push(makeInfoRow("TAHUN PELAJARAN", String(ctx.tp || "2026/2027").replace("/", "-"), "KKM (DARI ADMIN)", Number(ctx.kkm) || 70));
-        rowKinds.push("info", "info", "info");
-
         for (let i = 0; i < 3; i++) {
-          const r = infoStartRow + i;
-          merges.push({ s: { r, c: 0 }, e: { r, c: 1 } });
-          if (rightLabelCol - 1 > 3) {
-            merges.push({ s: { r, c: 3 }, e: { r, c: rightLabelCol - 1 } });
+          const row = Array(maxTableCols).fill("");
+          const l = leftInfoRows[i] || { label: "", val: "" };
+          const r = rightInfoRows[i] || { label: "", val: "" };
+          row[0] = l.label;
+          row[2] = l.label ? ":" : "";
+          row[3] = l.val;
+          row[rightLabelStart] = r.label;
+          row[rightSepCol] = r.label ? ":" : "";
+          row[rightValStart] = r.val;
+          aoa.push(row);
+          rowKinds.push("info");
+
+          const rr = infoStartRow + i;
+          merges.push({ s: { r: rr, c: 0 }, e: { r: rr, c: 1 } });
+          if (rightLabelStart - 1 > 3) {
+            merges.push({ s: { r: rr, c: 3 }, e: { r: rr, c: rightLabelStart - 1 } });
           }
-          if (rightSepCol - 1 > rightLabelCol) {
-            merges.push({ s: { r, c: rightLabelCol }, e: { r, c: rightSepCol - 1 } });
+          if (rightLabelEnd > rightLabelStart) {
+            merges.push({ s: { r: rr, c: rightLabelStart }, e: { r: rr, c: rightLabelEnd } });
           }
-          if (maxTableCols - 1 > rightValCol) {
-            merges.push({ s: { r, c: rightValCol }, e: { r, c: maxTableCols - 1 } });
+          if (maxTableCols - 1 > rightValStart) {
+            merges.push({ s: { r: rr, c: rightValStart }, e: { r: rr, c: maxTableCols - 1 } });
           }
         }
         aoa.push(Array(maxTableCols).fill(""));
         rowKinds.push("blank");
 
+        /* 3. TABEL UTAMA CETAK */
         const offsetRow = aoa.length;
         const tableMetaOffset = [];
         grid.forEach((r, idx) => {
-          const padded = Array.from({ length: maxTableCols }, (_, cIdx) => (r[cIdx] !== undefined ? r[cIdx] : ""));
-          const mRow = Array.from({ length: maxTableCols }, (_, cIdx) => (metaGrid[idx]?.[cIdx] || {}));
-          aoa.push(padded);
-          tableMetaOffset.push(mRow);
+          aoa.push([...r]);
+          tableMetaOffset.push([...metaGrid[idx]]);
           rowKinds.push("table");
         });
         tableMerges.forEach(m => {
@@ -3580,64 +3692,73 @@
         aoa.push(Array(maxTableCols).fill(""));
         rowKinds.push("blank");
 
+        /* 4. BLOK TANDA TANGAN CETAK */
+        const ttdBoxes = Array.from(sheet.querySelectorAll(".ttd-grid .ttd-box"));
+        const leftBox = ttdBoxes[0];
+        const rightBox = ttdBoxes[1];
+
+        const leftLines = leftBox
+          ? Array.from(leftBox.children).filter(el => !el.classList.contains("ttd-space")).map(el => {
+              const inp = el.querySelector("input");
+              if (inp) {
+                const prefix = el.classList.contains("ttd-nip-line") ? "NIP : " : "";
+                return prefix + (inp.value || "").trim();
+              }
+              return (el.textContent || "").trim();
+            })
+          : [];
+
+        const rightLines = rightBox
+          ? Array.from(rightBox.children).filter(el => !el.classList.contains("ttd-space")).map(el => {
+              const inp = el.querySelector("input");
+              if (inp) {
+                const prefix = el.classList.contains("ttd-nip-line") ? "NIP : " : "";
+                return prefix + (inp.value || "").trim();
+              }
+              return (el.textContent || "").trim();
+            })
+          : [];
+
         const ttdStartRow = aoa.length;
         const leftTtdStart = 1;
-        const leftTtdEnd = Math.min(5, Math.floor(maxTableCols / 2) - 1);
+        const leftTtdEnd = Math.min(4, Math.floor(maxTableCols / 2) - 1);
         const rightTtdStart = Math.max(leftTtdEnd + 2, maxTableCols - 5);
         const rightTtdEnd = maxTableCols - 1;
 
-        const makeTtdRow = (leftText, rightText) => {
+        const ttdRowsData = [
+          [leftLines[0] || "Mengetahui,", rightLines[0] || ""],
+          [leftLines[1] || "Kepala Madrasah", rightLines[1] || "Guru Bidang Studi"],
+          ["", ""],
+          ["", ""],
+          [leftLines[2] || "", rightLines[2] || ""],
+          [leftLines[3] || "NIP :", rightLines[3] || "NIP :"]
+        ];
+
+        ttdRowsData.forEach(([lTxt, rTxt], idx) => {
           const row = Array(maxTableCols).fill("");
-          row[leftTtdStart] = leftText || "";
-          row[rightTtdStart] = rightText || "";
-          return row;
-        };
+          row[leftTtdStart] = lTxt;
+          row[rightTtdStart] = rTxt;
+          aoa.push(row);
+          rowKinds.push("ttd");
 
-        aoa.push(makeTtdRow("Mengetahui,", tglTtd || ""));
-        aoa.push(makeTtdRow("Kepala Madrasah", "Guru Bidang Studi"));
-        aoa.push(Array(maxTableCols).fill(""));
-        aoa.push(Array(maxTableCols).fill(""));
-        aoa.push(makeTtdRow(kepsek || "", guru || ""));
-        aoa.push(makeTtdRow(`NIP : ${nipKepsek || ""}`, `NIP : ${nipGuru || ""}`));
-        for (let i = 0; i < 6; i++) rowKinds.push("ttd");
-
-        for (let i = 0; i < 6; i++) {
-          const r = ttdStartRow + i;
+          const rr = ttdStartRow + idx;
           if (leftTtdEnd > leftTtdStart) {
-            merges.push({ s: { r, c: leftTtdStart }, e: { r, c: leftTtdEnd } });
+            merges.push({ s: { r: rr, c: leftTtdStart }, e: { r: rr, c: leftTtdEnd } });
           }
           if (rightTtdEnd > rightTtdStart) {
-            merges.push({ s: { r, c: rightTtdStart }, e: { r, c: rightTtdEnd } });
+            merges.push({ s: { r: rr, c: rightTtdStart }, e: { r: rr, c: rightTtdEnd } });
           }
-        }
+        });
 
-        const soalEndCol = ctx.modePGESAI
-          ? (2 + ctx.jumlahSoal + 3)
-          : (2 + ctx.jumlahSoal - 1);
-
+        const uniformDataColW = isLandscape ? 8.2 : 6.8;
         const colWidths = Array.from({ length: maxTableCols }, (_, cIdx) => {
-          if (cIdx === 0) return 9.5;
-          if (cIdx === 1) return 30;
-          if (cIdx === 2) return 3.5;
-          if (cIdx === rightLabelCol || cIdx === rightLabelCol + 1) return 13.5;
-          if (cIdx === rightSepCol) return 3.5;
-          if (cIdx >= 2 && cIdx <= soalEndCol) {
-            const hdrTop = String(grid[0]?.[cIdx] || "");
-            const hdrMid = String(grid[1]?.[cIdx] || "");
-            if (hdrTop.includes("JUMLAH") || hdrMid.includes("JUMLAH") || hdrMid.includes("KETER")) {
-              return 13.5;
-            }
-            return 7.5;
-          }
-          let maxLen = 10;
-          for (let r = 0; r < 3; r++) {
-            const cellTxt = String(grid[r]?.[cIdx] || "");
-            if (cellTxt.length > maxLen) maxLen = cellTxt.length;
-          }
-          return Math.min(22, Math.max(12, maxLen + 2));
+          if (cIdx === 0) return isLandscape ? 7.5 : 6.2;
+          if (cIdx === 1) return isLandscape ? 30 : 24;
+          return uniformDataColW;
         });
 
         return {
+          isLandscape,
           aoa,
           merges,
           rowKinds,
@@ -3647,10 +3768,7 @@
           leftTtdStart,
           rightTtdStart,
           maxTableCols,
-          colWidths,
-          judulKop,
-          namaMadrasah,
-          alamatMadrasah
+          colWidths
         };
       }
 
@@ -3659,14 +3777,16 @@
         wb.creator = "Sistem Analisis Asesmen";
         wb.created = new Date();
 
+        const orientasi = pack.isLandscape ? "landscape" : "portrait";
+
         const ws = wb.addWorksheet("Analisis", {
           pageSetup: {
-            orientation: "landscape",
+            orientation: orientasi,
             paperSize: 5,
             fitToPage: true,
             fitToWidth: 1,
-            fitToHeight: 0,
-            margins: { left: 0.3, right: 0.3, top: 0.35, bottom: 0.35, header: 0.15, footer: 0.15 }
+            fitToHeight: 1,
+            margins: { left: 0.2, right: 0.2, top: 0.2, bottom: 0.2, header: 0.1, footer: 0.1 }
           },
           views: [{ showGridLines: true }]
         });
@@ -3678,6 +3798,10 @@
           right: { style: "thin", color: { argb: "FF0F172A" } }
         };
 
+        const kopDoubleBottomBorder = {
+          bottom: { style: "double", color: { argb: "FF0F172A" } }
+        };
+
         const fillHeader = { type: "pattern", pattern: "solid", fgColor: { argb: "FFDCFCE7" } };
         const fillMax = { type: "pattern", pattern: "solid", fgColor: { argb: "FF22C55E" } };
         const fillPg = { type: "pattern", pattern: "solid", fgColor: { argb: "FF99F6E4" } };
@@ -3687,41 +3811,47 @@
         const fillTuntas = { type: "pattern", pattern: "solid", fgColor: { argb: "FFD1FAE5" } };
         const fillBelum = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFEE2E2" } };
 
+        const baseFontSize = pack.isLandscape ? 9.5 : 8.5;
+        const hdrFontSize = pack.isLandscape ? 9 : 8;
+
         pack.aoa.forEach((rowArr, rIdx) => {
           const excelRow = ws.addRow(rowArr);
           const kind = pack.rowKinds[rIdx];
 
           if (kind === "kop1") {
-            excelRow.height = 24;
+            excelRow.height = 23;
             const c = excelRow.getCell(1);
-            c.font = { name: "Arial", size: 13, bold: true, color: { argb: "FF0F172A" } };
+            c.font = { name: "Arial", size: pack.isLandscape ? 13 : 11.5, bold: true, color: { argb: "FF0F172A" } };
             c.alignment = { horizontal: "center", vertical: "middle" };
           } else if (kind === "kop2") {
-            excelRow.height = 20;
+            excelRow.height = 19;
             const c = excelRow.getCell(1);
-            c.font = { name: "Arial", size: 12, bold: true, color: { argb: "FF0F172A" } };
+            c.font = { name: "Arial", size: pack.isLandscape ? 11.5 : 10.5, bold: true, color: { argb: "FF0F172A" } };
             c.alignment = { horizontal: "center", vertical: "middle" };
           } else if (kind === "kop3") {
-            excelRow.height = 18;
+            excelRow.height = 19;
             const c = excelRow.getCell(1);
-            c.font = { name: "Arial", size: 9.5, italic: false, color: { argb: "FF334155" } };
+            c.font = { name: "Arial", size: pack.isLandscape ? 9.5 : 8.5, color: { argb: "FF334155" } };
             c.alignment = { horizontal: "center", vertical: "middle" };
+            for (let cIdx = 0; cIdx < pack.maxTableCols; cIdx++) {
+              excelRow.getCell(cIdx + 1).border = kopDoubleBottomBorder;
+            }
           } else if (kind === "info") {
-            excelRow.height = 22;
+            excelRow.height = 19;
             for (let cIdx = 0; cIdx < pack.maxTableCols; cIdx++) {
               const cell = excelRow.getCell(cIdx + 1);
               const v = rowArr[cIdx];
               if (v !== "") {
                 cell.font = {
                   name: "Arial",
-                  size: 10,
+                  size: pack.isLandscape ? 9.5 : 9,
                   bold: true,
                   color: { argb: "FF0F172A" }
                 };
                 cell.alignment = {
                   horizontal: v === ":" ? "center" : "left",
                   vertical: "middle",
-                  wrapText: true
+                  wrapText: false
                 };
               }
             }
@@ -3731,12 +3861,16 @@
             const isAnyHdr = metaRow.some(m => m.isHeader);
             const isAnyRekap = metaRow.some(m => m.isRekapRow);
             const isAnyAnHdr = metaRow.some(m => m.isAnalisisHdr);
-            excelRow.height = isAnyHdr ? 22 : (isAnyAnHdr ? 20 : (isAnyRekap ? 19 : 18));
+            excelRow.height = isAnyHdr ? 22 : (isAnyAnHdr ? 19 : (isAnyRekap ? 21 : 17));
 
             for (let cIdx = 0; cIdx < pack.maxTableCols; cIdx++) {
               const cell = excelRow.getCell(cIdx + 1);
               const meta = metaRow[cIdx] || {};
               cell.border = thinBorder;
+
+              if (typeof cell.value === "number") {
+                cell.numFmt = "0";
+              }
 
               let fontColor = "FF0F172A";
               let isBold = false;
@@ -3749,6 +3883,9 @@
               } else if (meta.isAnalisisHdr) {
                 isBold = true;
                 fillObj = fillAnalisisHdr;
+              } else if (meta.isBoxRekap) {
+                isBold = false;
+                fillObj = fillRekap;
               } else if (meta.isRekapRow) {
                 isBold = true;
                 fillObj = fillRekap;
@@ -3767,7 +3904,7 @@
               if (fillObj) cell.fill = fillObj;
               cell.font = {
                 name: "Arial",
-                size: meta.isHeader ? 9.5 : 10,
+                size: meta.isHeader ? hdrFontSize : baseFontSize,
                 bold: isBold,
                 color: { argb: fontColor }
               };
@@ -3779,19 +3916,19 @@
             }
           } else if (kind === "ttd") {
             const tOffset = rIdx - pack.ttdStartRow;
-            excelRow.height = (tOffset === 2 || tOffset === 3) ? 20 : 18;
+            excelRow.height = (tOffset === 2 || tOffset === 3) ? 16 : 18;
             [pack.leftTtdStart, pack.rightTtdStart].forEach(col0 => {
               const cell = excelRow.getCell(col0 + 1);
               cell.font = {
                 name: "Arial",
-                size: 10,
+                size: pack.isLandscape ? 10 : 9,
                 bold: tOffset === 4,
                 color: { argb: "FF0F172A" }
               };
               cell.alignment = { horizontal: "left", vertical: "middle", wrapText: true };
             });
           } else {
-            excelRow.height = 10;
+            excelRow.height = 8;
           }
         });
 
@@ -3807,7 +3944,7 @@
         if (logoId !== null) {
           ws.addImage(logoId, {
             tl: { col: 0.15, row: 0.15 },
-            ext: { width: 52, height: 52 }
+            ext: { width: 46, height: 46 }
           });
         }
 
@@ -3826,10 +3963,10 @@
         ws["!merges"] = pack.merges;
         ws["!cols"] = pack.colWidths.map(w => ({ wch: w }));
         ws["!pageSetup"] = {
-          orientation: "landscape",
+          orientation: pack.isLandscape ? "landscape" : "portrait",
           paperSize: 5,
           fitToWidth: 1,
-          fitToHeight: 0
+          fitToHeight: 1
         };
         const wb = XLSX.utils.book_new();
         XLSX.utils.book_append_sheet(wb, ws, "Analisis");
@@ -3852,8 +3989,9 @@
             eksporDenganSheetJS(pack, namaFile);
           }
 
-          setStatus(`✓ Excel diunduh (${namaFile})`, false);
-          showToast("File Excel (.xlsx) berhasil diunduh sesuai tampilan cetak!");
+          const orientLabel = pack.isLandscape ? "Landscape" : "Portrait";
+          setStatus(`✓ Excel (${orientLabel}) diunduh (${namaFile})`, false);
+          showToast(`File Excel (${orientLabel}) berhasil diunduh sesuai format cetak PDF!`);
         } catch (err) {
           setStatus("⚠ Gagal mengunduh file Excel", true);
           showToast(`Gagal download Excel: ${err?.message || "terjadi kesalahan"}`, true);
