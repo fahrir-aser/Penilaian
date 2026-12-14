@@ -720,6 +720,24 @@
       color: #991b1b;
       border-color: #ef4444;
     }
+    /* ===== Preview layar penuh (dipicu tombol Lihat Preview) ===== */
+    @media screen {
+      body.preview-full { overflow: auto; background: #ffffff; }
+      html body.preview-full .controls,
+      html body.preview-full .input-table-wrap,
+      html body.preview-full #pesanSimpan { display: none !important; }
+      html body.preview-full #inputSasContainer {
+        max-width: none; width: 100%; min-height: 0; margin: 0; padding: 0;
+        border: none; border-radius: 0; box-shadow: none; background: #ffffff;
+      }
+      html body.preview-full .preview-panel { margin: 0; padding: 0; border-top: none; }
+      html body.preview-full .rekap-wrap { border: none; border-radius: 0; padding: 10px 16px 28px; }
+      html body.preview-full .rekap-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+      html body.preview-full .rekap-top-controls {
+        position: sticky; top: 0; z-index: 50;
+        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+      }
+    }
     .hidden {
       display: none !important;
     }
@@ -1175,6 +1193,7 @@
     };
     let activeDD = null;
     let previewVisible = false;
+    let previewPenuh = false;
     let isSavingServer = false;
 
     function byId(id) {
@@ -1202,6 +1221,7 @@
       return num >= Number(kkm) ? "LULUS" : "REMEDI";
     }
     function laporkanTinggiKeParent() {
+      if (previewPenuh) return;
       const box = byId("inputSasContainer");
       const rectHeight = box ? Math.ceil(box.getBoundingClientRect().height) : 0;
       const offsetHeight = box ? box.offsetHeight : 0;
@@ -2638,10 +2658,20 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
-    function bukaLihatPreview() {
+    function aturPreviewPenuh(aktif) {
+      if (previewPenuh === aktif) return;
+      previewPenuh = aktif;
+      document.body.classList.toggle("preview-full", aktif);
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: "INPUT_NILAI_PENUH", aktif }, "*"); } catch (_) {}
+      }
+      window.scrollTo(0, 0);
+    }
+    function bukaLihatPreview(penuh = true) {
       previewVisible = true;
       byId("previewRekapPanel")?.classList.remove("hidden");
       byId("btnLihatPreview")?.classList.add("is-active");
+      if (penuh) aturPreviewPenuh(true);
       renderRekapPreview();
       requestAnimationFrame(laporkanTinggiKeParent);
       setTimeout(() => {
@@ -2653,6 +2683,7 @@
       previewVisible = false;
       byId("previewRekapPanel")?.classList.add("hidden");
       byId("btnLihatPreview")?.classList.remove("is-active");
+      aturPreviewPenuh(false);
       requestAnimationFrame(laporkanTinggiKeParent);
       setTimeout(laporkanTinggiKeParent, 70);
     }
@@ -2664,7 +2695,7 @@
       }
     }
     function jalankanCetakLangsung() {
-      bukaLihatPreview();
+      bukaLihatPreview(previewPenuh);
       renderRekapPreview();
       setTimeout(() => {
         window.print();
@@ -2702,6 +2733,8 @@
         if (previewVisible) {
           renderRekapPreview();
         }
+      } else if (msg.type === "INPUT_NILAI_TUTUP_PREVIEW") {
+        if (previewVisible) tutupLihatPreview();
       } else if (msg.type === "PRINT_REKAP") {
         jalankanCetakLangsung();
       }
@@ -2716,6 +2749,9 @@
     byId("btnDownloadExcel")?.addEventListener("click", (e) => { e.preventDefault(); downloadExcelRekap(); });
     byId("btnTutupPreview")?.addEventListener("click", (e) => { e.preventDefault(); tutupLihatPreview(); });
     byId("btnCetakLangsung")?.addEventListener("click", jalankanCetakLangsung);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && previewVisible && previewPenuh) tutupLihatPreview();
+    });
     byId("btnSimpanPerubahanTTD")?.addEventListener("click", simpanPerubahanTTD);
     ["ttdWaliNama", "ttdWaliNip", "ttdKepmadNama", "ttdKepmadNip", "ttdTempatTanggal"].forEach(id => {
       const el = byId(id);
