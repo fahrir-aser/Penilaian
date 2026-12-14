@@ -166,3 +166,70 @@ html body .topbar .mobile-menu-btn {
   cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
 html body .topbar .mobile-menu-btn:active { transform: scale(.94); }
+
+/* =====================================================================
+   INPUT NILAI — dropdown & kartu responsif HP, senada dengan Analisis
+   ===================================================================== */
+@media screen {
+  /* Panah dropdown berbentuk chevron (sama seperti Analisis), berputar saat dibuka */
+  html body #inputSasContainer .dd-arrow { font-size:0 !important; width:8px; height:8px; border:solid var(--k,#059669); border-width:0 2px 2px 0; rotate:45deg; transform:none !important; margin-right:4px; flex-shrink:0; transition:rotate .2s; }
+  html body #inputSasContainer .custom-dd.open .dd-arrow { rotate:225deg; transform:none !important; }
+
+  /* Menu pilihan: animasi buka, titik warna, centang pada pilihan aktif */
+  html body #inputSasContainer .field>.custom-dd .dd-menu { max-width:calc(100vw - 24px); gap:2px; -webkit-overflow-scrolling:touch; }
+  html body #inputSasContainer .custom-dd.open .dd-menu { display:flex; flex-direction:column; animation:dd-buka-in .18s ease-out; }
+  @keyframes dd-buka-in { from { opacity:0; translate:0 -6px; } }
+  html body #inputSasContainer .dd-menu>* { display:flex; align-items:center; gap:10px; min-height:42px; white-space:normal; overflow-wrap:anywhere; line-height:1.3; font-weight:500; transition:background .15s, translate .15s; }
+  html body #inputSasContainer .dd-menu>.dd-item::before { content:""; width:8px; height:8px; border-radius:50%; background:var(--k,#059669); flex-shrink:0; }
+  html body #inputSasContainer .dd-menu>.dd-item:hover, html body #inputSasContainer .dd-menu>.dd-item:focus-visible { translate:3px 0; outline:none; }
+  html body #inputSasContainer .dd-menu>.dd-item:active { scale:.98; }
+  html body #inputSasContainer .dd-menu>.is-selected { font-weight:700; background:color-mix(in srgb,var(--k,#059669) 14%,#fff) !important; }
+  html body #inputSasContainer .dd-menu>.is-selected::after { content:"\2713"; margin-left:auto; color:var(--k,#059669); font-weight:800; }
+
+  /* Interaksi kartu saat disentuh / didekati kursor: ikon terisi warna penuh */
+  html body #inputSasContainer .controls>.field:nth-child(-n+3) { transition:box-shadow .2s, border-color .2s; }
+  html body #inputSasContainer .controls>.field:nth-child(-n+3)::before, html body #inputSasContainer .controls>.field:nth-child(-n+3)::after { transition:background .2s; }
+  html body #inputSasContainer .controls>.field:nth-child(-n+3):hover::before, html body #inputSasContainer .controls>.field:nth-child(-n+3):focus-within::before, html body #inputSasContainer .controls>.field:nth-child(-n+3):has(.open)::before { background:var(--k); }
+  html body #inputSasContainer .controls>.field:nth-child(-n+3):hover::after, html body #inputSasContainer .controls>.field:nth-child(-n+3):focus-within::after, html body #inputSasContainer .controls>.field:nth-child(-n+3):has(.open)::after { background:#fff; }
+  html body #inputSasContainer .controls>.field:nth-child(-n+3):has(.open) { border-color:var(--k); box-shadow:0 12px 24px -12px var(--k); z-index:60; }
+
+  /* Tombol aksi: naik sedikit saat didekati, menekan saat disentuh */
+  html body #inputSasContainer .btn-group button { transition:color .2s; cursor:pointer; }
+  html body #inputSasContainer .btn-group button::before { transition:translate .2s, box-shadow .2s, scale .15s; }
+  html body #inputSasContainer .btn-group button:hover::before, html body #inputSasContainer .btn-group button:focus-visible::before { translate:0 -3px; box-shadow:0 12px 18px -10px var(--c); }
+  html body #inputSasContainer .btn-group button:active::before { scale:.92; translate:0 0; }
+}
+
+/* ---------- Tampilan HP ---------- */
+@media screen and (max-width:640px) {
+  /* Kelas | KKM sebaris, Mata Pelajaran satu baris penuh, tombol di bawahnya */
+  html body #inputSasContainer .controls { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  html body #inputSasContainer .controls>.field:nth-child(1) { grid-column:1; grid-row:1; }
+  html body #inputSasContainer .controls>.field:nth-child(3) { grid-column:2; grid-row:1; }
+  html body #inputSasContainer .controls>.field:nth-child(2) { grid-column:1/-1; grid-row:2; }
+  html body #inputSasContainer .controls>.field:nth-child(4) { grid-column:1/-1; grid-row:3; }
+
+  html body #inputSasContainer .controls>.field:nth-child(-n+3) { grid-template-columns:36px minmax(0,1fr); column-gap:9px; padding:9px 10px; min-height:60px; min-width:0; }
+  html body #inputSasContainer .controls>.field:nth-child(-n+3)::before, html body #inputSasContainer .controls>.field:nth-child(-n+3)::after { height:36px; border-radius:11px; }
+  html body #inputSasContainer .controls>.field:nth-child(-n+3)::after { -webkit-mask-size:20px; mask-size:20px; }
+
+  /* Teks tidak boleh terpotong: label boleh turun baris, kotak menyesuaikan tinggi */
+  html body #inputSasContainer .field>label { white-space:normal; overflow-wrap:anywhere; line-height:1.2; }
+  html body #inputSasContainer .dd-trigger { height:auto; min-height:28px; padding:2px 0; text-align:left; }
+  html body #inputSasContainer .dd-left { min-width:0; flex:1 1 auto; }
+  html body #inputSasContainer .dd-label { white-space:normal; overflow:visible; text-overflow:clip; overflow-wrap:anywhere; line-height:1.25; font-size:13.5px; }
+  html body #inputSasContainer #inputKKM { font-size:15px; }
+
+  /* Tiga tombol aksi sama lebar, selalu muat di layar */
+  html body #inputSasContainer .btn-group { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:100%; }
+  html body #inputSasContainer .btn-group button { width:100%; min-width:0; font-size:11px; white-space:normal; text-align:center; line-height:1.2; }
+
+  /* Menu pilihan: lebih besar untuk jari */
+  html body #inputSasContainer .dd-menu>* { min-height:46px; font-size:14px; }
+}
+
+/* Layar sangat sempit: semua kartu tersusun ke bawah */
+@media screen and (max-width:340px) {
+  html body #inputSasContainer .controls { grid-template-columns:minmax(0,1fr); }
+  html body #inputSasContainer .controls>.field:nth-child(n) { grid-column:1; grid-row:auto; }
+}
