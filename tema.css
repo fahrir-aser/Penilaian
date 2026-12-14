@@ -154,3 +154,15 @@ html body #inputSasContainer .dd-menu>*:hover, html body #inputSasContainer .dd-
 }
 /* Menu memakai posisi fixed dari skrip, jadi kartu tidak boleh digeser */
 @media screen { html body #inputSasContainer .controls>.field:nth-child(-n+3) { translate:none !important; } }
+
+/* Tombol menu (hamburger) di HP: kontras jelas, ukuran nyaman disentuh */
+html body .topbar .mobile-menu-btn {
+  min-width: 44px !important; min-height: 44px !important; width: 44px; height: 44px;
+  padding: 0 !important; font-size: 26px !important; font-weight: 700; line-height: 1 !important;
+  color: #ffffff !important;
+  background: linear-gradient(135deg, #0d9488, #15803d) !important;
+  border: 2px solid #ffffff !important; border-radius: 12px !important;
+  box-shadow: 0 6px 16px -4px rgba(6, 78, 59, .55), 0 0 0 1px rgba(6, 78, 59, .25) !important;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+html body .topbar .mobile-menu-btn:active { transform: scale(.94); }
