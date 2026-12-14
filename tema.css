@@ -233,3 +233,31 @@ html body .topbar .mobile-menu-btn:active { transform: scale(.94); }
   html body #inputSasContainer .controls { grid-template-columns:minmax(0,1fr); }
   html body #inputSasContainer .controls>.field:nth-child(n) { grid-column:1; grid-row:auto; }
 }
+
+/* =====================================================================
+   REKAP SUMATIF — kolom NO & NAMA tetap terlihat saat tabel digeser ke kanan
+   (hanya tampilan layar; cetak & Excel tidak berubah)
+   ===================================================================== */
+@media screen {
+  html body #inputSasContainer { --no-w: 34px; }
+  html body #inputSasContainer .rekap-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  /* sticky tidak bekerja dengan border-collapse, jadi garis dibuat per sel */
+  html body #inputSasContainer table.rekap-table { border-collapse: separate; border-spacing: 0; }
+  html body #inputSasContainer table.rekap-table th,
+  html body #inputSasContainer table.rekap-table td { border: 0; border-right: 1px solid #64748b; border-bottom: 1px solid #64748b; }
+
+  html body #inputSasContainer table.rekap-table th.no-col,
+  html body #inputSasContainer table.rekap-table td.no-col { position: sticky; left: 0; z-index: 3; box-sizing: border-box; width: var(--no-w); min-width: var(--no-w); max-width: var(--no-w); }
+  html body #inputSasContainer table.rekap-table th.nama,
+  html body #inputSasContainer table.rekap-table td.nama { position: sticky; left: var(--no-w); z-index: 3; box-shadow: 4px 0 6px -3px rgba(15, 23, 42, .3); }
+  html body #inputSasContainer table.rekap-table td.no-col,
+  html body #inputSasContainer table.rekap-table td.nama { background: #fff; }
+  html body #inputSasContainer table.rekap-table th.no-col,
+  html body #inputSasContainer table.rekap-table th.nama { background: #e2e8f0; z-index: 4; }
+}
+
+/* HP: kolom nama lebih ramping dan boleh turun 2 baris agar nama terbaca penuh */
+@media screen and (max-width: 640px) {
+  html body #inputSasContainer table.rekap-table th.nama,
+  html body #inputSasContainer table.rekap-table td.nama { width: 108px; min-width: 108px; max-width: 108px; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.2; font-size: 10.5px; }
+}
