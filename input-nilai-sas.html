@@ -720,7 +720,7 @@
       color: #991b1b;
       border-color: #ef4444;
     }
-    /* ===== Preview layar penuh (dipicu tombol Lihat Preview) ===== */
+    /* ===== Preview layar penuh (dipicu tombol Lihat Rekap) ===== */
     @media screen {
       body.preview-full { overflow: auto; background: #ffffff; }
       html body.preview-full .controls,
@@ -1056,7 +1056,7 @@
         <label>&nbsp;</label>
         <div class="btn-group">
           <button type="button" class="primary" id="btnSimpanNilai">Simpan Nilai</button>
-          <button type="button" id="btnLihatPreview" class="preview-btn">Lihat Preview</button>
+          <button type="button" id="btnLihatPreview" class="preview-btn">Lihat Rekap</button>
           <button type="button" id="btnDownloadExcel" class="excel-btn">Download Excel</button>
         </div>
       </div>
@@ -1075,16 +1075,16 @@
       </table>
     </div>
     <p id="pesanSimpan"></p>
-    <section id="previewRekapPanel" class="preview-panel hidden" aria-label="Preview Rekap Sumatif">
+    <section id="previewRekapPanel" class="preview-panel hidden" aria-label="Rekap Sumatif">
       <div class="rekap-wrap" id="rekapRoot">
         <div class="rekap-top-controls">
-          <div class="rekap-preview-title" id="rekapPreviewTitle">Preview Rekap Sumatif</div>
+          <div class="rekap-preview-title" id="rekapPreviewTitle">Rekap Sumatif</div>
           <div class="rekap-actions-right">
             <button type="button" id="btnCetakLangsung" class="btn-cetak-langsung" title="Cetak langsung leger">
               Cetak
             </button>
             <button type="button" id="btnTutupPreview" class="btn-tutup-preview">
-              Tutup Preview
+              Tutup Rekap
             </button>
           </div>
         </div>
@@ -2147,7 +2147,7 @@
       const { kkm, mapels, computed } = kumpulkanDataRekapAktif();
       renderLogoKop(db);
       const titleEl = byId("rekapPreviewTitle");
-      if (titleEl) titleEl.textContent = `Preview Rekap Sumatif — ${kelas || "Belum ada kelas"} (${tingkatan} | ${tp} — ${semester})`;
+      if (titleEl) titleEl.textContent = `Rekap Sumatif — ${kelas || "Belum ada kelas"} (${tingkatan} | ${tp} — ${semester})`;
       const kopJudul = byId("kopJudul");
       if (kopJudul) kopJudul.textContent = `DAFTAR NILAI SEMESTER ${semester}`;
       const kopSekolah = byId("kopSekolah");
