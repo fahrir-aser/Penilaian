@@ -432,6 +432,26 @@
       transition: min-height 0.22s ease;
     }
 
+    /* Preview Input Nilai SAS dibuka layar penuh */
+    .beranda-iframe.iframe-penuh {
+      position: fixed !important;
+      inset: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      height: 100dvh !important;
+      min-height: 0 !important;
+      z-index: 100000;
+      background: #ffffff;
+    }
+
+    body.preview-penuh {
+      overflow: hidden;
+    }
+
+    body.preview-penuh .main-area {
+      z-index: 100000;
+    }
+
     .container.page-kelas-modern {
       background: transparent;
       border: none;
@@ -1114,7 +1134,7 @@
     </div>
 
     <div id="pageInput" class="container beranda-frame-wrap hidden">
-      <iframe id="inputNilaiFrame" class="beranda-iframe" src="./input-nilai-sas.html" title="Input Nilai SAS" loading="eager"></iframe>
+      <iframe id="inputNilaiFrame" class="beranda-iframe" src="./input-nilai-sas.html" title="Input Nilai SAS" loading="eager" allow="fullscreen" allowfullscreen></iframe>
     </div>
 
     <div id="pageAnalisis" class="container beranda-frame-wrap hidden">
@@ -2706,7 +2726,35 @@
       } catch (_) {}
     }
 
+    function aturLayarPenuhInput(aktif) {
+      const frame = byId("inputNilaiFrame");
+      if (!frame) return;
+      document.body.classList.toggle("preview-penuh", aktif);
+      frame.classList.toggle("iframe-penuh", aktif);
+      if (aktif) {
+        document.body.classList.remove("sidebar-open");
+        if (frame.requestFullscreen && !document.fullscreenElement) {
+          try { frame.requestFullscreen().catch(() => {}); } catch (_) {}
+        }
+      } else {
+        if (document.fullscreenElement && document.exitFullscreen) {
+          try { document.exitFullscreen().catch(() => {}); } catch (_) {}
+        }
+        setTimeout(() => notifyInputNilaiFrame(getActiveKelasValue(), aktifMapelTerpilih), 150);
+      }
+    }
+
+    // Jika pengguna keluar dari fullscreen browser (mis. tekan Esc), tutup preview di dalam iframe.
+    document.addEventListener("fullscreenchange", function () {
+      if (document.fullscreenElement || !document.body.classList.contains("preview-penuh")) return;
+      const frame = byId("inputNilaiFrame");
+      try {
+        frame?.contentWindow?.postMessage({ type: "INPUT_NILAI_TUTUP_PREVIEW" }, "*");
+      } catch (_) {}
+    });
+
     function setFrameHeight(frameId, heightPx) {
+      if (frameId === "inputNilaiFrame" && document.body.classList.contains("preview-penuh")) return;
       const frame = byId(frameId);
       const h = Number(heightPx);
       if (!frame || !(h > 0)) return;
@@ -2882,6 +2930,8 @@
         }
       } else if (msg.type === "INPUT_NILAI_SAVE") {
         terapkanSimpanNilaiDariFrame(msg);
+      } else if (msg.type === "INPUT_NILAI_PENUH") {
+        aturLayarPenuhInput(Boolean(msg.aktif));
       } else if (msg.type === "INPUT_NILAI_RESIZE") {
         setFrameHeight("inputNilaiFrame", msg.height);
       } else if (msg.type === "ANALISIS_SAVED" && msg.analisisKey && msg.analisisData) {
