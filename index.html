@@ -931,6 +931,19 @@
       }
     }
   </style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<link rel="stylesheet" href="./tema.css">
+<script src="./tema.js" defer></script>
+  <style>
+    #pageKelas [data-geser] { cursor: grab; user-select: none; }
+    #pageKelas [data-geser] button.kelas-pilih-btn { cursor: inherit; }
+    #pageKelas .geser-handle { flex: 0 0 auto; padding: 6px 8px; margin-right: 4px; color: #64748b; font-size: 16px; touch-action: none; }
+    #pageKelas .geser-handle + * { flex: 1; text-align: left; }
+    #pageKelas [data-geser].geser-atas { box-shadow: 0 -4px 0 #0d9488 !important; }
+    #pageKelas [data-geser].geser-bawah { box-shadow: 0 4px 0 #0d9488 !important; }
+    body.sedang-geser, body.sedang-geser * { cursor: grabbing !important; }
+    .geser-bayangan { position: fixed; z-index: 99999; pointer-events: none; padding: 9px 14px; border-radius: 12px; background: #0f766e; color: #fff; font-weight: 700; font-size: 13px; box-shadow: 0 10px 24px rgba(0,0,0,.25); }
+  </style>
 </head>
 <body>
   <aside class="sidebar">
@@ -2187,7 +2200,10 @@
         const isSelected = kls === kelasAktifSiswa;
         const chip = document.createElement("div");
         chip.className = `siswa-chip ${isSelected ? "kelas-aktif" : ""}`;
+        chip.dataset.geser = "kelas";
+        chip.dataset.nama = kls;
         chip.innerHTML = `
+          <span class="geser-handle" title="Tahan lalu geser untuk memindahkan" aria-hidden="true">⠿</span>
           <button type="button" class="kelas-pilih-btn" onclick="pilihKelasDariChips('${kls.replaceAll("'", "\\'")}')">
             <strong>${idx + 1}. ${kls}</strong> (KKM ${cfg.kkm} • ${jmlSiswa} siswa)
           </button>
@@ -2349,7 +2365,10 @@
         const idx = startIdx + offset;
         const chip = document.createElement("div");
         chip.className = "siswa-chip";
+        chip.dataset.geser = "siswa";
+        chip.dataset.nama = nama;
         chip.innerHTML = `
+          <span class="geser-handle" title="Tahan lalu geser untuk memindahkan" aria-hidden="true">⠿</span>
           <span class="siswa-nama-label" title="${nama}"><strong>${idx + 1}.</strong> ${nama}</span>
           <div class="chip-actions">
             <button type="button" class="icon-btn edit-icon-btn" title="Edit Nama Siswa" aria-label="Edit Nama Siswa" onclick="editSiswa(${idx})">${ICON_EDIT}</button>
@@ -2682,6 +2701,141 @@
       frame.style.height = `${finalH}px`;
     }
 
+    /* ===== Geser (drag) urutan kelas & siswa ===== */
+    let geser = null;
+    let baruSajaGeser = false;
+
+    function pindahkanItem(list, nama, tujuan) {
+      const dari = list.indexOf(nama);
+      const ke = list.indexOf(tujuan);
+      if (dari === -1 || ke === -1 || dari === ke) return false;
+      list.splice(dari, 1);
+      list.splice(ke, 0, nama);
+      return true;
+    }
+
+    function simpanUrutanKelas(nama, tujuan) {
+      const tingkatan = getTingkatan(), tp = getTP(), sem = getSemester();
+      const pData = ensurePeriodeData(tingkatan, tp, sem);
+      if (!pindahkanItem(pData.kelasOrder, nama, tujuan)) return;
+      if (sem === "GANJIL") {
+        const genap = appDB.periodes[getPeriodeKey(tingkatan, tp, "GENAP")];
+        if (genap && Array.isArray(genap.kelasOrder)) {
+          const sama = pData.kelasOrder.filter(k => genap.kelasOrder.includes(k));
+          genap.kelasOrder = [...sama, ...genap.kelasOrder.filter(k => !sama.includes(k))];
+        }
+      }
+      saveAppDB(true);
+      populateKelasSelects(byId("selKelasSiswaPanel")?.value || "");
+      renderKelasManager();
+      notifyInputNilaiFrame(getActiveKelasValue(), aktifMapelTerpilih);
+      notifyAnalisisFrame();
+      notifyBerandaFrame();
+    }
+
+    function simpanUrutanSiswa(nama, tujuan) {
+      const tingkatan = getTingkatan(), tp = getTP(), sem = getSemester();
+      const kelas = byId("selKelasSiswaPanel")?.value || "";
+      if (!kelas) return;
+      // Semester Genap menyalin daftar siswa dari Ganjil, jadi urutan Ganjil ikut diubah.
+      const ganjilKey = getPeriodeKey(tingkatan, tp, "GANJIL");
+      const daftarGanjil = sem === "GENAP" ? appDB.periodes[ganjilKey]?.kelasConfig?.[kelas]?.students : null;
+      const ganjilBerubah = Array.isArray(daftarGanjil) && pindahkanItem(daftarGanjil, nama, tujuan);
+      const cfg = getKelasConfig(kelas, ensurePeriodeData(tingkatan, tp, sem));
+      const berubah = pindahkanItem(cfg.students, nama, tujuan);
+      if (!berubah && !ganjilBerubah) return;
+      if (sem === "GANJIL") syncGanjilToGenapSameTP(tingkatan, tp);
+      saveAppDB(true);
+      if (ganjilBerubah) pushPeriodeToCloud(ganjilKey);
+      renderSiswaManager();
+      notifyInputNilaiFrame(kelas, aktifMapelTerpilih);
+      notifyAnalisisFrame();
+    }
+
+    function chipTujuan(x, y) {
+      const chip = document.elementFromPoint(x, y)?.closest("[data-geser]");
+      return chip && chip.dataset.geser === geser.jenis ? chip : null;
+    }
+
+    function tandaiTujuan(x, y) {
+      document.querySelectorAll(".geser-atas,.geser-bawah").forEach(el => el.classList.remove("geser-atas", "geser-bawah"));
+      const chip = chipTujuan(x, y);
+      if (!chip || chip.dataset.nama === geser.nama) return;
+      const pData = ensurePeriodeData();
+      const list = geser.jenis === "kelas"
+        ? pData.kelasOrder
+        : getKelasConfig(byId("selKelasSiswaPanel").value, pData).students;
+      const turun = list.indexOf(chip.dataset.nama) > list.indexOf(geser.nama);
+      chip.classList.add(turun ? "geser-bawah" : "geser-atas");
+    }
+
+    // Tahan kursor di atas panah halaman untuk pindah ke 10 siswa sebelum/berikutnya.
+    function cekPanahHalaman(x, y) {
+      const tombol = geser.jenis === "siswa"
+        ? document.elementFromPoint(x, y)?.closest("#btnPrevSiswaPage,#btnNextSiswaPage")
+        : null;
+      if (tombol === geser.panah) return;
+      clearInterval(geser.timer);
+      geser.panah = tombol;
+      if (tombol) {
+        geser.timer = setInterval(() => geserHalamanSiswa(tombol.id === "btnPrevSiswaPage" ? -1 : 1), 700);
+      }
+    }
+
+    function akhiriGeser(event) {
+      if (!geser) return;
+      const g = geser;
+      clearInterval(g.timer);
+      let tujuan = null;
+      if (g.aktif) {
+        if (event?.type === "pointerup") tujuan = chipTujuan(event.clientX, event.clientY);
+        g.bayangan.remove();
+        document.body.classList.remove("sedang-geser");
+        document.querySelectorAll(".geser-atas,.geser-bawah").forEach(el => el.classList.remove("geser-atas", "geser-bawah"));
+        baruSajaGeser = true;
+        setTimeout(() => { baruSajaGeser = false; }, 50);
+      }
+      geser = null;
+      if (!tujuan) return;
+      if (g.jenis === "kelas") simpanUrutanKelas(g.nama, tujuan.dataset.nama);
+      else simpanUrutanSiswa(g.nama, tujuan.dataset.nama);
+    }
+
+    document.addEventListener("pointerdown", event => {
+      const chip = event.target.closest("#pageKelas [data-geser]");
+      if (!chip || event.button !== 0 || event.target.closest(".chip-actions")) return;
+      // Di layar sentuh hanya lewat ikon ⠿ supaya halaman tetap bisa di-scroll.
+      if (event.pointerType !== "mouse" && !event.target.closest(".geser-handle")) return;
+      geser = { jenis: chip.dataset.geser, nama: chip.dataset.nama, x: event.clientX, y: event.clientY, aktif: false };
+    });
+
+    document.addEventListener("pointermove", event => {
+      if (!geser) return;
+      const { clientX: x, clientY: y } = event;
+      if (!geser.aktif) {
+        if (Math.hypot(x - geser.x, y - geser.y) < 6) return;
+        geser.aktif = true;
+        geser.bayangan = document.createElement("div");
+        geser.bayangan.className = "geser-bayangan";
+        geser.bayangan.textContent = "⠿ " + geser.nama;
+        document.body.appendChild(geser.bayangan);
+        document.body.classList.add("sedang-geser");
+      }
+      geser.bayangan.style.left = x + 14 + "px";
+      geser.bayangan.style.top = y + 8 + "px";
+      if (y < 60) window.scrollBy(0, -12);
+      else if (y > window.innerHeight - 60) window.scrollBy(0, 12);
+      cekPanahHalaman(x, y);
+      tandaiTujuan(x, y);
+    });
+
+    document.addEventListener("pointerup", akhiriGeser);
+    document.addEventListener("pointercancel", akhiriGeser);
+    // Setelah menggeser, jangan anggap sebagai klik pilih kelas.
+    document.addEventListener("click", event => {
+      if (baruSajaGeser) { event.stopPropagation(); event.preventDefault(); }
+    }, true);
+
     window.addEventListener("message", function (event) {
       const msg = event?.data;
       if (!msg || typeof msg !== "object") return;
@@ -2799,5 +2953,6 @@
       sinkronkanSekarang();
     }
   </script>
+  <script src="./kunci-kelas.js"></script>
 </body>
 </html>
