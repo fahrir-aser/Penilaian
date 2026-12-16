@@ -52,7 +52,8 @@ addEventListener("load", () => {
 });
 /* Menu pilihan modern untuk select di Kelas & Siswa (select asli tetap dipakai) */
 (() => {
-  let menu = null;
+  let menu = null, jenisTerakhir = "mouse";
+  document.addEventListener("pointerdown", e => { jenisTerakhir = e.pointerType; }, true);
   const tutup = () => { if (menu) menu.remove(); menu = null; };
   document.addEventListener("pointerdown", e => {
     if (menu && menu.contains(e.target)) return;
@@ -81,7 +82,8 @@ addEventListener("load", () => {
     document.body.appendChild(menu);
   });
   document.addEventListener("mousedown", e => {
-    if (e.target.closest("#pageKelas select")) e.preventDefault();
+    /* Hanya untuk mouse. Di HP/sentuh JANGAN dicegah, kalau tidak dropdown bawaan tidak muncul */
+    if (jenisTerakhir === "mouse" && e.target.closest("#pageKelas select")) e.preventDefault();
   });
   addEventListener("scroll", e => { if (menu && !menu.contains(e.target)) tutup(); }, true);
   addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });

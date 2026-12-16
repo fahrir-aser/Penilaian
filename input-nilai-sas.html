@@ -772,6 +772,7 @@
       body.input-full:not(.preview-full) .hint-remedial,
       body.input-full:not(.preview-full) #pesanSimpan { flex: none; }
       body.input-full:not(.preview-full) .input-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
+      body.input-full:not(.preview-full) .input-table-wrap { padding-bottom: 40vh; }
       body.input-full:not(.preview-full) .input-table-wrap thead th { position: sticky; top: 0; z-index: 2; }
     }
     @media print {
@@ -2916,6 +2917,10 @@
       window.scrollTo(0, 0);
       setTimeout(laporkanTinggiKeParent, 220);
     }
+    document.addEventListener("focusin", function (e) {
+      const el = e.target;
+      if (inputPenuh && el && el.tagName === "INPUT") setTimeout(function () { try { el.scrollIntoView({ block: "center", inline: "nearest" }); } catch (_) {} }, 350);
+    });
     document.addEventListener("fullscreenchange", function () {
       if (!document.fullscreenElement && inputPenuh && !(window.parent && window.parent !== window)) aturInputPenuh(false);
     });

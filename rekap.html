@@ -133,6 +133,7 @@ body.fs thead tr:nth-child(1) th{position:sticky;top:0;z-index:4}
 body.fs thead tr:nth-child(2) th{position:sticky;top:var(--r1,28px);z-index:4}
 body.fs thead tr:nth-child(3) th{position:sticky;top:calc(var(--r1,28px) + var(--r2,28px));z-index:4}
 body.fs th.k1,body.fs th.k2{z-index:6}
+body.fs .gulir{padding-bottom:40vh}
 /* ---- Fokus sel nilai (navigasi keyboard) ---- */
 td input:focus{outline:2px solid #ea6a12;outline-offset:-2px;background:#fff7ed;border-radius:3px}
 /* ---- HP: tabel & kolom input tidak terpotong ---- */
@@ -518,6 +519,8 @@ addEventListener("keydown",e=>{if(e.key==="Escape"&&fsAktif&&!menu)keluarFS()});
 let fsDariAPI=false;
 try{P.document.addEventListener("fullscreenchange",()=>{if(P.document.fullscreenElement)fsDariAPI=true;else if(fsAktif&&fsDariAPI){fsDariAPI=false;keluarFS()}})}catch(_){}
 addEventListener("resize",()=>{if(fsAktif)ukurHeader()});
+/* Saat keyboard HP muncul, geser kolom yang diketik ke tengah area yang terlihat */
+addEventListener("focusin",e=>{const el=e.target;if(fsAktif&&el&&el.tagName==="INPUT")setTimeout(()=>{try{el.scrollIntoView({block:"center",inline:"nearest"})}catch(_){}},350)});
 const _render=render;render=function(){_render.apply(this,arguments);if(fsAktif)setTimeout(ukurHeader,30)};
 halaman();muat(true);status("","");
 </script></body></html>

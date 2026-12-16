@@ -2794,7 +2794,7 @@
       frame.classList.toggle("iframe-penuh", aktif);
       if (aktif) {
         document.body.classList.remove("sidebar-open");
-        if (!matchMedia("(pointer: coarse)").matches && frame.requestFullscreen && !document.fullscreenElement) {
+        if (frame.requestFullscreen && !document.fullscreenElement) {
           try { frame.requestFullscreen().catch(() => {}); } catch (_) {}
         }
       } else {
@@ -2813,6 +2813,30 @@
         frame?.contentWindow?.postMessage({ type: "INPUT_NILAI_TUTUP_PREVIEW" }, "*");
       } catch (_) {}
     });
+
+    // Layar penuh di HP: tinggi mengikuti area yang terlihat, jadi keyboard tidak menutupi kolom input
+    (function () {
+      const vv = window.visualViewport;
+      function sesuaikan() {
+        document.querySelectorAll(".beranda-iframe").forEach(function (f) {
+          if (vv && f.classList.contains("iframe-penuh")) {
+            if (f.dataset.vv !== "1") { f.dataset.vv = "1"; f.dataset.tinggiAsal = f.style.height || ""; }
+            f.style.setProperty("height", vv.height + "px", "important");
+            f.style.setProperty("top", vv.offsetTop + "px", "important");
+            f.style.setProperty("bottom", "auto", "important");
+          } else if (f.dataset.vv === "1") {
+            f.dataset.vv = "";
+            f.style.removeProperty("top"); f.style.removeProperty("bottom");
+            f.style.removeProperty("height");
+            if (f.dataset.tinggiAsal) f.style.height = f.dataset.tinggiAsal;
+          }
+        });
+      }
+      if (vv) { vv.addEventListener("resize", sesuaikan); vv.addEventListener("scroll", sesuaikan); }
+      document.querySelectorAll(".beranda-iframe").forEach(function (f) {
+        new MutationObserver(sesuaikan).observe(f, { attributes: true, attributeFilter: ["class"] });
+      });
+    })();
 
     function setFrameHeight(frameId, heightPx) {
       if (frameId === "inputNilaiFrame" && document.body.classList.contains("preview-penuh")) return;
