@@ -293,7 +293,18 @@ function halaman(){const u=$("ukuran").value,a=$("arah").value;$("gayaCetak").te
 $("ukuran").onchange=$("arah").onchange=halaman;
 $("kelas").onchange=$("mapel").onchange=()=>{kotor=false;muat(true);status("","")};
 ["ttdKepsek","ttdNipKepsek"].forEach(i=>$(i).addEventListener("input",()=>{S.kamadAt=new Date().toISOString()}));
+/* Gembok Nilai Akhir: dikunci admin lewat Pengaturan */
+function terkunci(){try{const K=P.KN;if(!K||!S.key)return false;const base=S.key.replace(/__REKAP$/,"");
+  return K.ada(S.key)||K.JENIS.filter(j=>j!=="REKAP").every(j=>K.ada(base+"__"+j))}catch(_){return false}}
+function terapkanKunci(){const t=terkunci();
+  document.querySelectorAll("input,textarea,#simpan,#lmchips button,#kurLM,#tbLM").forEach(el=>{
+    if(t&&!el.disabled){el.disabled=true;el.dataset.kn="1"}else if(!t&&el.dataset.kn){el.disabled=false;delete el.dataset.kn}});
+  if(t)status("Terkunci. Hubungi admin untuk membukanya.","err");
+  else if(document.body.dataset.kunci)status("","");
+  document.body.dataset.kunci=t?"1":""}
+setInterval(terapkanKunci,400);
 function lakukanSimpan(){
+  if(terkunci()){terapkanKunci();return false}
   if(!S.k||!S.m){status("Pilih kelas dan mapel dulu.","err");return false}
   const ks=new Set(semuaKunci());
   const data={jenisAnalisis:"REKAP",lm:[...S.lm],kamadAt:S.kamadAt||"",namaKepsek:bersih($("ttdKepsek").value),nipKepsek:bersih($("ttdNipKepsek").value),namaGuru:bersih($("ttdGuru").value),nipGuru:bersih($("ttdNipGuru").value),

@@ -1,26 +1,32 @@
-/* kunci-kelas.js — Proteksi password untuk halaman "Kelas & Siswa".
-   Password TIDAK disimpan di sini; hanya hash PBKDF2-SHA256 (dengan salt). */
+/* kunci-kelas.js — Password halaman Pengaturan (Kelas, Siswa, Mapel & Kunci), diperiksa di server. */
 (function () {
   "use strict";
-  const KUNCI = { salt: "b7308eae78887920c09b72a870c8a954", iter: 210000, hash: "aa4d8b524d50c784ea240c58eca91c5b12f426d49b372c2816f24633f2992f38" };
-  const DURASI_BUKA_MS = 10 * 60 * 1000;   // otomatis terkunci lagi setelah 10 menit
-  const MAKS_SALAH = 5, JEDA_MS = 30 * 1000;
+  /* Password diperiksa di server (Apps Script). Sesi disimpan 1 jam di perangkat ini. */
+  const SESI = "sesi_pengaturan_asadiyah_v1", ADA = "sandi_pengaturan_ada_v1", DURASI_MS = 60 * 60 * 1000;
+  let modalAktif = false;
+  const sesi = () => {
+    try { const s = JSON.parse(localStorage.getItem(SESI) || "null"); return s && Date.now() < s.sampai ? s : null; } catch (_) { return null; }
+  };
+  const terbuka = () => !!sesi();
 
-  let bukaSampai = 0, salah = 0, terkunciSampai = 0, modalAktif = false;
-  const terbuka = () => Date.now() < bukaSampai;
-
-  const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-  const dariHex = s => new Uint8Array(s.match(/../g).map(h => parseInt(h, 16)));
-
-  async function cekPassword(teks) {
-    if (!window.crypto || !crypto.subtle) throw new Error("NO_CRYPTO");
-    const kunci = await crypto.subtle.importKey("raw", new TextEncoder().encode(teks.trim().toUpperCase()), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: dariHex(KUNCI.salt), iterations: KUNCI.iter, hash: "SHA-256" }, kunci, 256);
-    const a = hex(bits), b = KUNCI.hash;
-    let beda = a.length ^ b.length;                       // pembanding waktu-konstan
-    for (let i = 0; i < Math.max(a.length, b.length); i++) beda |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
-    return beda === 0;
+  async function server(body) {
+    let j;
+    try {
+      j = await (await fetch(APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify(body) })).json();
+    } catch (_) { throw new Error("Tidak bisa menghubungi server. Periksa internet."); }
+    if (!j.ok) throw new Error(j.error || "Server menolak.");
+    return j;
   }
+  const status = async () => (await server({ action: "status_sandi" })).status;
+  const pakaiSesi = r => {
+    localStorage.setItem(SESI, JSON.stringify({ token: r.token, sampai: Date.now() + DURASI_MS }));
+    localStorage.setItem(ADA, "1");
+  };
+  window.kunciPengaturanSekarang = () => {
+    const s = sesi();
+    localStorage.removeItem(SESI);
+    if (s) server({ action: "keluar_sandi", jenis: "pengaturan", token: s.token }).catch(() => {});
+  };
 
   /* ---------- Tampilan dialog ---------- */
   const css = document.createElement("style");
@@ -43,53 +49,58 @@
 
   const IKON = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
 
-  /* Tampilkan dialog; mengembalikan Promise<true|false> */
-  function mintaPassword() {
-    if (terbuka()) return Promise.resolve(true);
-    if (modalAktif) return Promise.resolve(false);
+  /* mode: "masuk" | "buat" | "ganti". Mengembalikan {token, sampai} atau null bila dibatalkan */
+  function modal({ mode }) {
+    if (modalAktif) return Promise.resolve(null);
     modalAktif = true;
     return new Promise(selesai => {
+      const kolom = (id, teks) => '<input type="password" id="' + id + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + teks + '" style="margin-bottom:8px" />';
+      const judul = { masuk: "Pengaturan Terkunci", buat: "Buat Password Admin", ganti: "Ganti Password Admin" }[mode];
       const latar = document.createElement("div");
       latar.className = "kk-latar";
-      latar.innerHTML = '<div class="kk-kotak" role="dialog" aria-modal="true" aria-labelledby="kkJudul">' +
-        '<div class="kk-ikon">' + IKON + '</div><h3 id="kkJudul">Kelas &amp; Siswa Terkunci</h3>' +
-        '<p>Masukkan password untuk mengubah data kelas dan siswa.</p>' +
-        '<input type="password" id="kkIsi" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Password" />' +
-        '<div class="kk-pesan" id="kkPesan" role="alert"></div>' +
-        '<div class="kk-tombol"><button type="button" id="kkBatal">Batal</button><button type="button" class="kk-ok" id="kkOk">Buka</button></div></div>';
+      latar.innerHTML = '<div class="kk-kotak" role="dialog" aria-modal="true"><div class="kk-ikon">' + IKON + '</div><h3>' + judul + '</h3>' +
+        '<p>' + (mode === "masuk" ? "Khusus admin. Masukkan password." : "Password minimal 6 karakter.") + '</p>' +
+        (mode === "ganti" ? kolom("kkLama", "Password lama") : "") +
+        kolom("kkIsi", mode === "masuk" ? "Password" : "Password baru") +
+        (mode === "masuk" ? "" : kolom("kkUlang", "Ulangi password baru")) +
+        '<div class="kk-pesan" role="alert"></div><div class="kk-tombol"><button type="button" class="kk-batal">Batal</button><button type="button" class="kk-ok">' + (mode === "masuk" ? "Buka" : "Simpan") + '</button></div></div>';
       document.body.appendChild(latar);
-      const isi = latar.querySelector("#kkIsi"), pesan = latar.querySelector("#kkPesan");
-      const ok = latar.querySelector("#kkOk"), batal = latar.querySelector("#kkBatal"), kotak = latar.firstChild;
-      const tutup = hasil => { document.removeEventListener("keydown", tombol, true); latar.remove(); modalAktif = false; selesai(hasil); };
-      const tombol = e => { if (e.key === "Escape") { e.preventDefault(); tutup(false); } };
-      document.addEventListener("keydown", tombol, true);
-      const gagal = teks => { pesan.textContent = teks; kotak.classList.remove("kk-goyang"); void kotak.offsetWidth; kotak.classList.add("kk-goyang"); isi.select(); };
-
+      const q = x => latar.querySelector(x), ok = q(".kk-ok"), pesan = q(".kk-pesan");
+      const tutup = hasil => { document.removeEventListener("keydown", esc, true); latar.remove(); modalAktif = false; selesai(hasil); };
+      const esc = e => { if (e.key === "Escape") { e.preventDefault(); tutup(null); } };
+      document.addEventListener("keydown", esc, true);
       async function kirim() {
-        if (Date.now() < terkunciSampai) {
-          return gagal("Terlalu banyak percobaan. Coba lagi " + Math.ceil((terkunciSampai - Date.now()) / 1000) + " detik lagi.");
-        }
-        if (!isi.value.trim()) return gagal("Password belum diisi.");
-        ok.disabled = true; ok.textContent = "Memeriksa...";
-        let benar = false;
-        try { benar = await cekPassword(isi.value); }
-        catch (err) {
-          ok.disabled = false; ok.textContent = "Buka";
-          return gagal(err.message === "NO_CRYPTO" ? "Buka aplikasi lewat https atau localhost agar password bisa diperiksa." : "Terjadi kesalahan saat memeriksa password.");
-        }
-        ok.disabled = false; ok.textContent = "Buka";
-        if (benar) { salah = 0; bukaSampai = Date.now() + DURASI_BUKA_MS; return tutup(true); }
-        salah++;
-        if (salah >= MAKS_SALAH) { salah = 0; terkunciSampai = Date.now() + JEDA_MS; return gagal("Password salah. Dikunci sementara 30 detik."); }
-        gagal("Password salah. Sisa percobaan: " + (MAKS_SALAH - salah) + ".");
+        if (ok.disabled) return;
+        const isi = q("#kkIsi").value;
+        if (!isi.trim()) return void (pesan.textContent = "Password belum diisi.");
+        if (mode !== "masuk" && isi !== q("#kkUlang").value) return void (pesan.textContent = "Ulangan password tidak sama.");
+        ok.disabled = true; pesan.textContent = "Memeriksa...";
+        try {
+          tutup(await server(mode === "masuk"
+            ? { action: "login_sandi", jenis: "pengaturan", password: isi }
+            : { action: "atur_sandi", jenis: "pengaturan", sandiBaru: isi, sandiLama: q("#kkLama")?.value || "" }));
+        } catch (e) { pesan.textContent = e.message; ok.disabled = false; }
       }
       ok.addEventListener("click", kirim);
-      batal.addEventListener("click", () => tutup(false));
-      isi.addEventListener("keydown", e => { if (e.key === "Enter") kirim(); });
-      latar.addEventListener("mousedown", e => { if (e.target === latar) tutup(false); });
-      isi.focus();
+      q(".kk-batal").addEventListener("click", () => tutup(null));
+      latar.addEventListener("keydown", e => { if (e.key === "Enter") kirim(); });
+      q("input").focus();
     });
   }
+
+  async function mintaPassword() {
+    if (terbuka()) return true;
+    if (modalAktif) return false;
+    try {
+      /* Pernah masuk di perangkat ini: kolom password langsung tampil tanpa tanya server dulu */
+      const ada = localStorage.getItem(ADA) === "1" || (await status()).pengaturan;
+      const r = await modal({ mode: ada ? "masuk" : "buat" });
+      if (r) pakaiSesi(r);
+      return !!r;
+    } catch (e) { alert(e.message); return false; }
+  }
+
+  window.SandiServer = { token: () => sesi()?.token || "", status, modal, perbaruiPengaturan: pakaiSesi };
 
   /* ---------- Penjaga fungsi ---------- */
   const TAB = { beranda: "tabBeranda", kelas: "tabKelas", input: "tabInput", analisis: "tabAnalisis" };
@@ -108,11 +119,16 @@
   ];
 
   function pasang() {
+    /* Keluar dari aplikasi = sesi Pengaturan ikut ditutup */
+    document.addEventListener("click", e => {
+      const b = e.target.closest(".sidebar-nav button");
+      if (b && /keluar/i.test(b.textContent)) window.kunciPengaturanSekarang();
+    }, true);
     const asli = window.switchPage;
     if (typeof asli !== "function") return console.warn("kunci-kelas: switchPage tidak ditemukan");
 
     window.switchPage = function (halaman) {
-      if (halaman !== "kelas") { bukaSampai = 0; return asli.apply(this, arguments); }   // keluar dari Kelas = kunci lagi
+      if (halaman !== "kelas") return asli.apply(this, arguments);   // keluar dari Kelas = kunci lagi
       if (terbuka()) return asli.apply(this, arguments);
       const args = arguments, self = this;
       mintaPassword().then(ok => { if (ok) asli.apply(self, args); else pulihTabAktif(); });

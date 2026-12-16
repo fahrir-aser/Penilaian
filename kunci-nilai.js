@@ -9,7 +9,7 @@
   try { data = JSON.parse(localStorage.getItem(SIMPANAN) || "[]"); } catch (_) {}
 
   const KN = window.KN = {
-    JENIS: ["SAS", "SUMATIF 1", "SUMATIF 2", "SUMATIF 3", "SUMATIF 4", "SUMATIF AKHIR SEMESTER", "PILIHAN GANDA + ESAI"],
+    JENIS: ["SAS", "SUMATIF 1", "SUMATIF 2", "SUMATIF 3", "SUMATIF 4", "SUMATIF AKHIR SEMESTER", "PILIHAN GANDA + ESAI", "REKAP"],
     ada: key => data.includes(key),
     awalan: a => data.filter(k => k.startsWith(a)),
     async post(body) {
