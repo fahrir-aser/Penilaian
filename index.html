@@ -2790,14 +2790,20 @@
     function aturLayarPenuhInput(aktif) {
       const frame = byId("inputNilaiFrame");
       if (!frame) return;
+      const sentuh = matchMedia("(pointer: coarse)").matches;
       document.body.classList.toggle("preview-penuh", aktif);
       frame.classList.toggle("iframe-penuh", aktif);
       if (aktif) {
         document.body.classList.remove("sidebar-open");
         if (frame.requestFullscreen && !document.fullscreenElement) {
-          try { frame.requestFullscreen().catch(() => {}); } catch (_) {}
+          try {
+            const p = frame.requestFullscreen();
+            const kunci = () => { if (sentuh) { try { screen.orientation.lock("landscape").catch(() => {}); } catch (_) {} } };
+            if (p && p.then) p.then(kunci, () => {}); else kunci();
+          } catch (_) {}
         }
       } else {
+        if (sentuh) { try { screen.orientation.unlock(); } catch (_) {} }
         if (document.fullscreenElement && document.exitFullscreen) {
           try { document.exitFullscreen().catch(() => {}); } catch (_) {}
         }
@@ -2814,25 +2820,39 @@
       } catch (_) {}
     });
 
-    // Layar penuh di HP: tinggi mengikuti area yang terlihat, jadi keyboard tidak menutupi kolom input
+    // Layar penuh di HP: mengikuti area yang terlihat (di atas keyboard) dan dipaksa mendatar.
+    // Bila HP menolak kunci orientasi (mis. iPhone) atau HP masih tegak, tampilan diputar 90 derajat.
     (function () {
       const vv = window.visualViewport;
+      const PROP = ["height", "width", "top", "left", "right", "bottom", "transform", "transform-origin"];
+      function lepas(f) {
+        PROP.forEach(function (p) { f.style.removeProperty(p); });
+        if (f.dataset.tinggiAsal) f.style.height = f.dataset.tinggiAsal;
+        f.dataset.vv = "";
+      }
       function sesuaikan() {
+        const sentuh = matchMedia("(pointer: coarse)").matches;
         document.querySelectorAll(".beranda-iframe").forEach(function (f) {
           if (vv && f.classList.contains("iframe-penuh")) {
             if (f.dataset.vv !== "1") { f.dataset.vv = "1"; f.dataset.tinggiAsal = f.style.height || ""; }
-            f.style.setProperty("height", vv.height + "px", "important");
-            f.style.setProperty("top", vv.offsetTop + "px", "important");
-            f.style.setProperty("bottom", "auto", "important");
+            const set = function (k, v) { f.style.setProperty(k, v, "important"); };
+            if (sentuh && vv.width < vv.height) {
+              set("width", vv.height + "px"); set("height", vv.width + "px");
+              set("top", "0px"); set("left", "0px"); set("right", "auto"); set("bottom", "auto");
+              set("transform-origin", "0 0");
+              set("transform", "translate(" + (vv.offsetLeft + vv.width) + "px," + vv.offsetTop + "px) rotate(90deg)");
+            } else {
+              set("width", "100vw"); set("height", vv.height + "px");
+              set("top", vv.offsetTop + "px"); set("left", "0px"); set("right", "auto"); set("bottom", "auto");
+              set("transform", "none");
+            }
           } else if (f.dataset.vv === "1") {
-            f.dataset.vv = "";
-            f.style.removeProperty("top"); f.style.removeProperty("bottom");
-            f.style.removeProperty("height");
-            if (f.dataset.tinggiAsal) f.style.height = f.dataset.tinggiAsal;
+            lepas(f);
           }
         });
       }
       if (vv) { vv.addEventListener("resize", sesuaikan); vv.addEventListener("scroll", sesuaikan); }
+      window.addEventListener("orientationchange", function () { setTimeout(sesuaikan, 200); });
       document.querySelectorAll(".beranda-iframe").forEach(function (f) {
         new MutationObserver(sesuaikan).observe(f, { attributes: true, attributeFilter: ["class"] });
       });
