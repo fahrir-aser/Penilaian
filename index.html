@@ -981,6 +981,7 @@
       <button id="tabKelas" class="hidden" onclick="switchPage('kelas')">Kelas &amp; Siswa</button>
       <button id="tabInput" onclick="switchPage('input')">Input Nilai SAS</button>
       <button id="tabAnalisis" onclick="switchPage('analisis')">Analisis</button>
+      <button id="tabRekap" onclick="switchPage('rekap')">Nilai Akhir</button>
       <button type="button" class="logout-btn" onclick="keluarAplikasi()">Keluar</button>
     </nav>
   </aside>
@@ -1137,6 +1138,10 @@
       <iframe id="inputNilaiFrame" class="beranda-iframe" src="./input-nilai-sas.html" title="Input Nilai SAS" loading="eager" allow="fullscreen" allowfullscreen></iframe>
     </div>
 
+    <div id="pageRekap" class="container beranda-frame-wrap hidden">
+      <iframe id="rekapFrame" class="beranda-iframe" src="./rekap.html" title="Nilai Akhir"></iframe>
+    </div>
+
     <div id="pageAnalisis" class="container beranda-frame-wrap hidden">
       <iframe id="analisisFrame" class="beranda-iframe" src="./analisis.html" title="Analisis Penilaian Harian" loading="eager"></iframe>
     </div>
@@ -1177,17 +1182,18 @@
 
     const MAPEL_DEFAULT_TINGKATAN = {
       MA: [
-        "AL-QUR'AN HADITS", "AQIDAH AKHLAK", "FIKIH", "SKI", "PKN",
-        "BAHASA INDONESIA", "BAHASA ARAB", "MATEMATIKA", "Sejarah Indonesia",
-        "Bahasa Inggris", "PJOK", "SBK", "PRAKARYA", "Biologi",
-        "Fisika", "Kimia", "Limit Bahasa Inggris", "Limit Ekonomi", "Peminatan Matematika"
+        "AL-QUR'AN HADITS", "AQIDAH AKHLAK", "FIQIH", "SKI", "PKN", "BAHASA INDONESIA", "BAHASA ARAB",
+        "MATEMATIKA WAJIB", "BAHASA INGGRIS", "PJOK", "EKONOMI", "SOSIOLOGI", "SEJARAH UMUM", "FISIKA"
       ],
       MTs: [
-        "AL-QUR'AN HADITS", "AQIDAH AKHLAK", "FIKIH", "SKI", "PKN",
-        "BAHASA INDONESIA", "BAHASA ARAB", "MATEMATIKA", "IPA TERPADU",
-        "IPS TERPADU", "BAHASA INGGRIS", "PJOK", "SENI BUDAYA", "PRAKARYA"
+        "AL-QUR'AN HADITS", "AQIDAH AKHLAK", "FIQIH", "SKI", "BAHASA ARAB", "PKN", "BAHASA INDONESIA", "MATEMATIKA",
+        "IPA", "IPS", "BAHASA INGGRIS", "PJOK", "TIK", "SBK", "BIMBINGAN BAHASA INGGRIS", "BTQ"
       ]
     };
+    /* Mapel bawaan kelas baru: ikut daftar Excel per kelas (dari pengaturan.js); bila kelas tak dikenal, pakai daftar tingkatan */
+    function mapelBawaan(tingkatan, kelas) {
+      return [...((window.mapelExcelKelas && window.mapelExcelKelas(kelas)) || MAPEL_DEFAULT_TINGKATAN[tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)];
+    }
 
     function byId(id) {
       return document.getElementById(id);
@@ -1373,7 +1379,7 @@
           kkm: Number(gCfg.kkm ?? 70),
           subjects: Array.isArray(gCfg.subjects) && gCfg.subjects.length
             ? [...gCfg.subjects]
-            : [...(MAPEL_DEFAULT_TINGKATAN[ganjilPeriode.tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
+            : mapelBawaan(ganjilPeriode.tingkatan, kelasNama),
           students: []
         };
       }
@@ -1487,7 +1493,7 @@
         }
         const gCfg = ganjil.kelasConfig?.[kls] || {
           kkm: 70,
-          subjects: [...(MAPEL_DEFAULT_TINGKATAN[tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
+          subjects: mapelBawaan(tingkatan, kls),
           students: []
         };
         if (!genap.kelasConfig[kls]) {
@@ -1495,7 +1501,7 @@
             kkm: Number(gCfg.kkm ?? 70),
             subjects: Array.isArray(gCfg.subjects) && gCfg.subjects.length
               ? [...gCfg.subjects]
-              : [...(MAPEL_DEFAULT_TINGKATAN[tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
+              : mapelBawaan(tingkatan, kls),
             students: Array.isArray(gCfg.students) ? [...gCfg.students] : []
           };
           changed = true;
@@ -1572,7 +1578,7 @@
       if (!Object.prototype.hasOwnProperty.call(pData.kelasConfig, kelas) || !pData.kelasConfig[kelas]) {
         pData.kelasConfig[kelas] = {
           kkm: 70,
-          subjects: [...(MAPEL_DEFAULT_TINGKATAN[pData.tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
+          subjects: mapelBawaan(pData.tingkatan, kelas),
           students: []
         };
       }
@@ -1620,6 +1626,10 @@
         const val = pData.nilai?.[kelas]?.[nama]?.[mapel];
         nilaiMap[nama] = (val === undefined || val === null) ? "" : val;
       });
+      const remedialMap = {};
+      students.forEach(nama => {
+        if (pData.remedial?.[kelas]?.[nama]?.[mapel]) remedialMap[nama] = true;
+      });
       try {
         frame.contentWindow.postMessage({
           type: "INPUT_NILAI_SYNC",
@@ -1633,6 +1643,7 @@
           kkm: Number(cfg.kkm ?? 70),
           students,
           nilaiMap,
+          remedialMap,
           statusMessage
         }, "*");
       } catch (_) {}
@@ -1976,13 +1987,15 @@
         beranda: "pageBeranda",
         kelas: "pageKelas",
         input: "pageInput",
-        analisis: "pageAnalisis"
+        analisis: "pageAnalisis",
+        rekap: "pageRekap"
       };
       const tabs = {
         beranda: "tabBeranda",
         kelas: "tabKelas",
         input: "tabInput",
-        analisis: "tabAnalisis"
+        analisis: "tabAnalisis",
+        rekap: "tabRekap"
       };
       if (!pages[page]) page = "beranda";
       Object.keys(pages).forEach(key => {
@@ -2156,6 +2169,53 @@
       renderSiswaManager();
     }
 
+    function setRemedialPData(pData, kelas, nama, mapel, flag) {
+      if (!pData.remedial || typeof pData.remedial !== "object") pData.remedial = {};
+      const r = pData.remedial;
+      if (flag) {
+        if (!r[kelas]) r[kelas] = {};
+        if (!r[kelas][nama]) r[kelas][nama] = {};
+        r[kelas][nama][mapel] = true;
+      } else if (r[kelas] && r[kelas][nama]) {
+        delete r[kelas][nama][mapel];
+        if (!Object.keys(r[kelas][nama]).length) delete r[kelas][nama];
+        if (!Object.keys(r[kelas]).length) delete r[kelas];
+      }
+    }
+
+    async function pushRemedialToCloud(payloadObj) {
+      if (!APPS_SCRIPT_URL || !payloadObj) return;
+      setSyncBadge("Menyimpan remedial...");
+      try {
+        const res = await fetch(APPS_SCRIPT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify({ action: "save_remedial", ...payloadObj })
+        });
+        const json = await res.json();
+        if (json && json.ok) setSyncBadge(`Sheet Sinkron • ${appDB.lastSaved || "OK"}`, false);
+        else setSyncBadge("Gagal ke Sheet", true);
+      } catch (_) {
+        setSyncBadge("Offline / Cek Koneksi", true);
+      }
+    }
+
+    function terapkanRemedialDariFrame(msg) {
+      const tingkatan = msg.tingkatan || getTingkatan();
+      const tp = msg.tp || getTP();
+      const sem = msg.semester || getSemester();
+      const kelas = msg.kelas || "";
+      const mapel = msg.mapel || "";
+      const items = Array.isArray(msg.items) ? msg.items : [];
+      if (!kelas || !mapel || !items.length) return;
+      const pData = ensurePeriodeData(tingkatan, tp, sem);
+      items.forEach(it => {
+        if (it && it.nama) setRemedialPData(pData, kelas, it.nama, mapel, it.remedial === true);
+      });
+      localStorage.setItem(DB_KEY, JSON.stringify(appDB));
+      pushRemedialToCloud({ periodeKey: getPeriodeKey(tingkatan, tp, sem), tingkatan, tp, semester: sem, kelas, mapel, items });
+    }
+
     function terapkanSimpanNilaiDariFrame(payload) {
       const tingkatan = payload.tingkatan || getTingkatan();
       const tp = payload.tp || getTP();
@@ -2184,6 +2244,7 @@
         if (!nama) return;
         const rawVal = item ? item.nilai : "";
         if (!pData.nilai[kelas][nama]) pData.nilai[kelas][nama] = {};
+        if (item && item.remedial !== undefined) setRemedialPData(pData, kelas, nama, mapel, item.remedial === true);
         if (rawVal === "" || rawVal === null || rawVal === undefined) {
           pData.nilai[kelas][nama][mapel] = "";
         } else {
@@ -2263,7 +2324,7 @@
         pData.kelasOrder.push(namaKelas);
         pData.kelasConfig[namaKelas] = {
           kkm: Number(inputKKM.value || 70),
-          subjects: [...(MAPEL_DEFAULT_TINGKATAN[tingkatan] || MAPEL_DEFAULT_TINGKATAN.MA)],
+          subjects: mapelBawaan(tingkatan, namaKelas),
           students: []
         };
         pData.nilai[namaKelas] = {};
@@ -2733,7 +2794,7 @@
       frame.classList.toggle("iframe-penuh", aktif);
       if (aktif) {
         document.body.classList.remove("sidebar-open");
-        if (frame.requestFullscreen && !document.fullscreenElement) {
+        if (!matchMedia("(pointer: coarse)").matches && frame.requestFullscreen && !document.fullscreenElement) {
           try { frame.requestFullscreen().catch(() => {}); } catch (_) {}
         }
       } else {
@@ -2823,7 +2884,7 @@
       const chip = chipTujuan(x, y);
       if (!chip || chip.dataset.nama === geser.nama) return;
       const pData = ensurePeriodeData();
-      const list = geser.jenis === "kelas"
+      const list = geser.jenis === "mapel" ? daftarMapelPengaturan() : geser.jenis === "kelas"
         ? pData.kelasOrder
         : getKelasConfig(byId("selKelasSiswaPanel").value, pData).students;
       const turun = list.indexOf(chip.dataset.nama) > list.indexOf(geser.nama);
@@ -2858,7 +2919,8 @@
       }
       geser = null;
       if (!tujuan) return;
-      if (g.jenis === "kelas") simpanUrutanKelas(g.nama, tujuan.dataset.nama);
+      if (g.jenis === "mapel") simpanUrutanMapel(g.nama, tujuan.dataset.nama);
+      else if (g.jenis === "kelas") simpanUrutanKelas(g.nama, tujuan.dataset.nama);
       else simpanUrutanSiswa(g.nama, tujuan.dataset.nama);
     }
 
@@ -2930,6 +2992,8 @@
         }
       } else if (msg.type === "INPUT_NILAI_SAVE") {
         terapkanSimpanNilaiDariFrame(msg);
+      } else if (msg.type === "INPUT_NILAI_REMEDIAL") {
+        terapkanRemedialDariFrame(msg);
       } else if (msg.type === "INPUT_NILAI_PENUH") {
         aturLayarPenuhInput(Boolean(msg.aktif));
       } else if (msg.type === "INPUT_NILAI_RESIZE") {
@@ -2943,7 +3007,7 @@
         appDB.analisis[msg.analisisKey] = incoming;
         saveAppDB(true, false);
         pushAnalisisToCloud(msg.analisisKey, incoming);
-      } else if (msg.type === "ANALISIS_MINTA_HAPUS") {
+      } else if (msg.type === "ANALISIS_MINTA_HAPUS" && !(window.KN && KN.ada(msg.analisisKey))) {
         const frame = byId("analisisFrame");
         const ok = window.confirm(
           "Yakin ingin mengosongkan semua nilai siswa pada bagian NOMOR SOAL? Skor maksimal, JML. SKOR, % KETERCAPAIAN, KETUNTASAN BELAJAR, dan REMEDIAL tidak akan dihapus."
@@ -3018,6 +3082,8 @@
     }
   </script>
   <script src="./kunci-kelas.js"></script>
+  <script src="./kunci-nilai.js"></script>
+  <script src="./pengaturan.js"></script>
   <script src="./realtime-sync.js"></script>
 </body>
 </html>

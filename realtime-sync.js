@@ -73,7 +73,7 @@
         doc.__rtTerpasang = true;
         doc.addEventListener("input", e => {
           const t = e.target;
-          if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName)) ketikTerakhir = Date.now();
+          if (t && /^(INPUT|TEXTAREA)$/.test(t.tagName) && t.type !== "checkbox") ketikTerakhir = Date.now();
         }, true);
       } catch (_) { /* beda origin: pakai cadangan activeElement */ }
     };

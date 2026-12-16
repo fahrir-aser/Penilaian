@@ -1315,6 +1315,50 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="./tema.css">
 <script src="./tema.js" defer></script>
+<style id="gaya-layar-penuh">
+  /* ===== Mode Input Layar Penuh: hanya tabel + tombol Simpan & Keluar ===== */
+  .fs-bar { display: none; }
+  .app-btn.btn-layar-penuh { --c: #7c3aed; }
+  body.fs-input { overflow: hidden; background: #ffffff; height: 100vh; height: 100dvh; }
+  body.fs-input .analisis-wrap { max-width: none; width: 100%; height: 100vh; height: 100dvh; padding: 0; margin: 0; }
+  body.fs-input .analisis-sheet {
+    height: 100vh; height: 100dvh; display: flex; flex-direction: column;
+    border: 0; border-radius: 0; box-shadow: none; padding: 0; margin: 0;
+  }
+  body.fs-input .analisis-toolbar,
+  body.fs-input .kop-wrap,
+  body.fs-input .info-grid,
+  body.fs-input .ttd-grid { display: none !important; }
+  body.fs-input .table-wrap {
+    flex: 1 1 auto; min-height: 0; max-height: none; margin: 0;
+    border-radius: 0; border-width: 1px 0 0 0;
+  }
+  body.fs-input .mobile-arrow-bar { flex: 0 0 auto; }
+  body.fs-input .fs-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex: 0 0 auto;
+    padding: 8px 12px; padding-top: max(8px, env(safe-area-inset-top));
+    background: linear-gradient(120deg, #0f766e, #14b8a6); color: #ffffff;
+  }
+  .fs-judul { min-width: 0; flex: 1; font-size: 13px; font-weight: 700; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fs-aksi { display: flex; gap: 8px; flex-shrink: 0; }
+  .fs-btn { height: 38px; padding: 0 18px; border-radius: 10px; border: 1px solid transparent; font-size: 13.5px; font-weight: 700; cursor: pointer; font-family: inherit; }
+  .fs-simpan { background: #ea6a12; color: #ffffff; }
+  .fs-keluar { background: rgba(255, 255, 255, 0.16); color: #ffffff; border-color: rgba(255, 255, 255, 0.7); }
+  .fs-btn:disabled { opacity: .45; cursor: not-allowed; }
+  @media (max-width: 420px) {
+    .analisis-btn-group .app-ico { width: 46px; height: 46px; border-radius: 14px; }
+    .analisis-btn-group .app-ico svg { width: 24px; height: 24px; }
+    .fs-btn { padding: 0 14px; }
+  }
+  @media (max-width: 600px) {
+    body.fs-input .fs-bar { flex-wrap: wrap; gap: 6px; }
+    body.fs-input .fs-judul { flex: 1 1 100%; white-space: normal; font-size: 12px; }
+    body.fs-input .fs-aksi { width: 100%; }
+    body.fs-input .fs-btn { flex: 1; }
+    body.fs-input table.main-table { --no-w: 28px; --nama-w: 112px; }
+  }
+  @media print { .fs-bar { display: none !important; } }
+</style>
 </head>
 <body>
   <div class="cursor-callout-notif no-print" id="cursorCalloutSkorMax" role="tooltip"></div>
@@ -1361,6 +1405,13 @@
 
   <div class="analisis-wrap">
     <div class="analisis-sheet" id="sheetAnalisis">
+      <div class="fs-bar no-print" id="fsBar">
+        <div class="fs-judul" id="fsJudul"></div>
+        <div class="fs-aksi">
+          <button type="button" class="fs-btn fs-simpan" id="fsSimpan">Simpan</button>
+          <button type="button" class="fs-btn fs-keluar" id="fsKeluar">Keluar</button>
+        </div>
+      </div>
       <div class="analisis-toolbar no-print">
         <div class="analisis-sides-grid">
           <div class="analisis-side-card">
@@ -1432,6 +1483,7 @@
             <button type="button" class="app-btn" id="btnHapusNilaiAnalisis" data-tip="Hapus nilai" aria-label="Hapus nilai" style="--c:#dc2643"><span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g class="g-tutup"><path d="M4 7h16M9 7V4.500h6V7"/></g><path d="M6 7l1 12.500a1.600 1.600 0 0 0 1.600 1.500h6.800a1.600 1.600 0 0 0 1.600-1.500L18 7M10 11v6M14 11v6"/></svg></span><span>Hapus Nilai</span></button>
             <button type="button" class="app-btn" id="btnCetakAnalisis" data-tip="Cetak analisis" aria-label="Cetak analisis" style="--c:#2563eb"><span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5M7 17H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M17 11h.01"/><g class="g-naik"><path d="M7 14h10v7H7z"/></g></svg></span><span>Cetak</span></button>
             <button type="button" class="app-btn" id="btnDownloadExcel" data-tip="Download Excel" aria-label="Download Excel" style="--c:#08875a"><span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5"/><g class="g-naik"><path d="M12 10.500v7M9 14.800l3 3 3-3"/></g></svg></span><span>Excel</span></button>
+            <button type="button" class="app-btn btn-layar-penuh" id="btnLayarPenuh" data-tip="Input layar penuh" aria-label="Input layar penuh"><span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span><span>Layar Penuh</span></button>
           </div>
           <div class="analisis-status" id="statusAnalisis" role="status" aria-live="polite"></div>
         </div>
@@ -1685,11 +1737,14 @@
 
       function getKamadBawaanTingkatan(tingkatanVal) {
         const t = normalisasiTingkatan(tingkatanVal || ctx.tingkatan);
-        const cfg = KAMAD_MADRASAH[t] || KAMAD_MADRASAH.MA;
-        return {
-          namaKepsek: bersihkanTeksKosong(cfg.namaKepsek),
-          nipKepsek: bersihkanTeksKosong(cfg.nipKepsek)
-        };
+        const cfg = KAMAD_MADRASAH[t] || KAMAD_MADRASAH.MA, bawaan = cfg.namaKepsek;
+        let map = {};
+        try { map = JSON.parse(localStorage.getItem(DB_KEY) || "{}").analisis || {}; } catch (_) {}
+const semua=Object.entries(map||{}).filter(([k,v])=>k.startsWith(t+"__")&&v&&String(v.namaKepsek||"").replace(/[.\-_…\s]/g,""))
+  .map(([,v])=>({n:String(v.namaKepsek).trim(),p:String(v.nipKepsek||"").trim(),at:v.kamadAt||"",u:v.updatedAt||""}));
+semua.sort((a,b)=>b.at.localeCompare(a.at)||(a.n===bawaan)-(b.n===bawaan)||b.u.localeCompare(a.u));
+        const k = semua[0] || { n: cfg.namaKepsek, p: cfg.nipKepsek, at: "" };
+        return { namaKepsek: k.n, nipKepsek: k.p, kamadAt: k.at };
       }
 
       function getMapelSyncKey() {
@@ -1827,6 +1882,7 @@
         return `${ctx.tingkatan}__${ctx.tp}`;
       }
 
+      window.kunciAnalisis = () => getAnalisisKey();
       function getAnalisisKey() {
         return `${ctx.tingkatan}__${ctx.tp}__${ctx.semester}__${ctx.kelas}__${ctx.mapel}__${ctx.jenisAnalisis}`;
       }
@@ -2558,8 +2614,9 @@
         const guruShared = cariGuruMapelTersimpan(db);
 
         ctx.bentukRemedi = existing?.bentukRemedi || "";
-        ctx.namaKepsek = bersihkanTeksKosong(existing?.namaKepsek) || kamadDefault.namaKepsek;
-        ctx.nipKepsek = bersihkanTeksKosong(existing?.nipKepsek) || kamadDefault.nipKepsek;
+        ctx.namaKepsek = kamadDefault.namaKepsek;
+        ctx.kamadAt = kamadDefault.kamadAt;
+        ctx.nipKepsek = kamadDefault.nipKepsek;
         ctx.namaGuru = guruShared.namaGuru || bersihkanTeksKosong(existing?.namaGuru) || "";
         ctx.nipGuru = guruShared.nipGuru || bersihkanTeksKosong(existing?.nipGuru) || "";
         ctx.tempatTanggalBulan = bersihkanTeksKosong(existing?.tempatTanggalBulan);
@@ -2601,8 +2658,9 @@
         const guruShared = cariGuruMapelTersimpan(db);
         const ttdKelas = pData?.ttdPerKelas?.[ctx.kelas] || {};
 
-        const kepsek = bersihkanTeksKosong(existing?.namaKepsek) || kamadDefault.namaKepsek;
-        const nipKepsek = bersihkanTeksKosong(existing?.nipKepsek) || kamadDefault.nipKepsek;
+        const kepsek = kamadDefault.namaKepsek;
+        ctx.kamadAt = kamadDefault.kamadAt;
+        const nipKepsek = kamadDefault.nipKepsek;
         const guru = guruShared.namaGuru || bersihkanTeksKosong(existing?.namaGuru) || "";
         const nipGuru = guruShared.nipGuru || bersihkanTeksKosong(existing?.nipGuru) || "";
         const tgl = bersihkanTeksKosong(existing?.tempatTanggalBulan) || bersihkanTeksKosong(ttdKelas.tanggalLengkap) || bersihkanTeksKosong(ttdKelas.tanggalBulan) || "";
@@ -3452,6 +3510,7 @@
       }
 
       function simpanAnalisisSekarang(tampilkanNotif = true) {
+        if (window.analisisTerkunci && window.analisisTerkunci()) return;
         simpanPilihanAktifKeLocal({ kelas: ctx.kelas, mapel: ctx.mapel, jenisAnalisis: ctx.jenisAnalisis });
         const db = bacaDB();
         if (!db.analisis) db.analisis = {};
@@ -3477,6 +3536,7 @@
 
         const payload = {
           jenisAnalisis: ctx.jenisAnalisis,
+          kamadAt: ctx.kamadAt || "",
           judul: buatJudulKop(),
           jumlahPG: Number(ctx.jumlahPG || 0),
           jumlahEsai: Number(ctx.jumlahEsai || 0),
@@ -4185,6 +4245,7 @@
         el.addEventListener("input", () => {
           isEditingTtd = true;
           sinkronkanMirrorCetak();
+          if (id === "ttdKepsek" || id === "ttdNipKepsek") ctx.kamadAt = new Date().toISOString();
           if (id === "ttdGuru" || id === "ttdNipGuru") {
             ctx.namaGuru = bersihkanTeksKosong(byId("ttdGuru")?.value);
             ctx.nipGuru = bersihkanTeksKosong(byId("ttdNipGuru")?.value);
@@ -4380,5 +4441,84 @@
       kotak.append(tombol("−", -1, "Kurangi"), input, tombol("+", 1, "Tambah"));
     });
   </script>
+<script>
+  /* Mode input layar penuh (Analisis): berlaku untuk semua kelas, mapel & jenis sumatif */
+  (function () {
+    const $ = id => document.getElementById(id);
+    const KELAS = "iframe-penuh-analisis";
+    let frameEl = null, pDoc = null;
+    try { frameEl = window.frameElement; if (frameEl) pDoc = window.parent.document; } catch (_) { frameEl = null; pDoc = null; }
+    const host = pDoc || document;
+    let aktif = false, masukReal = false, timer = null;
+
+    function gayaParent() {
+      if (!pDoc || pDoc.getElementById("gayaAnalisisPenuh")) return;
+      const st = pDoc.createElement("style");
+      st.id = "gayaAnalisisPenuh";
+      st.textContent = "." + KELAS + "{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;min-height:0!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;z-index:100000!important;background:#fff!important}body.analisis-penuh{overflow:hidden!important;padding:0!important}.an-sembunyi{display:none!important}.an-induk{transform:none!important;filter:none!important;animation:none!important;contain:none!important;z-index:auto!important}";
+      pDoc.head.appendChild(st);
+    }
+    function judul() {
+      const t = id => ($(id) && $(id).textContent || "").trim();
+      const jenis = $("pilihJenisAnalisis") ? $("pilihJenisAnalisis").value : "";
+      $("fsJudul").textContent = [t("dispKelasSemester"), t("dispMapel"), jenis].filter(x => x && x !== "-").join("  •  ");
+    }
+    function sinkronSimpan() { $("fsSimpan").disabled = $("btnSimpanAnalisis").disabled; }
+    function saatFs() { if (aktif && masukReal && !host.fullscreenElement) keluar(true); }
+    function saatKey(e) { if (e.key === "Escape" && aktif) { e.preventDefault(); keluar(true); } }
+
+    function masuk() {
+      if (aktif) return;
+      aktif = true;
+      judul();
+      document.body.classList.add("fs-input");
+      if (frameEl) {
+        gayaParent();
+        frameEl.classList.add(KELAS);
+        pDoc.body.classList.add("analisis-penuh");
+        pDoc.body.classList.remove("sidebar-open");
+        /* Sembunyikan semua elemen induk di luar bingkai agar tidak menumpuk */
+        for (let n = frameEl; n && n !== pDoc.body; n = n.parentElement) {
+          [...n.parentElement.children].forEach(x => { if (x !== n) x.classList.add("an-sembunyi"); });
+          if (n !== frameEl) n.classList.add("an-induk");
+        }
+      }
+      const el = frameEl || document.documentElement;
+      if (!matchMedia("(pointer: coarse)").matches && el.requestFullscreen && !host.fullscreenElement) {
+        try {
+          masukReal = true;
+          const p = el.requestFullscreen();
+          if (p && p.catch) p.catch(() => { masukReal = false; });
+        } catch (_) { masukReal = false; }
+      }
+      host.addEventListener("fullscreenchange", saatFs);
+      document.addEventListener("keydown", saatKey, true);
+      window.scrollTo(0, 0);
+      sinkronSimpan();
+      timer = setInterval(sinkronSimpan, 500);
+    }
+    function keluar(simpan) {
+      if (!aktif) return;
+      aktif = false;
+      if (simpan) { const b = $("btnSimpanAnalisis"); if (b && !b.disabled) b.click(); }
+      document.body.classList.remove("fs-input");
+      if (frameEl) {
+        frameEl.classList.remove(KELAS); pDoc.body.classList.remove("analisis-penuh");
+        ["an-sembunyi", "an-induk"].forEach(c => pDoc.querySelectorAll("." + c).forEach(x => x.classList.remove(c)));
+      }
+      if (host.fullscreenElement && host.exitFullscreen) { try { host.exitFullscreen().catch(() => {}); } catch (_) {} }
+      masukReal = false;
+      clearInterval(timer);
+      host.removeEventListener("fullscreenchange", saatFs);
+      document.removeEventListener("keydown", saatKey, true);
+    }
+
+    $("btnLayarPenuh").addEventListener("click", masuk);
+    $("fsSimpan").addEventListener("click", () => $("btnSimpanAnalisis").click());
+    $("fsKeluar").addEventListener("click", () => keluar(true));
+    window.addEventListener("pagehide", () => keluar(false));
+  })();
+</script>
+<script src="./kunci-nilai.js"></script>
 </body>
 </html>

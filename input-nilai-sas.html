@@ -738,6 +738,47 @@
         box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
       }
     }
+    /* ===== Tombol Layar Penuh (sama dengan menu Analisis) ===== */
+    html body #inputSasContainer .btn-group button.btn-penuh { --c:#7c3aed; width:84px; padding:0; border:0; background:none; box-shadow:none!important; display:flex; flex-direction:column; align-items:center; gap:6px; font-size:11.5px; font-weight:600; color:#2c4a3d; cursor:pointer; }
+    html body #inputSasContainer .btn-group button.btn-penuh::before { content:none; }
+    html body #inputSasContainer .btn-group button.btn-penuh .app-ico { width:54px; height:54px; border-radius:17px; display:grid; place-items:center; color:var(--c); background:color-mix(in srgb,var(--c) 11%,#fff); border:1px solid color-mix(in srgb,var(--c) 22%,#fff); transition:transform .22s cubic-bezier(.3,1.8,.5,1),background .2s,color .2s,box-shadow .2s; }
+    html body #inputSasContainer .btn-group button.btn-penuh .app-ico svg { width:28px; height:28px; }
+    html body #inputSasContainer .btn-group button.btn-penuh:hover .app-ico, html body #inputSasContainer .btn-group button.btn-penuh:focus-visible .app-ico { background:var(--c); color:#fff; transform:translateY(-4px); box-shadow:0 12px 20px -8px var(--c); }
+    html body #inputSasContainer .btn-group button.btn-penuh:active .app-ico { transform:scale(.9); }
+    html body #inputSasContainer .btn-group button.btn-penuh:focus-visible { outline:2px solid var(--c); outline-offset:4px; border-radius:14px; }
+
+    @media (max-width: 600px) {
+      html body #inputSasContainer .btn-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 4px; width: 100%; justify-items: center; }
+      html body #inputSasContainer .btn-group button { width: 100% !important; min-width: 0; white-space: normal; text-align: center; line-height: 1.25; }
+    }
+    /* ===== Remedial, merah di bawah KKM, layar penuh input ===== */
+    .ket-wrap { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    input.remedial-cb { width: 18px; height: 18px; margin: 0; padding: 0; cursor: pointer; accent-color: #15803d; flex-shrink: 0; }
+    .hint-remedial { margin: 0 0 8px; font-size: 11.5px; font-weight: 600; color: #475569; }
+    .nilai-merah { color: #b91c1c !important; font-weight: 800 !important; }
+    .rem-cek { font-weight: 900; font-size: 1.3em; line-height: 1; color: #166534; }
+    table.rekap-table th.sub-col { font-size: clamp(6px, 0.5vw, 7.5px); font-weight: 700; padding: 1px 0; }
+    table.rekap-table td.rem-cell { padding: 2px 0; }
+    col.cg-rem { width: 15px; }
+    .legend-pill.is-merah { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .legend-pill.is-cek { background: #dcfce7; color: #166534; border-color: #86efac; }
+    @media screen {
+      body.input-full:not(.preview-full) { background: #ffffff; overflow: hidden; }
+      body.input-full:not(.preview-full) #inputSasContainer {
+        display: flex; flex-direction: column; height: 100vh; height: 100dvh;
+        max-width: none; margin: 0; padding: 12px 16px; border: none; border-radius: 0; box-shadow: none;
+      }
+      body.input-full:not(.preview-full) .controls,
+      body.input-full:not(.preview-full) .hint-remedial,
+      body.input-full:not(.preview-full) #pesanSimpan { flex: none; }
+      body.input-full:not(.preview-full) .input-table-wrap { flex: 1 1 auto; min-height: 0; overflow: auto; }
+      body.input-full:not(.preview-full) .input-table-wrap thead th { position: sticky; top: 0; z-index: 2; }
+    }
+    @media print {
+      table.rekap-table, .nilai-merah, .rem-cek, .legend-pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body.input-full #inputSasContainer { display: block !important; height: auto !important; }
+      table.rekap-table th.sub-col { font-size: 6px; }
+    }
     .hidden {
       display: none !important;
     }
@@ -1058,11 +1099,16 @@
           <button type="button" class="primary" id="btnSimpanNilai">Simpan Nilai</button>
           <button type="button" id="btnLihatPreview" class="preview-btn">Lihat Rekap</button>
           <button type="button" id="btnDownloadExcel" class="excel-btn">Download Excel</button>
+          <button type="button" id="btnLayarPenuh" class="btn-penuh" title="Layar penuh (tekan Esc untuk keluar)" aria-pressed="false">
+            <span class="app-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></span>
+            <span class="teks-penuh">Layar Penuh</span>
+          </button>
         </div>
       </div>
     </div>
+    <p class="hint-remedial">Kotak centang di kolom KET hanya muncul jika nilai di bawah KKM. Belum dicentang = belum remedial, dicentang = sudah remedial.</p>
     <div class="input-table-wrap">
-      <table>
+      <table class="tbl-input">
         <thead>
           <tr>
             <th class="col-no">NO</th>
@@ -1079,6 +1125,9 @@
       <div class="rekap-wrap" id="rekapRoot">
         <div class="rekap-top-controls">
           <div class="rekap-preview-title" id="rekapPreviewTitle">Rekap Sumatif</div>
+          <label class="opsi-r" title="Centang untuk memunculkan kolom R (sudah remedial) di rekap, cetak/PDF, dan Excel">
+            <input type="checkbox" id="chkTampilR" /> Tampilkan kolom R (Remedial)
+          </label>
           <div class="rekap-actions-right">
             <button type="button" id="btnCetakLangsung" class="btn-cetak-langsung" title="Cetak langsung leger">
               Cetak
@@ -1107,11 +1156,14 @@
             <span class="legend-inline">
               <span class="legend-pill is-filled">Terisi</span>
               <span class="legend-pill is-empty">- Belum Isi</span>
+              <span class="legend-pill is-merah">Merah &lt; KKM</span>
+              <span class="legend-pill is-cek" id="legendR">&#10004; R = Sudah Remedial</span>
             </span>
           </div>
         </div>
         <div class="rekap-table-wrap">
           <table class="rekap-table">
+            <colgroup id="colgroupRekap"></colgroup>
             <thead id="theadRekap"></thead>
             <tbody id="tbodyRekap"></tbody>
           </table>
@@ -1187,6 +1239,7 @@
       kkm: 70,
       students: [],
       nilaiMap: {},
+      remedialMap: {},
       namaGuru: "",
       emailGuru: "",
       level: "Guru"
@@ -1194,6 +1247,10 @@
     let activeDD = null;
     let previewVisible = false;
     let previewPenuh = false;
+    let inputPenuh = false;
+    const KUNCI_TAMPIL_R = "tampil_kolom_r_asadiyah_v1";
+    let tampilR = false;
+    try { tampilR = localStorage.getItem(KUNCI_TAMPIL_R) === "1"; } catch (_) {}
     let isSavingServer = false;
 
     function byId(id) {
@@ -1220,8 +1277,33 @@
       if (Number.isNaN(num)) return "ABSEN";
       return num >= Number(kkm) ? "LULUS" : "REMEDI";
     }
+    function cariRemedial(pData, kelas, siswa, mapel) {
+      const r = pData && pData.remedial;
+      if (!r || typeof r !== "object") return false;
+      const kObj = r[kelas] || Object.entries(r).find(([k]) => normKey(k) === normKey(kelas))?.[1];
+      if (!kObj || typeof kObj !== "object") return false;
+      const sEntry = Object.entries(kObj).find(([k]) => normKey(k) === normKey(siswa));
+      const sObj = sEntry ? sEntry[1] : null;
+      if (!sObj || typeof sObj !== "object") return false;
+      if (sObj[mapel]) return true;
+      const mEntry = Object.entries(sObj).find(([k]) => normKey(k) === normKey(mapel));
+      return Boolean(mEntry && mEntry[1]);
+    }
+    function setRemedialPData(pData, kelas, nama, mapel, flag) {
+      if (!pData.remedial || typeof pData.remedial !== "object") pData.remedial = {};
+      const r = pData.remedial;
+      if (flag) {
+        if (!r[kelas]) r[kelas] = {};
+        if (!r[kelas][nama]) r[kelas][nama] = {};
+        r[kelas][nama][mapel] = true;
+      } else if (r[kelas] && r[kelas][nama]) {
+        delete r[kelas][nama][mapel];
+        if (!Object.keys(r[kelas][nama]).length) delete r[kelas][nama];
+        if (!Object.keys(r[kelas]).length) delete r[kelas];
+      }
+    }
     function laporkanTinggiKeParent() {
-      if (previewPenuh) return;
+      if (previewPenuh || inputPenuh) return;
       const box = byId("inputSasContainer");
       const rectHeight = box ? Math.ceil(box.getBoundingClientRect().height) : 0;
       const offsetHeight = box ? box.offsetHeight : 0;
@@ -1396,6 +1478,11 @@
         nextNilaiMap[namaSiswa] = (val === undefined || val === null) ? "" : val;
       });
       frameState.nilaiMap = nextNilaiMap;
+      const nextRem = {};
+      (frameState.students || []).forEach(namaSiswa => {
+        if (cariRemedial(pData, kelas, namaSiswa, mapel)) nextRem[namaSiswa] = true;
+      });
+      frameState.remedialMap = nextRem;
     }
     function pindahKeBarisBerikutnya(currentInput) {
       const inputs = Array.from(document.querySelectorAll("#tbodyInput input.nilai-input"));
@@ -1419,12 +1506,66 @@
         pindahKeBarisBerikutnya(event.currentTarget);
       }
     }
-    function updateRowStatus(inputEl, kkm) {
-      const badge = inputEl.closest("tr")?.querySelector(".badge");
-      if (!badge) return;
-      const status = getStatus(inputEl.value, kkm);
+    function terapkanKet(tr, nama, nilaiRaw, kkm) {
+      const td = tr.querySelector("td.col-ket");
+      if (!td) return;
+      if (!frameState.remedialMap || typeof frameState.remedialMap !== "object") frameState.remedialMap = {};
+      const status = getStatus(nilaiRaw, kkm);
+      // Lulus / kosong: kotak centang hilang dan status remedial dihapus
+      if (status !== "REMEDI" && frameState.remedialMap[nama]) delete frameState.remedialMap[nama];
+      let wrap = td.querySelector(".ket-wrap");
+      if (!wrap) {
+        wrap = document.createElement("span");
+        wrap.className = "ket-wrap";
+        wrap.innerHTML = '<span class="badge"></span>';
+        td.innerHTML = "";
+        td.appendChild(wrap);
+      }
+      const badge = wrap.querySelector(".badge");
       badge.className = `badge ${status}`;
       badge.textContent = status;
+      let cb = wrap.querySelector("input.remedial-cb");
+      if (status === "REMEDI") {
+        if (!cb) {
+          cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.className = "remedial-cb";
+          cb.title = "Centang jika siswa sudah remedial";
+          cb.setAttribute("aria-label", "Sudah remedial: " + nama);
+          cb.addEventListener("change", function () {
+            if (cb.checked) frameState.remedialMap[nama] = true;
+            else delete frameState.remedialMap[nama];
+            kirimRemedial(nama, cb.checked);
+            if (previewVisible) setTimeout(renderRekapPreview, 80);
+          });
+          wrap.appendChild(cb);
+        }
+        cb.checked = Boolean(frameState.remedialMap[nama]);
+      } else if (cb) {
+        cb.remove();
+      }
+    }
+    function kirimRemedial(nama, flag) {
+      const kelas = byId("selKelasInput")?.value || frameState.kelas || "";
+      const mapel = byId("selMapelInput")?.value || frameState.mapel || "";
+      if (!kelas || !mapel) return;
+      const tingkatan = frameState.tingkatan || "MA";
+      const tp = frameState.tp || "2026/2027";
+      const semester = frameState.semester || "GANJIL";
+      const payload = { tingkatan, tp, semester, periodeKey: getPeriodeKey(tingkatan, tp, semester), kelas, mapel, items: [{ nama, remedial: Boolean(flag) }] };
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: "INPUT_NILAI_REMEDIAL", ...payload }, "*"); } catch (_) {}
+        return;
+      }
+      // Tanpa halaman induk (membuka file ini langsung)
+      try {
+        const db = bacaDB();
+        const pd = db.periodes && db.periodes[payload.periodeKey];
+        if (pd) { setRemedialPData(pd, kelas, nama, mapel, flag); localStorage.setItem(DB_KEY, JSON.stringify(db)); }
+      } catch (_) {}
+      if (APPS_SCRIPT_URL) {
+        fetch(APPS_SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "save_remedial", ...payload }) }).catch(() => {});
+      }
     }
     function renderInputTable() {
       const tbody = byId("tbodyInput");
@@ -1455,14 +1596,15 @@
           <td class="col-nilai">
             <input type="number" class="nilai-input" min="0" max="100" value="${escapeHtml(val)}" />
           </td>
-          <td class="col-ket"><span class="badge ${status}">${status}</span></td>
+          <td class="col-ket"></td>
         `;
         const inp = tr.querySelector("input.nilai-input");
         inp.addEventListener("input", function () {
           frameState.nilaiMap[nama] = inp.value === "" ? "" : Number(inp.value);
-          updateRowStatus(inp, kkm);
+          terapkanKet(tr, nama, inp.value, kkm);
         });
         inp.addEventListener("keydown", onNilaiKeyDown);
+        terapkanKet(tr, nama, val, kkm);
         tbody.appendChild(tr);
       });
       requestAnimationFrame(laporkanTinggiKeParent);
@@ -1572,9 +1714,12 @@
         const nama = siswaList[idx];
         const inp = tr.querySelector("input.nilai-input");
         if (!nama || !inp) return;
+        const nilaiNum = inp.value === "" ? "" : Number(inp.value);
+        const adaNilai = nilaiNum !== "" && !Number.isNaN(nilaiNum);
         entries.push({
           nama,
-          nilai: inp.value === "" ? "" : Number(inp.value)
+          nilai: nilaiNum,
+          remedial: Boolean(adaNilai && nilaiNum < kkm && frameState.remedialMap && frameState.remedialMap[nama])
         });
       });
 
@@ -1617,6 +1762,7 @@
             pData.nilai[kelas][item.nama] = {};
           }
           pData.nilai[kelas][item.nama][mapel] = item.nilai;
+          setRemedialPData(pData, kelas, item.nama, mapel, item.remedial === true);
           if (mapel === frameState.mapel || !frameState.mapel) {
             frameState.nilaiMap[item.nama] = item.nilai;
           }
@@ -1874,8 +2020,9 @@
       const ttdLokal = (kelas && pData?.ttdPerKelas?.[kelas]) || {};
       const waliNama = String(ttdSumatif.waliKelas ?? ttdLokal.waliKelas ?? "");
       const waliNip = String(ttdSumatif.waliNip ?? ttdLokal.waliNip ?? "");
-      const kepmadNama = String(ttdSumatif.kepalaMadrasah ?? ttdLokal.kepalaMadrasah ?? "");
-      const kepmadNip = String(ttdSumatif.kepmadNip ?? ttdLokal.kepmadNip ?? "");
+      const kamad = kamadBersama(tingkatan);
+      const kepmadNama = kamad.n;
+      const kepmadNip = kamad.p;
       const tglTeks = String(
         ttdSumatif.tanggalLengkap ?? ttdLokal.tanggalLengkap ?? ttdLokal.tanggalBulan ?? ""
       ).trim() || DEFAULT_TANGGAL_TEKS;
@@ -1891,6 +2038,17 @@
       } else {
         setNotifNip(`Klik "Simpan" untuk menyimpan ke server`, "");
       }
+    }
+    /* Kamad bersama Rekap & Analisis: ketikan terbaru > nama selain bawaan > simpanan terbaru */
+    function kamadBersama(tingkatan) {
+      const t = tingkatan === "MTs" ? "MTs" : "MA";
+      const d = t === "MTs" ? ["Hj.NAJDIAH. S.Ag, S.Pd.I", "197106262007102002"] : ["ANDI ARIFUDDIN NOWA, S.Sos", ""];
+      let map = {};
+      try { map = JSON.parse(localStorage.getItem(DB_KEY) || "{}").analisis || {}; } catch (_) {}
+      const semua = Object.entries(map).filter(([k, v]) => k.startsWith(t + "__") && v && String(v.namaKepsek || "").replace(/[.\-_…\s]/g, ""))
+        .map(([, v]) => ({ n: String(v.namaKepsek).trim(), p: String(v.nipKepsek || "").trim(), at: v.kamadAt || "", u: v.updatedAt || "" }));
+      semua.sort((a, b) => b.at.localeCompare(a.at) || (a.n === d[0]) - (b.n === d[0]) || b.u.localeCompare(a.u));
+      return semua[0] || { n: d[0], p: d[1], at: "" };
     }
     function ambilDataTTDForm() {
       const waliNama = bacaTeksEditable("ttdWaliNama");
@@ -1952,6 +2110,16 @@
           window.parent.appDB = db;
         }
       } catch (_) {}
+      const lama = kamadBersama(tingkatan);
+      if (ttdBaru.kepalaMadrasah && (ttdBaru.kepalaMadrasah !== lama.n || (ttdBaru.kepmadNip || "") !== lama.p)) {
+        const kini = new Date().toISOString();
+        const data = { jenisAnalisis: "KAMAD", namaKepsek: ttdBaru.kepalaMadrasah, nipKepsek: ttdBaru.kepmadNip || "", kamadAt: kini, updatedAt: kini };
+        const kunci = `${tingkatan === "MTs" ? "MTs" : "MA"}__KAMAD`;
+        db.analisis = db.analisis || {};
+        db.analisis[kunci] = data;
+        try { localStorage.setItem(DB_KEY, JSON.stringify(db)); } catch (_) {}
+        if (window.parent !== window) window.parent.postMessage({ type: "ANALISIS_SAVED", analisisKey: kunci, analisisData: data }, "*");
+      }
       const sumatifPayload = {
         sumatifKey: sKey,
         periodeKey: pKey,
@@ -2101,7 +2269,14 @@
           }
           return (v === "" || v === null || v === undefined || Number.isNaN(Number(v))) ? "-" : Number(v);
         });
-        return { no: idx + 1, nama, total, nilaiList };
+        const pakaiDraft = Boolean(mapelAktifInput && kelas === frameState.kelas);
+        const remList = mapels.map((m, i) => {
+          const v = nilaiList[i];
+          if (v === "-" || Number(v) >= kkm) return false;
+          if (pakaiDraft && normKey(m) === normKey(mapelAktifInput)) return Boolean(frameState.remedialMap && frameState.remedialMap[nama]);
+          return cariRemedial(pData, kelas, nama, m);
+        });
+        return { no: idx + 1, nama, total, nilaiList, remList };
       });
       const sortedTotals = [...computed].map(x => x.total).sort((a, b) => b - a);
       computed.forEach(item => {
@@ -2112,10 +2287,10 @@
       const ttdSumatif = sumatifItem.ttd || {};
       const ttdLokal = (kelas && pData?.ttdPerKelas?.[kelas]) || {};
       const ttd = {
-        kepalaMadrasah: bacaTeksEditable("ttdKepmadNama") || String(ttdSumatif.kepalaMadrasah ?? ttdLokal.kepalaMadrasah ?? ""),
+        kepalaMadrasah: bacaTeksEditable("ttdKepmadNama") || kamadBersama(tingkatan).n,
         kepmadNip: (() => {
           const v = bacaTeksEditable("ttdKepmadNip");
-          return v === ".........................." ? String(ttdSumatif.kepmadNip ?? ttdLokal.kepmadNip ?? "") : v;
+          return v === ".........................." ? kamadBersama(tingkatan).p : v;
         })(),
         waliKelas: bacaTeksEditable("ttdWaliNama") || String(ttdSumatif.waliKelas ?? ttdLokal.waliKelas ?? ""),
         waliNip: (() => {
@@ -2165,27 +2340,48 @@
       syncTTDManual(pData, kelas, tingkatan, tp, semester);
       const thead = byId("theadRekap");
       if (thead) {
-        let headHtml = `<tr><th class="no-col">NO</th><th class="nama">NAMA</th>`;
-        mapels.forEach(m => {
-          headHtml += `<th class="mapel-col">${formatLabelMapelDuaBaris(m, true)}</th>`;
-        });
-        headHtml += `<th class="total-col">TOTAL</th><th class="rank-col">RANK</th></tr>`;
+        let headHtml;
+        if (tampilR) {
+          headHtml = `<tr><th class="no-col" rowspan="2">NO</th><th class="nama" rowspan="2">NAMA</th>`;
+          mapels.forEach(m => {
+            headHtml += `<th class="mapel-col" colspan="2">${formatLabelMapelDuaBaris(m, true)}</th>`;
+          });
+          headHtml += `<th class="total-col" rowspan="2">TOTAL</th><th class="rank-col" rowspan="2">RANK</th></tr><tr>`;
+          mapels.forEach(() => {
+            headHtml += `<th class="sub-col">Nilai</th><th class="sub-col" title="Sudah remedial">R</th>`;
+          });
+          headHtml += `</tr>`;
+        } else {
+          headHtml = `<tr><th class="no-col">NO</th><th class="nama">NAMA</th>`;
+          mapels.forEach(m => {
+            headHtml += `<th class="mapel-col">${formatLabelMapelDuaBaris(m, true)}</th>`;
+          });
+          headHtml += `<th class="total-col">TOTAL</th><th class="rank-col">RANK</th></tr>`;
+        }
         thead.innerHTML = headHtml;
       }
+      const cg = byId("colgroupRekap");
+      if (cg) cg.innerHTML = tampilR ? `<col><col>` + mapels.map(() => `<col><col class="cg-rem">`).join("") + `<col><col>` : "";
+      byId("legendR")?.classList.toggle("hidden-r", !tampilR);
+      const chkR = byId("chkTampilR");
+      if (chkR && chkR.checked !== tampilR) chkR.checked = tampilR;
       const tbody = byId("tbodyRekap");
       if (!tbody) return;
       tbody.innerHTML = "";
       if (!kelas || !computed.length) {
-        tbody.innerHTML = `<tr><td colspan="${mapels.length + 4}" style="padding:12px;color:#64748b;font-weight:600;">Belum ada data kelas/siswa pada periode ${escapeHtml(tp)} — ${escapeHtml(semester)}.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="${mapels.length * (tampilR ? 2 : 1) + 4}" style="padding:12px;color:#64748b;font-weight:600;">Belum ada data kelas/siswa pada periode ${escapeHtml(tp)} — ${escapeHtml(semester)}.</td></tr>`;
         requestAnimationFrame(laporkanTinggiKeParent);
         return;
       }
       computed.forEach(item => {
         let rowHtml = `<td class="no-col">${item.no}</td><td class="nama" title="${escapeHtml(item.nama)}">${escapeHtml(item.nama)}</td>`;
-        item.nilaiList.forEach(n => {
+        item.nilaiList.forEach((n, i) => {
           const isEmpty = n === "-";
-          const cls = isEmpty ? "mapel-cell mapel-kosong" : "mapel-cell mapel-terisi";
-          rowHtml += `<td class="${cls}">${escapeHtml(n)}</td>`;
+          const merah = !isEmpty && Number(n) < kkm;
+          const dasar = isEmpty ? "mapel-kosong" : "mapel-terisi";
+          rowHtml += `<td class="mapel-cell ${dasar}${merah ? " nilai-merah" : ""}">${escapeHtml(n)}</td>`;
+          const sudah = merah && item.remList && item.remList[i];
+          if (tampilR) rowHtml += `<td class="rem-cell ${dasar}">${sudah ? '<span class="rem-cek" title="Sudah remedial">&#10004;</span>' : ""}</td>`;
         });
         rowHtml += `<td class="total-col"><strong>${item.total}</strong></td><td class="rank-col"><strong>${item.ranking}</strong></td>`;
         const tr = document.createElement("tr");
@@ -2345,7 +2541,8 @@
       if (!yakin) return;
 
       const sekolah = NAMA_TINGKATAN[tingkatan] || NAMA_TINGKATAN.MA;
-      const totalCols = Math.max(4, mapels.length + 4);
+      const kolPer = tampilR ? 2 : 1;
+      const totalCols = Math.max(4, mapels.length * kolPer + 4);
       const lastColLetter = colToExcelLetter(totalCols);
       const midCol = Math.max(3, Math.ceil(totalCols / 2) + 1);
       const leftEndCol = Math.max(2, midCol - 1);
@@ -2449,39 +2646,49 @@
       }
 
       const headerRow = ws.getRow(5);
+      const subRow = ws.getRow(6);
       headerRow.height = 32;
       const formattedMapels = mapels.map(m => formatLabelMapelDuaBaris(m, false));
-      const headerValues = ["NO", "NAMA", ...formattedMapels, "TOTAL", "RANK"];
-
-      headerValues.forEach((label, idx) => {
-        const colNum = idx + 1;
-        const isMapelCol = colNum >= 3 && colNum <= 2 + mapels.length;
-        const cell = headerRow.getCell(colNum);
-        cell.value = label;
-        cell.font = {
-          name: "Arial",
-          size: colNum === 2 ? 9 : (isMapelCol ? 7.5 : 8),
-          bold: true,
-          color: { argb: "FF0F172A" }
-        };
-        cell.fill = {
-          type: "pattern",
-          pattern: "solid",
-          fgColor: { argb: "FFE2E8F0" }
-        };
-        cell.alignment = {
-          horizontal: colNum === 2 ? "left" : "center",
-          vertical: "middle",
-          wrapText: true
-        };
+      const gayaHead = (cell, size, kiri) => {
+        cell.font = { name: "Arial", size, bold: true, color: { argb: "FF0F172A" } };
+        cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE2E8F0" } };
+        cell.alignment = { horizontal: kiri ? "left" : "center", vertical: "middle", wrapText: true };
         cell.border = borderThin;
-      });
+      };
+      if (tampilR) {
+        subRow.height = 14;
+        [[1, "NO", 8], [2, "NAMA", 9], [3 + mapels.length * 2, "TOTAL", 8], [4 + mapels.length * 2, "RANK", 8]].forEach(([col, label, size]) => {
+          ws.mergeCells(5, col, 6, col);
+          const cell = headerRow.getCell(col);
+          cell.value = label;
+          gayaHead(cell, size, col === 2);
+          subRow.getCell(col).border = borderThin;
+        });
+        formattedMapels.forEach((label, i) => {
+          const col = 3 + i * 2;
+          ws.mergeCells(5, col, 5, col + 1);
+          const cell = headerRow.getCell(col);
+          cell.value = label;
+          gayaHead(cell, 7.5, false);
+          headerRow.getCell(col + 1).border = borderThin;
+          const s1 = subRow.getCell(col), s2 = subRow.getCell(col + 1);
+          s1.value = "Nilai"; s2.value = "R";
+          gayaHead(s1, 6.5, false); gayaHead(s2, 6.5, false);
+        });
+      } else {
+        ["NO", "NAMA", ...formattedMapels, "TOTAL", "RANK"].forEach((label, idx) => {
+          const col = idx + 1;
+          const cell = headerRow.getCell(col);
+          cell.value = label;
+          gayaHead(cell, col === 2 ? 9 : (col >= 3 && col <= 2 + mapels.length ? 7.5 : 8), col === 2);
+        });
+      }
 
-      const dataStartRow = 6;
+      const dataStartRow = tampilR ? 7 : 6;
       const firstMapelColLetter = "C";
-      const lastMapelColLetter = colToExcelLetter(2 + mapels.length);
-      const totalColNum = 3 + mapels.length;
-      const rankColNum = 4 + mapels.length;
+      const lastMapelColLetter = colToExcelLetter(2 + mapels.length * kolPer);
+      const totalColNum = 3 + mapels.length * kolPer;
+      const rankColNum = 4 + mapels.length * kolPer;
       const totalColLetter = colToExcelLetter(totalColNum);
 
       if (!computed.length) {
@@ -2513,31 +2720,32 @@
           cNama.border = borderThin;
 
           item.nilaiList.forEach((n, mIdx) => {
-            const colNum = 3 + mIdx;
+            const colNum = 3 + mIdx * kolPer;
             const cM = row.getCell(colNum);
             const isEmpty = n === "-" || n === "" || n === null || n === undefined;
-
+            let merah = false;
             if (isEmpty) {
               cM.value = "-";
               cM.font = { name: "Arial", size: 9, color: { argb: "FF64748B" } };
-              cM.fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "FFFAF6EF" }
-              };
+              cM.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFFAF6EF" } };
             } else {
               const numVal = Number(n);
+              merah = !Number.isNaN(numVal) && numVal < kkm;
               cM.value = Number.isNaN(numVal) ? "-" : numVal;
-              cM.font = { name: "Arial", size: 9.5, bold: true, color: { argb: "FF14532D" } };
-              cM.fill = {
-                type: "pattern",
-                pattern: "solid",
-                fgColor: { argb: "FFEEF9F2" }
-              };
+              cM.font = { name: "Arial", size: 9.5, bold: true, color: { argb: merah ? "FFB91C1C" : "FF14532D" } };
+              cM.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF9F2" } };
               cM.numFmt = "0";
             }
             cM.alignment = { horizontal: "center", vertical: "middle" };
             cM.border = borderThin;
+            if (!tampilR) return;
+            const cR = row.getCell(colNum + 1);
+            const sudah = merah && item.remList && item.remList[mIdx];
+            cR.value = sudah ? "\u2714" : "";
+            cR.font = { name: "Arial", size: 10, bold: true, color: { argb: "FF166534" } };
+            cR.fill = { type: "pattern", pattern: "solid", fgColor: { argb: isEmpty ? "FFFAF6EF" : "FFEEF9F2" } };
+            cR.alignment = { horizontal: "center", vertical: "middle" };
+            cR.border = borderThin;
           });
 
           const cTot = row.getCell(totalColNum);
@@ -2565,6 +2773,14 @@
       }
 
       const actualDataEndRow = computed.length ? (dataStartRow + computed.length - 1) : dataStartRow;
+      if (computed.length) {
+        const rLeg = actualDataEndRow + 1;
+        ws.mergeCells(`A${rLeg}:${lastColLetter}${rLeg}`);
+        const cLeg = ws.getCell(`A${rLeg}`);
+        cLeg.value = tampilR ? "Angka merah = di bawah KKM  |  \u2714 pada kolom R = siswa sudah remedial" : "Angka merah = di bawah KKM";
+        cLeg.font = { name: "Arial", size: 8, italic: true, color: { argb: "FF475569" } };
+        cLeg.alignment = { horizontal: "left", vertical: "middle" };
+      }
       const rTgl = actualDataEndRow + 2;
       const rMengetahui = rTgl + 1;
       const rJabatan = rTgl + 2;
@@ -2636,7 +2852,13 @@
         const lines = String(mFormatted || "").split("\n");
         const maxLineLen = Math.max(...lines.map(s => s.length));
         const colW = maxLineLen <= 9 ? 8.2 : Math.min(10.8, Math.max(8.8, maxLineLen * 0.92 + 1.2));
-        ws.getColumn(3 + i).width = Number(colW.toFixed(1));
+        if (tampilR) {
+          const lebarRem = 3.6;
+          ws.getColumn(3 + i * 2).width = Number(Math.max(5.5, colW - lebarRem).toFixed(1));
+          ws.getColumn(4 + i * 2).width = lebarRem;
+        } else {
+          ws.getColumn(3 + i).width = Number(colW.toFixed(1));
+        }
       });
       ws.getColumn(totalColNum).width = 7.2;
       ws.getColumn(rankColNum).width = 6.5;
@@ -2663,10 +2885,40 @@
       previewPenuh = aktif;
       document.body.classList.toggle("preview-full", aktif);
       if (window.parent && window.parent !== window) {
-        try { window.parent.postMessage({ type: "INPUT_NILAI_PENUH", aktif }, "*"); } catch (_) {}
+        if (aktif || !inputPenuh) {
+          try { window.parent.postMessage({ type: "INPUT_NILAI_PENUH", aktif }, "*"); } catch (_) {}
+        }
       }
       window.scrollTo(0, 0);
     }
+    function aturInputPenuh(aktif) {
+      aktif = Boolean(aktif);
+      if (inputPenuh === aktif) return;
+      inputPenuh = aktif;
+      document.body.classList.toggle("input-full", aktif);
+      const btn = byId("btnLayarPenuh");
+      if (btn) {
+        const tk = btn.querySelector(".teks-penuh");
+        if (tk) tk.textContent = aktif ? "Keluar Layar Penuh" : "Layar Penuh";
+        btn.setAttribute("aria-pressed", aktif ? "true" : "false");
+        btn.classList.remove("klik-penuh"); void btn.offsetWidth; btn.classList.add("klik-penuh");
+        btn.title = aktif ? "Keluar dari layar penuh (Esc)" : "Layar penuh (tekan Esc untuk keluar)";
+        btn.classList.toggle("is-active", aktif);
+      }
+      if (window.parent && window.parent !== window) {
+        try { window.parent.postMessage({ type: "INPUT_NILAI_PENUH", aktif }, "*"); } catch (_) {}
+      } else {
+        try {
+          if (aktif && !matchMedia("(pointer: coarse)").matches && document.documentElement.requestFullscreen && !document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
+          if (!aktif && document.fullscreenElement && document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        } catch (_) {}
+      }
+      window.scrollTo(0, 0);
+      setTimeout(laporkanTinggiKeParent, 220);
+    }
+    document.addEventListener("fullscreenchange", function () {
+      if (!document.fullscreenElement && inputPenuh && !(window.parent && window.parent !== window)) aturInputPenuh(false);
+    });
     function bukaLihatPreview(penuh = true) {
       previewVisible = true;
       byId("previewRekapPanel")?.classList.remove("hidden");
@@ -2717,6 +2969,7 @@
           kkm: Number(msg.kkm ?? 70),
           students: Array.isArray(msg.students) ? msg.students : [],
           nilaiMap: msg.nilaiMap && typeof msg.nilaiMap === "object" ? msg.nilaiMap : {},
+          remedialMap: msg.remedialMap && typeof msg.remedialMap === "object" ? msg.remedialMap : {},
           namaGuru: String(msg.namaGuru || msg.guru || frameState.namaGuru || "").trim(),
           emailGuru: String(msg.emailGuru || msg.email || msg.userEmail || frameState.emailGuru || "").trim(),
           level: String(msg.level || msg.role || frameState.level || "Guru").trim() || "Guru"
@@ -2735,6 +2988,7 @@
         }
       } else if (msg.type === "INPUT_NILAI_TUTUP_PREVIEW") {
         if (previewVisible) tutupLihatPreview();
+        if (inputPenuh) aturInputPenuh(false);
       } else if (msg.type === "PRINT_REKAP") {
         jalankanCetakLangsung();
       }
@@ -2749,8 +3003,16 @@
     byId("btnDownloadExcel")?.addEventListener("click", (e) => { e.preventDefault(); downloadExcelRekap(); });
     byId("btnTutupPreview")?.addEventListener("click", (e) => { e.preventDefault(); tutupLihatPreview(); });
     byId("btnCetakLangsung")?.addEventListener("click", jalankanCetakLangsung);
+    byId("chkTampilR")?.addEventListener("change", (e) => {
+      tampilR = e.target.checked;
+      try { localStorage.setItem(KUNCI_TAMPIL_R, tampilR ? "1" : "0"); } catch (_) {}
+      renderRekapPreview();
+    });
+    byId("btnLayarPenuh")?.addEventListener("click", (e) => { e.preventDefault(); aturInputPenuh(!inputPenuh); });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && previewVisible && previewPenuh) tutupLihatPreview();
+      if (e.key !== "Escape") return;
+      if (previewVisible && previewPenuh) tutupLihatPreview();
+      else if (inputPenuh) aturInputPenuh(false);
     });
     byId("btnSimpanPerubahanTTD")?.addEventListener("click", simpanPerubahanTTD);
     ["ttdWaliNama", "ttdWaliNip", "ttdKepmadNama", "ttdKepmadNip", "ttdTempatTanggal"].forEach(id => {
@@ -2797,5 +3059,6 @@
     }
     renderInputTable();
   </script>
+  <script src="./kunci-nilai.js"></script>
 </body>
 </html>

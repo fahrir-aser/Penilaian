@@ -29,7 +29,7 @@ addEventListener("load", () => {
 addEventListener("load", () => {
   const tombol = [...document.querySelectorAll(".sidebar-nav button")];
   tombol.forEach(b => {
-    const m = b.textContent.toLowerCase().match(/beranda|kelas|input|analisis|keluar/);
+    const m = b.textContent.toLowerCase().match(/beranda|kelas|input|analisis|akhir|keluar/);
     if (m) b.dataset.menu = m[0];
   });
   const atas = document.querySelector(".topbar");

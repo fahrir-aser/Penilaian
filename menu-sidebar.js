@@ -244,6 +244,7 @@
   function pilihIkon(teks) {
     const t = String(teks || "").toLowerCase();
     if (t.includes("beranda")) return ICONS.beranda;
+    if (t.includes("akhir")) return ICONS.rekap;
     if (t.includes("kelas") || t.includes("siswa")) return ICONS.kelas;
     if (t.includes("input") || t.includes("nilai")) return ICONS.input;
     if (t.includes("analisis")) return ICONS.analisis;

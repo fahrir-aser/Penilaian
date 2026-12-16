@@ -235,7 +235,7 @@ html body .topbar .mobile-menu-btn:active { transform: scale(.94); }
 }
 
 /* =====================================================================
-   REKAP SUMATIF — kolom NO & NAMA tetap terlihat saat tabel digeser ke kanan
+   REKAP INPUT SAS — kolom NO & NAMA tetap terlihat saat tabel digeser ke kanan
    (hanya tampilan layar; cetak & Excel tidak berubah)
    ===================================================================== */
 @media screen {
@@ -261,3 +261,5 @@ html body .topbar .mobile-menu-btn:active { transform: scale(.94); }
   html body #inputSasContainer table.rekap-table th.nama,
   html body #inputSasContainer table.rekap-table td.nama { width: 108px; min-width: 108px; max-width: 108px; white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.2; font-size: 10.5px; }
 }
+
+html body:not(#z) .sidebar-nav button[data-menu="akhir"]{--w:#fbbf24;--d:"Nilai akhir semester"}
