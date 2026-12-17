@@ -1,0 +1,1055 @@
+/* =====================================================================
+   NILAI ASER — Backend Google Apps Script (versi cepat + real-time + arsip)
+   Kompatibel penuh dengan frontend lama: semua action & bentuk respons
+   tetap sama. Yang berubah hanya cara kerja di dalam (lebih cepat).
+   ===================================================================== */
+
+const SCRIPT_CONFIG = {
+  // Kosongkan jika skrip dibuat lewat Ekstensi > Apps Script dari dalam Google Sheet
+  SPREADSHEET_ID: "",
+  // Folder ID Google Drive tujuan (file logo & file ARSIP tahun lama). Kosong = folder induk Spreadsheet
+  DRIVE_FOLDER_ID: ""
+};
+
+const SHEET_NAMES = {
+  META: "PERIODES_META",
+  KELAS: "KELAS_CONFIG",
+  NILAI: "NILAI_DATA",
+  ANALISIS: "ANALISIS_DATA",
+  ONLINE_LOG: "ONLINE_LOG",
+  MEDIA: "MEDIA_LOGO_DRIVE",
+  STATE: "APP_STATE",
+  SUMATIF: "SUMATIF_DATA"
+};
+
+const SHEET_HEADERS = {
+  PERIODES_META: ["periode_key", "tingkatan", "tp", "semester", "kelas_order_json", "updated_at"],
+  KELAS_CONFIG: ["periode_key", "tingkatan", "tp", "semester", "kelas", "kkm", "subjects_json", "students_json", "wali_kelas", "kepala_madrasah", "tanggal_bulan", "updated_at"],
+  NILAI_DATA: ["periode_key", "tingkatan", "tp", "semester", "kelas", "nama_siswa", "mapel", "nilai", "status", "updated_at"],
+  ANALISIS_DATA: ["analisis_key", "data_json", "updated_at"],
+  ONLINE_LOG: ["periode_key", "logs_json", "updated_at"],
+  MEDIA_LOGO_DRIVE: ["id_file", "kategori", "tingkatan", "periode_key", "kelas", "nama_file", "mime_type", "drive_url", "preview_url", "created_at"],
+  APP_STATE: ["state_key", "state_value", "updated_at"],
+  SUMATIF_DATA: ["sumatif_key", "periode_key", "tingkatan", "tp", "semester", "kelas", "wali_kelas", "kepala_madrasah", "tanggal_bulan", "sumatif_json", "updated_at"]
+};
+
+/* Berapa tahun pelajaran terakhir yang dibiarkan "aktif" di sheet utama.
+   2 = tahun berjalan + 1 tahun sebelumnya. Sisanya dipindah ke file ARSIP. */
+const KEEP_TP_TERAKHIR = 2;
+const CACHE_TTL = 21600;       // 6 jam (maksimum CacheService)
+const CHUNK = 30000;           // ukuran potongan cache (aman < 100KB)
+
+/* ---------------------------------------------------------------------
+   Utilitas dasar
+   --------------------------------------------------------------------- */
+function getTargetSpreadsheet() {
+  if (SCRIPT_CONFIG.SPREADSHEET_ID && SCRIPT_CONFIG.SPREADSHEET_ID.trim()) {
+    return SpreadsheetApp.openById(SCRIPT_CONFIG.SPREADSHEET_ID.trim());
+  }
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function getTargetDriveFolder() {
+  if (SCRIPT_CONFIG.DRIVE_FOLDER_ID && SCRIPT_CONFIG.DRIVE_FOLDER_ID.trim()) {
+    try {
+      return DriveApp.getFolderById(SCRIPT_CONFIG.DRIVE_FOLDER_ID.trim());
+    } catch (err) {
+      throw new Error("Folder Drive tidak dapat diakses: " + err.message);
+    }
+  }
+  const ssFile = DriveApp.getFileById(getTargetSpreadsheet().getId());
+  const parents = ssFile.getParents();
+  if (parents.hasNext()) return parents.next();
+  return DriveApp.getRootFolder();
+}
+
+function ensureSheet(ss, name, headers) {
+  let sheet = ss.getSheetByName(name);
+  if (!sheet) sheet = ss.insertSheet(name);
+  if (headers && headers.length > 0 && sheet.getLastRow() === 0) {
+    sheet.appendRow(headers);
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function ensureAllSheetsExist(ss) {
+  Object.keys(SHEET_HEADERS).forEach(n => ensureSheet(ss, n, SHEET_HEADERS[n]));
+}
+
+/* Cek struktur sheet hanya sekali per 6 jam (bukan di setiap simpan) */
+function pastikanSkema(ss) {
+  const c = CacheService.getScriptCache();
+  if (c.get("skema_ok")) return;
+  ensureAllSheetsExist(ss);
+  c.put("skema_ok", "1", CACHE_TTL);
+}
+
+function tpDariKey(k) {
+  const p = String(k || "").split("__");
+  return p.length > 1 ? p[1] : "";
+}
+function tpMulai(tp) {
+  const n = parseInt(String(tp || "").split("/")[0], 10);
+  return isNaN(n) ? 0 : n;
+}
+/* Tahun pelajaran berjalan: mulai Juli = tahun/tahun+1, sebelum Juli = tahun-1/tahun */
+function tpSekarang() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const s = d.getMonth() >= 6 ? y : y - 1;
+  return s + "/" + (s + 1);
+}
+
+function jsonOut(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+function jsonOutRaw(str) {
+  return ContentService.createTextOutput(str).setMimeType(ContentService.MimeType.JSON);
+}
+
+function touchLastSaved(stateSheet, label, nowIso) {
+  if (!stateSheet || !label) return;
+  upsertRow(stateSheet, 1, "lastSaved", ["lastSaved", String(label), nowIso || new Date().toISOString()]);
+}
+
+function setupDatabaseSheets() {
+  CacheService.getScriptCache().remove("skema_ok");
+  const ss = getTargetSpreadsheet();
+  ensureAllSheetsExist(ss);
+  CacheService.getScriptCache().put("skema_ok", "1", CACHE_TTL);
+  return { ok: true, message: "Semua tab database berhasil disiapkan." };
+}
+
+/* ---------------------------------------------------------------------
+   Versi data (dasar real-time) — naik 1 setiap ada perubahan
+   --------------------------------------------------------------------- */
+function getVersion() {
+  const c = CacheService.getScriptCache();
+  let v = c.get("ver");
+  if (v === null) {
+    v = PropertiesService.getScriptProperties().getProperty("ver") || "0";
+    c.put("ver", v, CACHE_TTL);
+  }
+  return Number(v) || 0;
+}
+function bumpVersion() {
+  const v = getVersion() + 1;
+  PropertiesService.getScriptProperties().setProperty("ver", String(v));
+  CacheService.getScriptCache().put("ver", String(v), CACHE_TTL);
+  return v;
+}
+
+/* Cache respons besar (dipotong-potong) agar banyak perangkat tidak membaca sheet berulang */
+function cacheBesarPut(key, str) {
+  const n = Math.ceil(str.length / CHUNK);
+  if (n > 30) return;
+  const obj = {};
+  for (let i = 0; i < n; i++) obj[key + "_" + i] = str.substr(i * CHUNK, CHUNK);
+  obj[key + "_n"] = String(n);
+  try { CacheService.getScriptCache().putAll(obj, 600); } catch (_) {}
+}
+function cacheBesarGet(key) {
+  const c = CacheService.getScriptCache();
+  const n = Number(c.get(key + "_n"));
+  if (!n) return null;
+  const keys = [];
+  for (let i = 0; i < n; i++) keys.push(key + "_" + i);
+  const got = c.getAll(keys);
+  let s = "";
+  for (let i = 0; i < n; i++) {
+    const p = got[key + "_" + i];
+    if (p === undefined || p === null) return null;
+    s += p;
+  }
+  return s;
+}
+
+function bacaSinkronJson(tp) {
+  const ver = getVersion();
+  const kunci = "sync_" + String(tp || "AKTIF").replace(/[^0-9A-Za-z]/g, "_") + "_" + ver;
+  const cached = cacheBesarGet(kunci);
+  if (cached) return cached;
+  const json = JSON.stringify({ ok: true, data: readAllFromSheets(tp), version: ver });
+  cacheBesarPut(kunci, json);
+  return json;
+}
+
+/* ---------------------------------------------------------------------
+   Password: satu jenis -> "pengaturan" (membuka menu Pengaturan; berlaku 6 jam, termasuk untuk kunci/buka mapel)
+   Disimpan di Properti Skrip sebagai salt + hash (bukan teks asli). Dibuat lewat layar Pengaturan.
+   --------------------------------------------------------------------- */
+const SANDI_ITER = 3000;
+const SANDI_MAKS_SALAH = 5, SANDI_JEDA_DETIK = 60;
+
+function jenisSandi(j) {
+  j = String(j || "");
+  if (j !== "pengaturan") throw new Error("Jenis password tidak dikenal.");
+  return j;
+}
+function normSandi(t) { return String(t || "").trim().toUpperCase(); }
+function hashSandi(teks, salt) {
+  let h = salt + "|" + teks;
+  for (let i = 0; i < SANDI_ITER; i++) {
+    h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, h + "|" + salt));
+  }
+  return h;
+}
+function ambilSandi(jenis) {
+  const p = PropertiesService.getScriptProperties();
+  const raw = p.getProperty("SANDI_" + jenis.toUpperCase());
+  if (raw) { try { return JSON.parse(raw); } catch (_) {} }
+  return null;
+}
+function simpanSandi(jenis, teks) {
+  const salt = Utilities.getUuid();
+  const p = PropertiesService.getScriptProperties();
+  p.setProperty("SANDI_" + jenis.toUpperCase(), JSON.stringify({ salt: salt, hash: hashSandi(teks, salt) }));
+}
+function statusSandi() {
+  return { pengaturan: !!ambilSandi("pengaturan") };
+}
+/* Melempar error bila salah / terlalu banyak percobaan */
+function periksaSandi(jenis, teksMentah) {
+  const c = CacheService.getScriptCache();
+  const kJeda = "sandi_jeda_" + jenis, kSalah = "sandi_salah_" + jenis;
+  if (c.get(kJeda)) throw new Error("Terlalu banyak percobaan. Coba lagi sekitar 1 menit.");
+  const rec = ambilSandi(jenis);
+  if (!rec) throw new Error("Password belum dibuat.");
+  const teks = normSandi(teksMentah);
+  const benar = rec.lama !== undefined ? teks === rec.lama : hashSandi(teks, rec.salt) === rec.hash;
+  if (benar) { c.remove(kSalah); return true; }
+  const n = (Number(c.get(kSalah)) || 0) + 1;
+  if (n >= SANDI_MAKS_SALAH) { c.remove(kSalah); c.put(kJeda, "1", SANDI_JEDA_DETIK); }
+  else c.put(kSalah, String(n), 600);
+  throw new Error("Password salah.");
+}
+function buatToken(jenis) {
+  const token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g, "");
+  CacheService.getScriptCache().put("tok_" + jenis + "_" + token, "1", 21600);   // 6 jam
+  return { token: token, sampai: Date.now() + 21600 * 1000 };
+}
+function tokenValid(jenis, token) {
+  return !!(token && CacheService.getScriptCache().get("tok_" + jenis + "_" + token));
+}
+/* DARURAT: jalankan manual dari editor Apps Script bila lupa password. Setelah itu password dibuat ulang lewat aplikasi. */
+function resetSemuaSandi() {
+  const p = PropertiesService.getScriptProperties();
+  ["SANDI_PENGATURAN", "SANDI_ADMIN", "PASSWORD_ADMIN"].forEach(k => p.deleteProperty(k));
+  return "Semua password dihapus. Buat ulang lewat menu Pengaturan di aplikasi.";
+}
+
+/* ---------------------------------------------------------------------
+   Endpoint
+   --------------------------------------------------------------------- */
+function doGet(e) {
+  try {
+    const p = (e && e.parameter) || {};
+    const action = p.action || "sync_all";
+    if (action === "ping") return jsonOut({ ok: true, status: "ready", timestamp: new Date().toISOString() });
+    if (action === "get_version") return jsonOut({ ok: true, version: getVersion(), t: Date.now() });
+    if (action === "sync_all") return jsonOutRaw(bacaSinkronJson(String(p.tp || "").trim()));
+    if (action === "get_kunci") return jsonOut({ ok: true, kunci: daftarKunci() });
+    if (action === "get_sumatif") return jsonOut({ ok: true, sumatif: readSumatifFromSheet() });
+    return jsonOut({ ok: false, error: "Action GET tidak dikenal: " + action });
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  }
+}
+
+const AKSI_TULIS = ["save_periode", "save_nilai", "save_sumatif", "save_analisis", "save_all_db", "save_online_log", "upload_media", "sync_all", "ubah_mapel", "save_remedial"];
+
+function doPost(e) {
+  const lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(25000);
+    const raw = e && e.postData && e.postData.contents ? e.postData.contents : "{}";
+    const payload = JSON.parse(raw);
+    const action = payload.action || "save_periode";
+    let out;
+
+    /* ---- Password (disimpan di server, di-hash; tidak pernah dikirim ke browser) ---- */
+    if (action === "status_sandi") return jsonOut({ ok: true, status: statusSandi() });
+    if (action === "login_sandi") {
+      const jenis = jenisSandi(payload.jenis);
+      periksaSandi(jenis, payload.password);
+      const t = buatToken(jenis);
+      return jsonOut({ ok: true, token: t.token, sampai: t.sampai });
+    }
+    if (action === "cek_token") {
+      return jsonOut({ ok: true, valid: tokenValid(jenisSandi(payload.jenis), String(payload.token || "")) });
+    }
+    if (action === "keluar_sandi") {
+      CacheService.getScriptCache().remove("tok_" + jenisSandi(payload.jenis) + "_" + String(payload.token || ""));
+      return jsonOut({ ok: true });
+    }
+    if (action === "atur_sandi") {
+      const jenis = jenisSandi(payload.jenis);
+      const baru = normSandi(payload.sandiBaru);
+      if (baru.length < 6) throw new Error("Password minimal 6 karakter.");
+      const sudahAda = !!ambilSandi(jenis);
+      if (sudahAda) periksaSandi(jenis, payload.sandiLama);     // ganti: wajib password lama
+      simpanSandi(jenis, baru);
+      const t = buatToken(jenis);
+      return jsonOut({ ok: true, token: t.token, sampai: t.sampai, status: statusSandi() });
+    }
+
+    /* Kunci/buka mapel: cukup sesi Pengaturan yang masih berlaku (6 jam), tanpa password tambahan */
+    if (action === "kunci" || action === "buka" || action === "masuk") {
+      if (action !== "kunci" && !tokenValid("pengaturan", String(payload.token || ""))) throw new Error("Sesi Pengaturan habis. Buka menu Pengaturan lagi dan masukkan password.");
+      const kunci = action === "masuk" ? daftarKunci() : aturKunci(payload.keys || [], action === "kunci");
+      return jsonOut({ ok: true, kunci: kunci });
+    }
+
+    if (action === "save_periode") {
+      writePeriodeToSheets(payload.periodeData || {}, payload.lastSaved || "");
+      if (payload.metaState && typeof payload.metaState === "object") writeAppState(payload.metaState, payload.lastSaved || "");
+      out = { ok: true, message: "Periode tersimpan ke Google Sheets." };
+
+    } else if (action === "save_nilai") {
+      if (daftarKunci().indexOf([payload.periodeKey, payload.kelas, payload.mapel, "SAS"].join("__")) >= 0) throw new Error("Nilai sudah terkunci. Hubungi admin.");
+      if (nilaiDuplikat(payload)) {
+        // permintaan kembar (mis. dikirim dua kali dari iframe & halaman induk) -> lewati
+        return jsonOut({ ok: true, message: "Nilai sudah tersimpan.", savedCount: 0, duplicate: true, version: getVersion() });
+      }
+      const savedCount = writeNilaiInputToSheet(payload);
+      out = { ok: true, message: "Nilai tersimpan ke sheet " + SHEET_NAMES.NILAI + ".", savedCount: savedCount };
+
+    } else if (action === "save_remedial") {
+      /* Hanya mengubah status remedial (bukan nilai), jadi tetap boleh walau nilai SAS sudah dikunci */
+      const jml = writeRemedialToSheet(payload);
+      out = { ok: true, message: "Status remedial tersimpan.", savedCount: jml };
+
+    } else if (action === "ubah_mapel") {
+      ubahNamaMapel(payload);
+      out = { ok: true };
+
+    } else if (action === "save_sumatif") {
+      const item = writeSumatifToSheet(payload.sumatifPayload || payload, payload.lastSaved || "");
+      out = { ok: true, message: "Data sumatif tersimpan ke tab khusus " + SHEET_NAMES.SUMATIF + ".", sumatifItem: item };
+
+    } else if (action === "save_analisis") {
+      const item = writeAnalisisToSheet(payload.analisisKey || "", payload.analisisData || {}, payload.lastSaved || "");
+      out = { ok: true, message: "Analisis tersimpan ke Google Sheets.", analisisItem: item };
+
+    } else if (action === "save_online_log") {
+      writeOnlineLogToSheet(payload.periodeKey || "", Array.isArray(payload.logs) ? payload.logs : []);
+      out = { ok: true, message: "Online log tersimpan ke Google Sheets." };
+
+    } else if (action === "upload_media") {
+      const media = saveMediaToDriveAndSheet(payload);
+      out = { ok: true, media: media, data: readAllFromSheets() };
+
+    } else if (action === "save_all_db" || action === "sync_all") {
+      const db = payload.appDB || {};
+      const last = db.lastSaved || "";
+      Object.values(db.periodes || {}).forEach(p => writePeriodeToSheets(p, last));
+      if (db.analisis && typeof db.analisis === "object") Object.keys(db.analisis).forEach(k => writeAnalisisToSheet(k, db.analisis[k], last));
+      if (db.sumatif && typeof db.sumatif === "object") Object.keys(db.sumatif).forEach(k => writeSumatifToSheet(db.sumatif[k], last));
+      if (db.onlineLog && typeof db.onlineLog === "object") Object.keys(db.onlineLog).forEach(k => writeOnlineLogToSheet(k, db.onlineLog[k]));
+      if (payload.metaState && typeof payload.metaState === "object") writeAppState(payload.metaState, last);
+      out = { ok: true, message: "Seluruh data tersimpan." };
+
+    } else {
+      return jsonOut({ ok: false, error: "Action POST tidak dikenal: " + action });
+    }
+
+    if (AKSI_TULIS.indexOf(action) >= 0) out.version = bumpVersion();
+    return jsonOut(out);
+  } catch (err) {
+    return jsonOut({ ok: false, error: err.message });
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+/* Ubah status REMEDI <-> SUDAH_REMEDI pada baris nilai yang sudah ada (kolom status saja; tanpa kolom/sheet baru) */
+function writeRemedialToSheet(payload) {
+  const ss = getTargetSpreadsheet();
+  pastikanSkema(ss);
+  const sh = ss.getSheetByName(SHEET_NAMES.NILAI);
+  const periodeKey = String(payload.periodeKey || "").trim();
+  const kelas = String(payload.kelas || "").trim();
+  const mapel = String(payload.mapel || "").trim();
+  const items = Array.isArray(payload.items) ? payload.items : [];
+  if (!periodeKey || !kelas || !mapel) throw new Error("Data remedial tidak lengkap.");
+  const want = {};
+  items.forEach(it => { const n = String(it && it.nama ? it.nama : "").trim(); if (n) want[n] = it.remedial === true; });
+  const last = sh.getLastRow();
+  if (last <= 1) return 0;
+  const data = sh.getRange(2, 1, last - 1, 10).getValues();
+  const nowIso = new Date().toISOString();
+  let jml = 0;
+  data.forEach((r, i) => {
+    if (String(r[0] || "").trim() !== periodeKey || String(r[4] || "").trim() !== kelas || String(r[6] || "").trim() !== mapel) return;
+    const nama = String(r[5] || "").trim();
+    if (!(nama in want)) return;
+    const st = String(r[8] || "");
+    if (st !== "REMEDI" && st !== "SUDAH_REMEDI") return;     // lulus / kosong tidak bisa diberi status remedial
+    const baru = want[nama] ? "SUDAH_REMEDI" : "REMEDI";
+    if (baru !== st) { sh.getRange(i + 2, 9, 1, 2).setValues([[baru, nowIso]]); jml++; }
+  });
+  return jml;
+}
+
+/* Deteksi permintaan save_nilai identik dalam 20 detik */
+function nilaiDuplikat(payload) {
+  try {
+    const rawKey = JSON.stringify([payload.periodeKey, payload.kelas, payload.mapel, payload.kkm, payload.entries]);
+    const h = Utilities.base64Encode(Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, rawKey));
+    const c = CacheService.getScriptCache();
+    const k = "dup_" + h;
+    if (c.get(k)) return true;
+    c.put(k, "1", 20);
+  } catch (_) {}
+  return false;
+}
+
+/* ---------------------------------------------------------------------
+   Penulisan cepat: ganti hanya baris yang berubah (tanpa deleteRow berulang
+   dan tanpa menulis ulang seluruh sheet)
+   --------------------------------------------------------------------- */
+function replaceRows(sheet, numCols, cocok, barisBaru) {
+  const last = sheet.getLastRow();
+  const data = last > 1 ? sheet.getRange(2, 1, last - 1, numCols).getValues() : [];
+  let first = -1;
+  for (let i = 0; i < data.length; i++) {
+    if (cocok(data[i])) { first = i; break; }
+  }
+  if (first === -1) {
+    if (barisBaru.length) sheet.getRange(Math.max(last, 1) + 1, 1, barisBaru.length, numCols).setValues(barisBaru);
+    return;
+  }
+  const tail = data.slice(first).filter(r => !cocok(r)).concat(barisBaru);
+  const startRow = first + 2;
+  if (tail.length) sheet.getRange(startRow, 1, tail.length, numCols).setValues(tail);
+  const sisa = (data.length - first) - tail.length;
+  if (sisa > 0) sheet.getRange(startRow + tail.length, 1, sisa, numCols).clearContent();
+}
+
+function writeNilaiInputToSheet(payload) {
+  const ss = getTargetSpreadsheet();
+  pastikanSkema(ss);
+  const nilaiSheet = ss.getSheetByName(SHEET_NAMES.NILAI);
+  const kelasSheet = ss.getSheetByName(SHEET_NAMES.KELAS);
+  const metaSheet = ss.getSheetByName(SHEET_NAMES.META);
+  const stateSheet = ss.getSheetByName(SHEET_NAMES.STATE);
+
+  const tingkatan = String(payload.tingkatan || "MA").trim();
+  const tp = String(payload.tp || tpSekarang()).trim();
+  const semester = String(payload.semester || "GANJIL").trim();
+  const kelas = String(payload.kelas || "").trim();
+  const mapel = String(payload.mapel || "").trim();
+  const kkm = Number(payload.kkm ?? 70);
+  const periodeKey = String(payload.periodeKey || `${tingkatan}__${tp}__${semester}`).trim();
+  const entries = Array.isArray(payload.entries) ? payload.entries : [];
+
+  if (!kelas) throw new Error("Kelas kosong saat menyimpan nilai.");
+  if (!mapel) throw new Error("Mata pelajaran kosong saat menyimpan nilai.");
+
+  const nowIso = new Date().toISOString();
+
+  /* Urutan kelas yang sudah ada TIDAK diubah; kelas baru hanya ditambahkan di akhir */
+  let urutanKelas = [kelas];
+  const metaLast = metaSheet.getLastRow();
+  if (metaLast > 1) {
+    const barisMeta = metaSheet.getRange(2, 1, metaLast - 1, 6).getValues().find(r => String(r[0]).trim() === periodeKey);
+    if (barisMeta) {
+      try {
+        const ada = JSON.parse(barisMeta[4] || "[]");
+        if (Array.isArray(ada)) urutanKelas = ada.indexOf(kelas) >= 0 ? ada : ada.concat([kelas]);
+      } catch (_) {}
+    }
+  }
+  upsertRow(metaSheet, 1, periodeKey, [periodeKey, tingkatan, tp, semester, JSON.stringify(urutanKelas), nowIso]);
+
+  const studentsFromEntries = entries.map(it => String(it && it.nama ? it.nama : "").trim()).filter(Boolean);
+  const kelasLast = kelasSheet.getLastRow();
+  const existingKelasRows = kelasLast > 1 ? kelasSheet.getRange(2, 1, kelasLast - 1, 12).getValues() : [];
+  const matched = existingKelasRows.find(r => String(r[0] || "").trim() === periodeKey && String(r[4] || "").trim() === kelas);
+  let mergedStudents = studentsFromEntries;
+  let mergedSubjects = [mapel];
+  let waliKelas = "", kepalaMadrasah = "", tanggalBulan = "";
+  if (matched) {
+    try {
+      const prevSub = JSON.parse(String(matched[6] || "[]"));
+      if (Array.isArray(prevSub) && prevSub.length) mergedSubjects = Array.from(new Set([...prevSub, mapel]));
+    } catch (_) {}
+    try {
+      const prevStu = JSON.parse(String(matched[7] || "[]"));
+      if (Array.isArray(prevStu) && prevStu.length) mergedStudents = Array.from(new Set([...prevStu, ...studentsFromEntries]));
+    } catch (_) {}
+    waliKelas = String(matched[8] || "");
+    kepalaMadrasah = String(matched[9] || "");
+    tanggalBulan = String(matched[10] || "");
+  }
+
+  /* Baris konfigurasi kelas: kunci = periode + kelas (perbaikan: sebelumnya hanya periode) */
+  replaceRows(kelasSheet, 12,
+    r => String(r[0] || "").trim() === periodeKey && String(r[4] || "").trim() === kelas,
+    [[periodeKey, tingkatan, tp, semester, kelas, kkm, JSON.stringify(mergedSubjects), JSON.stringify(mergedStudents), waliKelas, kepalaMadrasah, tanggalBulan, nowIso]]
+  );
+
+  /* Status remedial lama dipertahankan bila permintaan tidak membawa info remedial (mis. tombol Kunci Nilai) */
+  const lamaStatus = {};
+  const lastNilai = nilaiSheet.getLastRow();
+  if (lastNilai > 1) {
+    nilaiSheet.getRange(2, 1, lastNilai - 1, 10).getValues().forEach(r => {
+      if (String(r[0] || "").trim() === periodeKey && String(r[4] || "").trim() === kelas && String(r[6] || "").trim() === mapel) lamaStatus[String(r[5] || "").trim()] = String(r[8] || "");
+    });
+  }
+  const rowsToInsert = [];
+  entries.forEach(item => {
+    const nama = String(item && item.nama ? item.nama : "").trim();
+    if (!nama) return;
+    const rawVal = item ? item.nilai : "";
+    if (rawVal === "" || rawVal === null || rawVal === undefined) return;
+    const numVal = Number(rawVal);
+    const remFlag = (item && item.remedial !== undefined) ? item.remedial === true : lamaStatus[nama] === "SUDAH_REMEDI";
+    rowsToInsert.push([periodeKey, tingkatan, tp, semester, kelas, nama, mapel, Number.isNaN(numVal) ? String(rawVal) : numVal, computeStatusServer(rawVal, kkm, remFlag), nowIso]);
+  });
+
+  replaceRows(nilaiSheet, 10,
+    r => String(r[0] || "").trim() === periodeKey && String(r[4] || "").trim() === kelas && String(r[6] || "").trim() === mapel,
+    rowsToInsert
+  );
+
+  touchLastSaved(stateSheet, payload.lastSaved, nowIso);
+  return rowsToInsert.length;
+}
+
+function writePeriodeToSheets(pData, lastSavedLabel) {
+  if (!pData || !pData.tingkatan || !pData.tp || !pData.semester) return;
+  const ss = getTargetSpreadsheet();
+  pastikanSkema(ss);
+  const periodeKey = `${pData.tingkatan}__${pData.tp}__${pData.semester}`;
+  const nowIso = new Date().toISOString();
+  const metaSheet = ss.getSheetByName(SHEET_NAMES.META);
+  const kelasSheet = ss.getSheetByName(SHEET_NAMES.KELAS);
+  const nilaiSheet = ss.getSheetByName(SHEET_NAMES.NILAI);
+  const stateSheet = ss.getSheetByName(SHEET_NAMES.STATE);
+
+  const kelasOrder = Array.isArray(pData.kelasOrder) ? pData.kelasOrder : [];
+  const kelasConfig = pData.kelasConfig || {};
+  const nilaiMap = pData.nilai || {};
+  const ttdPerKelas = pData.ttdPerKelas || {};
+
+  upsertRow(metaSheet, 1, periodeKey, [periodeKey, pData.tingkatan, pData.tp, pData.semester, JSON.stringify(kelasOrder), nowIso]);
+  touchLastSaved(stateSheet, lastSavedLabel, nowIso);
+
+  const kelasRows = [];
+  const nilaiRows = [];
+  /* PENGAMAN: nilai yang SUDAH ada di server tidak boleh ditimpa/dihapus oleh simpan-periode dari perangkat
+     yang datanya belum sempat sinkron (mis. guru lain baru menyimpan nilai). Nilai hanya diubah lewat save_nilai. */
+  const nilaiLama = {};
+  const lastNilaiAwal = nilaiSheet.getLastRow();
+  if (lastNilaiAwal > 1) {
+    nilaiSheet.getRange(2, 1, lastNilaiAwal - 1, 10).getValues().forEach(r => {
+      if (String(r[0] || "").trim() === periodeKey && r[7] !== "" && r[7] !== null) nilaiLama[[r[4], r[5], r[6]].map(String).join("\u0001")] = r;
+    });
+  }
+  kelasOrder.forEach(kls => {
+    const cfg = kelasConfig[kls] || { kkm: 70, subjects: [], students: [] };
+    const ttd = ttdPerKelas[kls] || { tanggalBulan: "", waliKelas: "", kepalaMadrasah: "" };
+    const kkm = Number(cfg.kkm ?? 70);
+    const subjects = Array.isArray(cfg.subjects) ? cfg.subjects : [];
+    const students = Array.isArray(cfg.students) ? cfg.students : [];
+    kelasRows.push([periodeKey, pData.tingkatan, pData.tp, pData.semester, kls, kkm, JSON.stringify(subjects), JSON.stringify(students), ttd.waliKelas || "", ttd.kepalaMadrasah || "", ttd.tanggalBulan || "", nowIso]);
+    students.forEach(siswa => {
+      subjects.forEach(mapel => {
+        const lama = nilaiLama[[kls, siswa, mapel].map(String).join("\u0001")];
+        let rawVal = nilaiMap?.[kls]?.[siswa]?.[mapel];
+        let remFlag = !!(pData.remedial && pData.remedial[kls] && pData.remedial[kls][siswa] && pData.remedial[kls][siswa][mapel]);
+        let waktu = nowIso;
+        if (lama) { rawVal = lama[7]; remFlag = String(lama[8]) === "SUDAH_REMEDI"; waktu = lama[9] || nowIso; }   // server menang
+        if (rawVal !== "" && rawVal !== null && rawVal !== undefined) {
+          const numVal = Number(rawVal);
+          nilaiRows.push([periodeKey, pData.tingkatan, pData.tp, pData.semester, kls, siswa, mapel, Number.isNaN(numVal) ? String(rawVal) : numVal, computeStatusServer(rawVal, kkm, remFlag), waktu]);
+        }
+      });
+    });
+  });
+
+  const milikPeriode = r => String(r[0] || "").trim() === periodeKey;
+  replaceRows(kelasSheet, 12, milikPeriode, kelasRows);
+  /* Nilai mapel yang disembunyikan dari daftar tetap disimpan */
+  const lastN = nilaiSheet.getLastRow();
+  const kunci = daftarKunci();
+  const sasTerkunci = r => kunci.indexOf([r[0], r[4], r[6], "SAS"].join("__")) >= 0;
+  const simpanan = (lastN > 1 ? nilaiSheet.getRange(2, 1, lastN - 1, 10).getValues() : []).filter(r => {
+    const kls = String(r[4]);
+    return milikPeriode(r) && (sasTerkunci(r) || (kelasOrder.indexOf(kls) >= 0 && ((kelasConfig[kls] || {}).subjects || []).indexOf(String(r[6])) < 0));
+  });
+  replaceRows(nilaiSheet, 10, milikPeriode, nilaiRows.filter(r => !sasTerkunci(r)).concat(simpanan));
+}
+
+/* Ganti nama mapel: nilai SAS, daftar mapel kelas, dan analisis ikut pindah */
+function ubahNamaMapel(p) {
+  const ss = getTargetSpreadsheet();
+  pastikanSkema(ss);
+  const keys = p.periodeKeys || [], kelas = String(p.kelas || ""), peta = {};
+  (p.pasangan || []).forEach(x => peta[x[0]] = String(x[1]));
+  const cocok = r => keys.indexOf(String(r[0])) >= 0 && String(r[4]) === kelas;
+  const ambil = (nama, kolom) => {
+    const sh = ss.getSheetByName(nama), n = sh.getLastRow() - 1;
+    return { range: n > 0 ? sh.getRange(2, 1, n, kolom) : null, data: n > 0 ? sh.getRange(2, 1, n, kolom).getValues() : [] };
+  };
+  if (daftarKunci().some(k => { const b = k.split("__"); return keys.indexOf(b.slice(0, 3).join("__")) >= 0 && b[3] === kelas && peta.hasOwnProperty(b[4]); })) throw new Error("Mapel terkunci (cek juga semester Genap).");
+  const nilai = ambil(SHEET_NAMES.NILAI, 10);
+  Object.keys(peta).forEach(lama => {
+    if (nilai.data.some(r => cocok(r) && String(r[6]) === peta[lama])) throw new Error("Sudah ada nilai lama bernama " + peta[lama]);
+  });
+  nilai.data.forEach(r => { if (cocok(r) && peta.hasOwnProperty(r[6])) r[6] = peta[r[6]]; });
+  if (nilai.range) nilai.range.setValues(nilai.data);
+
+  const kls = ambil(SHEET_NAMES.KELAS, 12);
+  kls.data.forEach(r => {
+    if (!cocok(r)) return;
+    r[6] = JSON.stringify(JSON.parse(r[6] || "[]").map(m => peta.hasOwnProperty(m) ? peta[m] : m));
+  });
+  if (kls.range) kls.range.setValues(kls.data);
+
+  const an = ambil(SHEET_NAMES.ANALISIS, 3);
+  an.data.forEach(r => {
+    const b = String(r[0]).split("__");
+    if (keys.indexOf(b.slice(0, 3).join("__")) >= 0 && b[3] === kelas && peta.hasOwnProperty(b[4])) {
+      b[4] = peta[b[4]];
+      r[0] = b.join("__");
+    }
+  });
+  if (an.range) an.range.setValues(an.data);
+}
+
+/* Daftar kunci disimpan di tab KUNCI_DATA */
+function daftarKunci() {
+  const c = CacheService.getScriptCache(), ada = c.get("kunci");
+  if (ada) return JSON.parse(ada);
+  const sh = ensureSheet(getTargetSpreadsheet(), "KUNCI_DATA", ["kunci_key", "updated_at"]);
+  const n = sh.getLastRow() - 1;
+  const list = n > 0 ? sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0])).filter(String) : [];
+  try { c.put("kunci", JSON.stringify(list), 600); } catch (_) {}
+  return list;
+}
+function aturKunci(keys, tutup) {
+  const set = {};
+  daftarKunci().forEach(k => set[k] = true);
+  keys.forEach(k => { if (tutup) set[k] = true; else delete set[k]; });
+  const list = Object.keys(set), sh = getTargetSpreadsheet().getSheetByName("KUNCI_DATA");
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 2).clearContent();
+  const now = new Date().toISOString();
+  if (list.length) sh.getRange(2, 1, list.length, 2).setValues(list.map(k => [k, now]));
+  try { CacheService.getScriptCache().put("kunci", JSON.stringify(list), 600); } catch (_) { CacheService.getScriptCache().remove("kunci"); }
+  return list;
+}
+
+/* Status: LULUS | REMEDI (di bawah KKM, belum remedial) | SUDAH_REMEDI (di bawah KKM, sudah remedial) | ABSEN */
+function computeStatusServer(val, kkm, sudahRemedial) {
+  if (val === "" || val === null || val === undefined) return "ABSEN";
+  const num = Number(val);
+  if (Number.isNaN(num)) return "ABSEN";
+  if (num >= Number(kkm)) return "LULUS";
+  return sudahRemedial === true ? "SUDAH_REMEDI" : "REMEDI";
+}
+
+function writeAppState(metaState, lastSaved) {
+  if (!metaState || typeof metaState !== "object") return;
+  const ss = getTargetSpreadsheet();
+  const stateSheet = ensureSheet(ss, SHEET_NAMES.STATE, SHEET_HEADERS.APP_STATE);
+  const nowIso = new Date().toISOString();
+  touchLastSaved(stateSheet, lastSaved, nowIso);
+  Object.keys(metaState).forEach(k => upsertRow(stateSheet, 1, k, [k, String(metaState[k] ?? ""), nowIso]));
+}
+
+function writeAnalisisToSheet(analisisKey, analisisData, lastSavedLabel) {
+  if (!analisisKey || daftarKunci().indexOf(String(analisisKey)) >= 0) return null;
+  const ss = getTargetSpreadsheet();
+  pastikanSkema(ss);
+  const sheet = ss.getSheetByName(SHEET_NAMES.ANALISIS);
+  const stateSheet = ss.getSheetByName(SHEET_NAMES.STATE);
+  const nowIso = new Date().toISOString();
+  const cleanData = (analisisData && typeof analisisData === "object") ? Object.assign({}, analisisData) : {};
+  const updatedAt = String(cleanData.updatedAt || nowIso);
+  cleanData.updatedAt = updatedAt;
+  let json = JSON.stringify(cleanData);
+  // Batas sel Google Sheets 50.000 karakter: jangan sampai terpotong diam-diam
+  if (json.length > 49000) throw new Error("Data analisis terlalu besar (" + json.length + " karakter) untuk satu sel. Kurangi jumlah soal/siswa per analisis.");
+  upsertRow(sheet, 1, String(analisisKey), [String(analisisKey), json, updatedAt]);
+  touchLastSaved(stateSheet, lastSavedLabel, nowIso);
+  return cleanData;
+}
+
+function writeOnlineLogToSheet(periodeKey, logs) {
+  if (!periodeKey) return;
+  const ss = getTargetSpreadsheet();
+  pastikanSkema(ss);
+  const sheet = ss.getSheetByName(SHEET_NAMES.ONLINE_LOG);
+  upsertRow(sheet, 1, String(periodeKey), [String(periodeKey), JSON.stringify(Array.isArray(logs) ? logs : []), new Date().toISOString()]);
+}
+
+function writeSumatifToSheet(input, lastSavedLabel) {
+  const ss = getTargetSpreadsheet();
+  pastikanSkema(ss);
+  const sheet = ss.getSheetByName(SHEET_NAMES.SUMATIF);
+  const stateSheet = ss.getSheetByName(SHEET_NAMES.STATE);
+  const nowIso = new Date().toISOString();
+  const tingkatan = String(input.tingkatan || "MA").trim();
+  const tp = String(input.tp || tpSekarang()).trim();
+  const semester = String(input.semester || "GANJIL").trim();
+  const kelas = String(input.kelas || "").trim();
+  const periodeKey = String(input.periodeKey || `${tingkatan}__${tp}__${semester}`).trim();
+  const sumatifKey = String(input.sumatifKey || `${periodeKey}__${kelas || "DEFAULT"}`).trim();
+  const ttd = input.ttd && typeof input.ttd === "object" ? input.ttd : {};
+  const waliKelas = String(input.waliKelas ?? ttd.waliKelas ?? "").trim();
+  const kepalaMadrasah = String(input.kepalaMadrasah ?? ttd.kepalaMadrasah ?? "").trim();
+  const tanggalBulan = String(input.tanggalBulan ?? ttd.tanggalBulan ?? "").trim();
+  const updatedAt = String(input.updatedAt || nowIso);
+
+  const detailObj = {
+    tingkatan, tp, semester, kelas, periodeKey, sumatifKey,
+    ttd: { waliKelas, kepalaMadrasah, tanggalBulan },
+    rekapSnapshot: input.rekapSnapshot || null,
+    lastSaved: lastSavedLabel || "",
+    updatedAt
+  };
+  const json = JSON.stringify(detailObj);
+  if (json.length > 49000) throw new Error("Data sumatif terlalu besar untuk satu sel (" + json.length + " karakter).");
+
+  upsertRow(sheet, 1, sumatifKey, [sumatifKey, periodeKey, tingkatan, tp, semester, kelas, waliKelas, kepalaMadrasah, tanggalBulan, json, updatedAt]);
+  touchLastSaved(stateSheet, lastSavedLabel, nowIso);
+  return detailObj;
+}
+
+function upsertRow(sheet, keyCol, keyVal, rowValues) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    const keys = sheet.getRange(2, keyCol, lastRow - 1, 1).getValues();
+    for (let i = 0; i < keys.length; i++) {
+      if (String(keys[i][0]) === String(keyVal)) {
+        sheet.getRange(i + 2, 1, 1, rowValues.length).setValues([rowValues]);
+        return;
+      }
+    }
+  }
+  sheet.appendRow(rowValues);
+}
+
+function saveMediaToDriveAndSheet(payload) {
+  const ss = getTargetSpreadsheet();
+  pastikanSkema(ss);
+  const base64Data = String(payload.base64Data || "").trim();
+  if (!base64Data) throw new Error("Data gambar/file kosong.");
+  const kategori = payload.kategori || "LOGO_KOP";
+  const tingkatan = payload.tingkatan || "";
+  const periodeKey = payload.periodeKey || "";
+  const kelas = payload.kelas || "";
+  const mimeType = payload.mimeType || "image/png";
+  const ext = mimeType.includes("jpeg") || mimeType.includes("jpg") ? "jpg" : (mimeType.includes("webp") ? "webp" : "png");
+  const fileName = payload.fileName || `${kategori}_${tingkatan || "ALL"}_${Date.now()}.${ext}`;
+  const cleanBase64 = base64Data.includes(",") ? base64Data.split(",")[1] : base64Data;
+  if (!cleanBase64) throw new Error("Format base64 gambar/file tidak valid.");
+  const blob = Utilities.newBlob(Utilities.base64Decode(cleanBase64), mimeType, fileName);
+  const file = getTargetDriveFolder().createFile(blob);
+  const fileId = file.getId();
+  const driveUrl = file.getUrl();
+  const previewUrl = "https://drive.google.com/thumbnail?id=" + fileId + "&sz=w600";
+  ss.getSheetByName(SHEET_NAMES.MEDIA).appendRow([fileId, kategori, tingkatan, periodeKey, kelas, file.getName(), file.getMimeType(), driveUrl, previewUrl, new Date().toISOString()]);
+  return { id: fileId, kategori, tingkatan, periodeKey, kelas, name: file.getName(), mimeType: file.getMimeType(), url: driveUrl, previewUrl };
+}
+
+/* ---------------------------------------------------------------------
+   Pembacaan (dengan filter tahun pelajaran + gabung arsip bila perlu)
+   --------------------------------------------------------------------- */
+function readSumatifFromSheet(ssOpt, tpFilter) {
+  const ss = ssOpt || getTargetSpreadsheet();
+  const map = {};
+  const sheet = ss.getSheetByName(SHEET_NAMES.SUMATIF);
+  if (!sheet || sheet.getLastRow() <= 1) return map;
+  const rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, 11).getValues();
+  rows.forEach(r => {
+    const sumatifKey = String(r[0] || "").trim();
+    if (!sumatifKey) return;
+    if (tpFilter && tpDariKey(r[1]) !== tpFilter) return;
+    let d = {};
+    try { d = JSON.parse(String(r[9] || "{}")); } catch (e) { d = {}; }
+    const updatedAtVal = r[10] instanceof Date ? r[10].toISOString() : String(r[10] || d.updatedAt || "");
+    map[sumatifKey] = {
+      sumatifKey,
+      periodeKey: String(r[1] || d.periodeKey || ""),
+      tingkatan: String(r[2] || d.tingkatan || ""),
+      tp: String(r[3] || d.tp || ""),
+      semester: String(r[4] || d.semester || ""),
+      kelas: String(r[5] || d.kelas || ""),
+      ttd: {
+        waliKelas: String(r[6] ?? d?.ttd?.waliKelas ?? ""),
+        kepalaMadrasah: String(r[7] ?? d?.ttd?.kepalaMadrasah ?? ""),
+        tanggalBulan: String(r[8] ?? d?.ttd?.tanggalBulan ?? "")
+      },
+      rekapSnapshot: d.rekapSnapshot || null,
+      updatedAt: updatedAtVal
+    };
+  });
+  return map;
+}
+
+function periodeKosong(tingkatan, tp, semester) {
+  return { tingkatan: String(tingkatan || ""), tp: String(tp || ""), semester: String(semester || ""), kelasOrder: [], kelasConfig: {}, nilai: {}, ttdPerKelas: {}, remedial: {} };
+}
+
+function bacaDariSpreadsheet(ss, tpFilter, denganStateMedia) {
+  const lolos = key => !tpFilter || tpDariKey(key) === tpFilter;
+  const periodes = {};
+  let lastSaved = "";
+  const metaState = {};
+  const media = [];
+
+  if (denganStateMedia) {
+    const st = ss.getSheetByName(SHEET_NAMES.STATE);
+    if (st && st.getLastRow() > 1) {
+      st.getRange(2, 1, st.getLastRow() - 1, 3).getValues().forEach(r => {
+        const k = String(r[0] || "");
+        const v = String(r[1] ?? "");
+        if (!k) return;
+        if (k === "lastSaved") lastSaved = v; else metaState[k] = v;
+      });
+    }
+  }
+
+  const metaSheet = ss.getSheetByName(SHEET_NAMES.META);
+  if (metaSheet && metaSheet.getLastRow() > 1) {
+    metaSheet.getRange(2, 1, metaSheet.getLastRow() - 1, 6).getValues().forEach(r => {
+      const [periodeKey, tingkatan, tp, semester, kelasOrderJson] = r;
+      if (!periodeKey || !lolos(periodeKey)) return;
+      let ko = [];
+      try { ko = JSON.parse(kelasOrderJson || "[]"); } catch (e) { ko = []; }
+      const p = periodeKosong(tingkatan, tp, semester);
+      p.kelasOrder = Array.isArray(ko) ? ko : [];
+      periodes[periodeKey] = p;
+    });
+  }
+
+  const kelasSheet = ss.getSheetByName(SHEET_NAMES.KELAS);
+  if (kelasSheet && kelasSheet.getLastRow() > 1) {
+    kelasSheet.getRange(2, 1, kelasSheet.getLastRow() - 1, 12).getValues().forEach(r => {
+      const [periodeKey, tingkatan, tp, semester, kelasRaw, kkm, subjectsJson, studentsJson, waliKelas, kepalaMadrasah, tanggalBulan] = r;
+      if (!periodeKey || kelasRaw === "" || !lolos(periodeKey)) return;
+      const kelas = String(kelasRaw);
+      if (!periodes[periodeKey]) periodes[periodeKey] = periodeKosong(tingkatan, tp, semester);
+      if (!periodes[periodeKey].kelasOrder.includes(kelas)) periodes[periodeKey].kelasOrder.push(kelas);
+      let subjects = [], students = [];
+      try { subjects = JSON.parse(subjectsJson || "[]"); } catch (e) { subjects = []; }
+      try { students = JSON.parse(studentsJson || "[]"); } catch (e) { students = []; }
+      periodes[periodeKey].kelasConfig[kelas] = {
+        kkm: Number(kkm ?? 70),
+        subjects: Array.isArray(subjects) ? subjects : [],
+        students: Array.isArray(students) ? students : []
+      };
+      periodes[periodeKey].ttdPerKelas[kelas] = {
+        tanggalBulan: String(tanggalBulan ?? ""),
+        waliKelas: String(waliKelas ?? ""),
+        kepalaMadrasah: String(kepalaMadrasah ?? "")
+      };
+    });
+  }
+
+  const nilaiSheet = ss.getSheetByName(SHEET_NAMES.NILAI);
+  if (nilaiSheet && nilaiSheet.getLastRow() > 1) {
+    nilaiSheet.getRange(2, 1, nilaiSheet.getLastRow() - 1, 10).getValues().forEach(r => {
+      const [periodeKey, tingkatan, tp, semester, kelasRaw, namaSiswa, mapel, nilai, statusRaw] = r;
+      if (!periodeKey || kelasRaw === "" || !namaSiswa || !mapel || !lolos(periodeKey)) return;
+      const kelas = String(kelasRaw);
+      if (!periodes[periodeKey]) periodes[periodeKey] = periodeKosong(tingkatan, tp, semester);
+      const nl = periodes[periodeKey].nilai;
+      if (!nl[kelas]) nl[kelas] = {};
+      if (!nl[kelas][namaSiswa]) nl[kelas][namaSiswa] = {};
+      const num = Number(nilai);
+      nl[kelas][namaSiswa][mapel] = (nilai === "" || nilai === null || Number.isNaN(num)) ? "" : num;
+      if (String(statusRaw || "") === "SUDAH_REMEDI") {
+        const rm = periodes[periodeKey].remedial || (periodes[periodeKey].remedial = {});
+        if (!rm[kelas]) rm[kelas] = {};
+        if (!rm[kelas][namaSiswa]) rm[kelas][namaSiswa] = {};
+        rm[kelas][namaSiswa][mapel] = true;
+      }
+    });
+  }
+
+  const analisis = {};
+  const aSheet = ss.getSheetByName(SHEET_NAMES.ANALISIS);
+  if (aSheet && aSheet.getLastRow() > 1) {
+    aSheet.getRange(2, 1, aSheet.getLastRow() - 1, 3).getValues().forEach(r => {
+      const aKey = String(r[0] || "");
+      if (!aKey || !lolos(aKey)) return;
+      let parsed = {};
+      try { parsed = JSON.parse(String(r[1] || "{}")); } catch (e) { parsed = {}; }
+      const colUpdatedAt = r[2] instanceof Date ? r[2].toISOString() : String(r[2] || "");
+      if (!parsed.updatedAt && colUpdatedAt) parsed.updatedAt = colUpdatedAt;
+      analisis[aKey] = parsed;
+    });
+  }
+
+  const onlineLog = {};
+  const lSheet = ss.getSheetByName(SHEET_NAMES.ONLINE_LOG);
+  if (lSheet && lSheet.getLastRow() > 1) {
+    lSheet.getRange(2, 1, lSheet.getLastRow() - 1, 3).getValues().forEach(r => {
+      const pKey = String(r[0] || "");
+      if (!pKey || !lolos(pKey)) return;
+      try {
+        const parsed = JSON.parse(String(r[1] || "[]"));
+        onlineLog[pKey] = Array.isArray(parsed) ? parsed : [];
+      } catch (e) { onlineLog[pKey] = []; }
+    });
+  }
+
+  if (denganStateMedia) {
+    const mSheet = ss.getSheetByName(SHEET_NAMES.MEDIA);
+    if (mSheet && mSheet.getLastRow() > 1) {
+      mSheet.getRange(2, 1, mSheet.getLastRow() - 1, 10).getValues().forEach(r => {
+        if (!r[0] && !r[7]) return;
+        media.push({
+          id: String(r[0] || ""), kategori: String(r[1] || ""), tingkatan: String(r[2] || ""),
+          periodeKey: String(r[3] || ""), kelas: String(r[4] || ""), name: String(r[5] || ""),
+          mimeType: String(r[6] || ""), url: String(r[7] || ""), previewUrl: String(r[8] || ""),
+          createdAt: String(r[9] || "")
+        });
+      });
+    }
+  }
+
+  return { periodes, analisis, sumatif: readSumatifFromSheet(ss, tpFilter), onlineLog, lastSaved, metaState, media };
+}
+
+/* tp kosong  = seluruh data AKTIF (tahun berjalan + tahun lalu)
+   tp terisi  = hanya TP itu; bila TP itu sudah diarsipkan, otomatis digabung dari file arsip */
+function readAllFromSheets(tp) {
+  const ss = getTargetSpreadsheet();
+  pastikanSkema(ss);
+  const tpFilter = String(tp || "").trim();
+  const hasil = bacaDariSpreadsheet(ss, tpFilter, true);
+  if (tpFilter && tpMulai(tpFilter) > 0 && tpMulai(tpFilter) < tpMulai(tpSekarang()) - (KEEP_TP_TERAKHIR - 1)) {
+    const arsip = bukaArsip(tpFilter);
+    if (arsip) {
+      const a = bacaDariSpreadsheet(arsip, tpFilter, false);
+      ["periodes", "analisis", "sumatif", "onlineLog"].forEach(bagian => {
+        Object.keys(a[bagian] || {}).forEach(k => { if (!(k in hasil[bagian])) hasil[bagian][k] = a[bagian][k]; });
+      });
+    }
+  }
+  return hasil;
+}
+
+/* ---------------------------------------------------------------------
+   ARSIP OTOMATIS per tahun pelajaran
+   Data TP lama dipindah ke file "ARSIP NILAI ASER 2024-2025" dst.
+   Sheet utama tetap kecil -> aplikasi tetap cepat dari tahun ke tahun.
+   Data lama tetap bisa dibuka: pilih TP lamanya di aplikasi.
+   --------------------------------------------------------------------- */
+function bukaArsip(tp) {
+  const id = PropertiesService.getScriptProperties().getProperty("arsip_" + tp);
+  if (!id) return null;
+  try { return SpreadsheetApp.openById(id); } catch (_) { return null; }
+}
+
+function bukaAtauBuatArsip(tp) {
+  let ar = bukaArsip(tp);
+  if (ar) return ar;
+  ar = SpreadsheetApp.create("ARSIP NILAI ASER " + tp.replace("/", "-"));
+  try { DriveApp.getFileById(ar.getId()).moveTo(getTargetDriveFolder()); } catch (_) {}
+  const pertama = ar.getSheets()[0];
+  pertama.setName(SHEET_NAMES.META);
+  ensureAllSheetsExist(ar);
+  PropertiesService.getScriptProperties().setProperty("arsip_" + tp, ar.getId());
+  return ar;
+}
+
+function trimBaris(sheet) {
+  const maxRows = sheet.getMaxRows();
+  const last = Math.max(sheet.getLastRow(), 2);
+  const sisaBoleh = last + 20;
+  if (maxRows > sisaBoleh + 5) sheet.deleteRows(sisaBoleh + 1, maxRows - sisaBoleh);
+}
+
+function arsipkanTahunLama() {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    const ss = getTargetSpreadsheet();
+    ensureAllSheetsExist(ss);
+    const batas = tpMulai(tpSekarang()) - (KEEP_TP_TERAKHIR - 1);   // TP dengan tahun mulai < batas diarsipkan
+    const target = [
+      { nama: SHEET_NAMES.META, key: 0, cols: 6 },
+      { nama: SHEET_NAMES.KELAS, key: 0, cols: 12 },
+      { nama: SHEET_NAMES.NILAI, key: 0, cols: 10 },
+      { nama: SHEET_NAMES.ANALISIS, key: 0, cols: 3 },
+      { nama: SHEET_NAMES.ONLINE_LOG, key: 0, cols: 3 },
+      { nama: SHEET_NAMES.SUMATIF, key: 1, cols: 11 }
+    ];
+    const ringkas = {};
+    target.forEach(t => {
+      const sh = ss.getSheetByName(t.nama);
+      const last = sh.getLastRow();
+      if (last < 2) return;
+      const data = sh.getRange(2, 1, last - 1, t.cols).getValues();
+      const simpan = [];
+      const pindah = {};
+      data.forEach(r => {
+        const tp = tpDariKey(r[t.key]);
+        const mulai = tpMulai(tp);
+        if (tp && mulai > 0 && mulai < batas) (pindah[tp] = pindah[tp] || []).push(r);
+        else simpan.push(r);
+      });
+      const daftar = Object.keys(pindah);
+      if (!daftar.length) return;
+      // 1) tulis dulu ke arsip (aman bila terhenti di tengah: data aktif belum dihapus)
+      daftar.forEach(tp => {
+        const ar = bukaAtauBuatArsip(tp);
+        const sa = ensureSheet(ar, t.nama, SHEET_HEADERS[t.nama]);
+        replaceRows(sa, t.cols, r => tpDariKey(r[t.key]) === tp, pindah[tp]);
+        ringkas[tp] = (ringkas[tp] || 0) + pindah[tp].length;
+      });
+      // 2) baru bersihkan sheet aktif
+      sh.getRange(2, 1, last - 1, t.cols).clearContent();
+      if (simpan.length) sh.getRange(2, 1, simpan.length, t.cols).setValues(simpan);
+      trimBaris(sh);
+    });
+    CacheService.getScriptCache().remove("skema_ok");
+    return ringkas;
+  } finally {
+    try { lock.releaseLock(); } catch (_) {}
+  }
+}
+
+/* Pengurutan & perapian sheet aktif (jalankan manual kapan saja bila ingin rapi) */
+function rapikanDatabase() {
+  const ss = getTargetSpreadsheet();
+  ensureAllSheetsExist(ss);
+  const atur = [
+    { nama: SHEET_NAMES.NILAI, cols: 10, urut: [{ column: 1 }, { column: 5 }, { column: 7 }, { column: 6 }] },
+    { nama: SHEET_NAMES.KELAS, cols: 12, urut: [{ column: 1 }, { column: 5 }] },
+    { nama: SHEET_NAMES.META, cols: 6, urut: [{ column: 1 }] }
+  ];
+  atur.forEach(a => {
+    const sh = ss.getSheetByName(a.nama);
+    const last = sh.getLastRow();
+    if (last > 2) sh.getRange(2, 1, last - 1, a.cols).sort(a.urut);
+    trimBaris(sh);
+  });
+  return "Database dirapikan.";
+}
+
+/* Dipanggil otomatis oleh trigger bulanan */
+function pemeliharaanOtomatis() {
+  arsipkanTahunLama();
+  rapikanDatabase();
+}
+
+/* ---------------------------------------------------------------------
+   JALANKAN SEKALI setelah menempel kode ini (klik Run > siapkanSemua)
+   --------------------------------------------------------------------- */
+function siapkanSemua() {
+  setupDatabaseSheets();
+  ScriptApp.getProjectTriggers().forEach(t => {
+    if (t.getHandlerFunction() === "pemeliharaanOtomatis") ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger("pemeliharaanOtomatis").timeBased().onMonthDay(1).atHour(2).create();
+  PropertiesService.getScriptProperties().setProperty("ver", String(getVersion()));
+  return "Siap: sheet disiapkan & arsip otomatis dijadwalkan tiap tanggal 1 (jam 02.00).";
+}
