@@ -615,15 +615,20 @@
     const SESSION_KEY = "sesi_penilaian_asadiyah_v1";
     const TP_THEMES = ["theme-tp-0", "theme-tp-1", "theme-tp-2"];
 
+    /* Tahun pelajaran berjalan: mulai Juli = tahun/tahun+1, Januari-Juni = tahun-1/tahun (sama dengan server) */
+    function tahunAjaranMulai() {
+      const d = new Date();
+      return d.getMonth() >= 6 ? d.getFullYear() : d.getFullYear() - 1;
+    }
+    /* Daftar: tahun lalu, tahun berjalan, tahun depan. Bawaan = tahun berjalan (urutan ke-2) */
     function dapatkanDaftarTigaTahun() {
-      const tahunSekarang = new Date().getFullYear();
+      const awal = tahunAjaranMulai() - 1;
       const daftar = [];
-      for (let i = 0; i < 3; i++) {
-        const awal = tahunSekarang + i;
-        daftar.push(`${awal}/${awal + 1}`);
-      }
+      for (let i = 0; i < 3; i++) daftar.push(`${awal + i}/${awal + i + 1}`);
       return daftar;
     }
+    function tpBawaan() { return dapatkanDaftarTigaTahun()[1]; }
+    function semesterBawaan() { return new Date().getMonth() >= 6 ? "GANJIL" : "GENAP"; }
 
     function isiOpsiTahun() {
       const menu = document.getElementById("menuTP");
@@ -632,7 +637,7 @@
 
       const daftarTP = dapatkanDaftarTigaTahun();
       if (hiddenTP && !hiddenTP.value) {
-        hiddenTP.value = daftarTP[0];
+        hiddenTP.value = tpBawaan();
       }
 
       menu.innerHTML = "";
@@ -734,11 +739,11 @@
 
     function muatPilihanTerakhir() {
       const daftarTP = dapatkanDaftarTigaTahun();
-      const tpDefault = daftarTP[0] || "2026/2027";
+      const tpDefault = tpBawaan();
 
       setNilaiDropdown(document.getElementById("dripTingkatan"), "MA");
       setNilaiDropdown(document.getElementById("dripTP"), tpDefault);
-      setNilaiDropdown(document.getElementById("dripSemester"), "GANJIL");
+      setNilaiDropdown(document.getElementById("dripSemester"), semesterBawaan());
 
       try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null");
@@ -764,7 +769,7 @@
 
       const daftarTP = dapatkanDaftarTigaTahun();
       const tingkatan = document.getElementById("loginTingkatan").value || "MA";
-      const tp = document.getElementById("loginTP").value || daftarTP[0] || "2026/2027";
+      const tp = document.getElementById("loginTP").value || tpBawaan();
       const semester = document.getElementById("loginSemester").value || "GANJIL";
 
       const sesi = {

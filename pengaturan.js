@@ -30,6 +30,7 @@
   .pm-daftar .siswa-chip{display:flex;align-items:center;gap:8px}
   .pm-daftar .pm-nama{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:700}
   @media(max-width:700px){.pm-isi{grid-template-columns:minmax(0,1fr)}}
+  @media(max-width:899px){#pageKelas .controls>.field{flex:0 0 auto!important;height:auto!important;min-height:0!important}}
 
   /* ===== Pemilih mapel ===== */
   .pm-modal{position:fixed;inset:0;z-index:99998;background:rgba(7,19,24,.6);backdrop-filter:blur(3px);display:flex;align-items:center;justify-content:center;padding:14px}
@@ -111,6 +112,7 @@
     menu.innerHTML =
       `<button type="button" class="pm-kartu pm-k1" data-grup="kelas" aria-expanded="false"><span class="pm-ikon">${KN.ikon(false).replace("17", "24").replace("17", "24")}</span><span><b>Atur Kelas &amp; Siswa</b><small>Tambah kelas, daftar siswa</small></span>${panah}</button>` +
       `<button type="button" class="pm-kartu pm-k2" data-grup="mapel" aria-expanded="false"><span class="pm-ikon">${KN.ikon(true).replace("17", "24").replace("17", "24")}</span><span><b>Atur Mapel &amp; Kunci</b><small>Mapel per kelas, kunci nilai</small></span>${panah}</button>` +
+      `<button type="button" class="pm-naik" title="Salin siswa ke kelas yang lebih tinggi untuk tahun ajaran baru">Naikkan Kelas</button>` +
       `<button type="button" class="pm-kunci pm-sandi" title="Buat / ganti password">Password</button>` +
       `<button type="button" class="pm-kunci" title="Kunci Pengaturan sekarang">Kunci</button>`;
     grupKelas.before(menu);
@@ -125,6 +127,7 @@
       if (aktif) (aktif === "kelas" ? grupKelas : grupMapel).scrollIntoView({ behavior: "smooth", block: "nearest" });
     };
     kartu.forEach(b => b.onclick = () => tampil(b.dataset.grup));
+    menu.querySelector(".pm-naik").onclick = () => window.naikkanKelas();
     menu.querySelector(".pm-sandi").onclick = () => kelolaSandi();
     menu.querySelector(".pm-kunci:not(.pm-sandi)").onclick = () => { window.kunciPengaturanSekarang?.(); window.switchPage?.("beranda"); };
   })();
@@ -493,4 +496,171 @@
     teks.textContent = "Pengaturan";
     t.title = "Pengaturan";
   }));
+
+  /* =====================================================================
+     NAIKKAN KELAS — menyalin siswa dari periode sebelumnya ke kelas yang lebih tinggi.
+     Aman: data periode asal TIDAK diubah; siswa hanya ditambahkan (tanpa duplikat);
+     menjalankan dua kali tidak menggandakan apa pun.
+     ===================================================================== */
+  const cssNaik = document.createElement("style");
+  cssNaik.textContent = `
+  .pm-menu{grid-template-columns:repeat(2,minmax(0,1fr)) auto auto auto}
+  @media(max-width:700px){.pm-menu{grid-template-columns:1fr}}
+  .pm-naik{border:0;border-radius:20px;padding:0 18px;min-height:70px;background:linear-gradient(135deg,#0ea5e9,#2563eb);color:#fff;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;box-shadow:0 16px 28px -18px rgba(15,23,42,.6)}
+  @media(max-width:700px){.pm-naik{min-height:48px}}
+  .nk-modal .pm-kotak header{background:linear-gradient(120deg,#0ea5e9,#2563eb)}
+  .nk-modal .pm-kotak .pm-ok{background:linear-gradient(120deg,#0ea5e9,#2563eb);border-color:#2563eb}
+  .nk-modal .pm-kotak footer .pm-ok:disabled{opacity:.5;cursor:not-allowed}
+  .nk-info{font-size:12.5px;line-height:1.5;color:#334155;background:#f1f5f9;border-radius:12px;padding:10px 12px}
+  .nk-info b{color:#0f172a}
+  .nk-peringatan{color:#b45309;background:#fef3c7}
+  .nk-lab{font-size:12px;font-weight:800;color:#2563eb;margin-bottom:-4px}
+  .nk-daftar{overflow-y:auto;overscroll-behavior:contain;display:grid;gap:8px;align-content:start;min-height:60px;flex:1}
+  .nk-baris{display:flex;align-items:center;gap:8px;padding:10px 12px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;flex-wrap:wrap}
+  .nk-baris input[type=checkbox]{width:20px;height:20px;accent-color:#2563eb;flex-shrink:0}
+  .nk-asal{display:flex;flex-direction:column;min-width:90px;flex:1 1 90px;font-weight:800;font-size:13.5px;color:#0f172a;overflow-wrap:anywhere}
+  .nk-asal small{font-weight:600;font-size:11px;color:#64748b}
+  .nk-panah{color:#2563eb;font-weight:900;flex-shrink:0}
+  .nk-baris .nk-tujuan{flex:1 1 120px;min-width:0;width:auto;padding:9px 10px;border:1.5px solid #cbd5e1;border-radius:10px;font-size:14px;font-weight:700;text-transform:uppercase}
+  .nk-kosong{padding:16px;text-align:center;color:#64748b;font-size:13px}`;
+  document.head.appendChild(cssNaik);
+
+  const NAIK_ROMAWI = { VII: "VIII", VIII: "IX", IX: "", X: "XI", XI: "XII", XII: "" };
+  /* Contoh: X.MA -> XI.MA, XI.1.MA -> XII.1.MA, VII.2 -> VIII.2. XII / IX = lulus (tidak dinaikkan). */
+  function saranTujuan(nama) {
+    const asli = String(nama || "").trim().toUpperCase();
+    const m = asli.match(/^(VIII|VII|IX|XII|XI|X)(?=$|[\s.\-_])(.*)$/);
+    if (!m) return { target: asli, aktif: false, catatan: "nama tidak dikenali" };
+    const n = NAIK_ROMAWI[m[1]];
+    return n ? { target: n + m[2], aktif: true, catatan: "" } : { target: "", aktif: false, catatan: "lulus / tidak dinaikkan" };
+  }
+  const mulaiTP = tp => { const n = parseInt(String(tp || "").split("/")[0], 10); return isNaN(n) ? 0 : n; };
+  const jumlahSiswa = p => Object.values((p && p.kelasConfig) || {}).reduce((a, c) => a + ((c && c.students) || []).length, 0);
+
+  async function kumpulkanSumber(info) {
+    const tingkatan = getTingkatan(), mulai = mulaiTP(getTP()), kunciSkr = getPeriodeKey();
+    const hasil = {};
+    const tambah = (k, p) => {
+      if (!p || k === kunciSkr || p.tingkatan !== tingkatan || mulaiTP(p.tp) >= mulai) return;
+      if (jumlahSiswa(p) > 0) hasil[k] = p;
+    };
+    Object.entries(appDB.periodes || {}).forEach(([k, p]) => tambah(k, p));
+    if (typeof APPS_SCRIPT_URL !== "undefined" && APPS_SCRIPT_URL) {
+      let gagal = false;
+      for (const mu of [mulai - 1, mulai - 2]) {
+        try {
+          const tpCari = `${mu}/${mu + 1}`;
+          const r = await (await fetch(`${APPS_SCRIPT_URL}?action=sync_all&tp=${encodeURIComponent(tpCari)}&_t=${Date.now()}`, { cache: "no-store" })).json();
+          if (r && r.ok && r.data && r.data.periodes) Object.entries(r.data.periodes).forEach(([k, p]) => tambah(k, p));
+          else gagal = true;
+        } catch (_) { gagal = true; }
+      }
+      if (gagal && !Object.keys(hasil).length) info.gagal = true;
+    }
+    return Object.entries(hasil)
+      .map(([k, p]) => ({ key: k, p, label: `${p.tp} — ${p.semester} (${Object.keys(p.kelasConfig || {}).length} kelas, ${jumlahSiswa(p)} siswa)` }))
+      .sort((a, b) => mulaiTP(b.p.tp) - mulaiTP(a.p.tp) || (a.p.semester === "GENAP" ? -1 : 1));
+  }
+
+  window.naikkanKelas = async function () {
+    if (!(window.SandiServer && window.SandiServer.token())) {
+      alert("Sesi Pengaturan habis. Masukkan password lagi.");
+      window.kunciPengaturanSekarang?.();
+      return window.switchPage?.("kelas");
+    }
+    if (document.querySelector(".nk-modal")) return;
+    const tingkatan = getTingkatan(), tp = getTP(), sem = getSemester();
+    const latar = document.createElement("div");
+    latar.className = "pm-modal nk-modal";
+    latar.innerHTML = '<div class="pm-kotak" role="dialog" aria-modal="true"><header>Naikkan Kelas</header><div class="pm-badan">' +
+      '<div class="nk-info"></div><div class="nk-lab">Ambil siswa dari periode</div><select class="nk-sumber"></select><div class="nk-daftar"></div></div>' +
+      '<footer><button type="button" class="nk-batal">Batal</button><button type="button" class="pm-ok nk-ok" disabled>Naikkan</button></footer></div>';
+    document.body.appendChild(latar);
+    const q = x => latar.querySelector(x), info = q(".nk-info"), pilih = q(".nk-sumber"), daftar = q(".nk-daftar"), ok = q(".nk-ok");
+    const esc = e => { if (e.key === "Escape") tutup(); };
+    const tutup = () => { document.removeEventListener("keydown", esc, true); latar.remove(); };
+    document.addEventListener("keydown", esc, true);
+    q(".nk-batal").onclick = tutup;
+    const infoTujuan = () => {
+      info.innerHTML = `Tujuan: <b>${tingkatan} • ${tp} — ${sem}</b><br>Siswa hanya <b>disalin</b>; data periode asal tidak berubah. Kelas tujuan yang belum ada dibuat otomatis. Kelas lulus (XII/IX) tidak dicentang.` +
+        (sem === "GENAP" ? '<br><b>Perhatian:</b> Anda sedang di semester GENAP. Kenaikan kelas biasanya dilakukan di semester GANJIL tahun ajaran baru.' : "");
+      info.classList.toggle("nk-peringatan", sem === "GENAP");
+    };
+    info.textContent = "Memuat data periode sebelumnya…";
+    const status = {};
+    const sumber = await kumpulkanSumber(status);
+    if (!document.body.contains(latar)) return;
+    infoTujuan();
+    if (!sumber.length) {
+      pilih.style.display = "none";
+      daftar.innerHTML = '<div class="nk-kosong">' + (status.gagal ? "Tidak bisa mengambil data periode sebelumnya. Periksa internet lalu coba lagi." : "Belum ada periode sebelumnya yang memiliki siswa untuk " + tingkatan + ".") + "</div>";
+      return;
+    }
+    sumber.forEach((s, i) => { const o = document.createElement("option"); o.value = i; o.textContent = s.label; pilih.appendChild(o); });
+    const gambar = () => {
+      const src = sumber[Number(pilih.value)].p;
+      daftar.textContent = "";
+      const kelasAsal = (src.kelasOrder && src.kelasOrder.length ? src.kelasOrder : Object.keys(src.kelasConfig || {})).filter(k => src.kelasConfig && src.kelasConfig[k]);
+      kelasAsal.forEach(k => {
+        const n = ((src.kelasConfig[k].students) || []).length, s = saranTujuan(k);
+        const baris = document.createElement("div");
+        baris.className = "nk-baris"; baris.dataset.asal = k;
+        const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = s.aktif && n > 0; cb.disabled = n === 0;
+        const asal = document.createElement("span"); asal.className = "nk-asal";
+        const nm = document.createElement("span"); nm.textContent = k;
+        const kc = document.createElement("small"); kc.textContent = n + " siswa" + (s.catatan ? " • " + s.catatan : "");
+        asal.append(nm, kc);
+        const pn = document.createElement("span"); pn.className = "nk-panah"; pn.textContent = "→";
+        const tj = document.createElement("input"); tj.type = "text"; tj.className = "nk-tujuan"; tj.value = s.target; tj.placeholder = "Kelas tujuan"; tj.setAttribute("autocapitalize", "characters");
+        baris.append(cb, asal, pn, tj);
+        daftar.appendChild(baris);
+      });
+      ok.disabled = !kelasAsal.length;
+    };
+    pilih.onchange = gambar;
+    gambar();
+    ok.onclick = () => {
+      const src = sumber[Number(pilih.value)].p;
+      const rencana = [];
+      for (const b of daftar.querySelectorAll(".nk-baris")) {
+        if (!b.querySelector("input[type=checkbox]").checked) continue;
+        const target = b.querySelector(".nk-tujuan").value.trim().toUpperCase().replace(/\s+/g, " ");
+        if (!target) { alert("Nama kelas tujuan untuk " + b.dataset.asal + " belum diisi."); return; }
+        rencana.push({ asal: b.dataset.asal, target });
+      }
+      if (!rencana.length) { alert("Belum ada kelas yang dicentang."); return; }
+      const pData = ensurePeriodeData(tingkatan, tp, sem);
+      const ringkas = rencana.map(r => {
+        const ada = (pData.kelasOrder || []).includes(r.target);
+        const sudah = new Set(((ada && pData.kelasConfig[r.target].students) || []).map(x => String(x).trim().toLowerCase()));
+        const baru = ((src.kelasConfig[r.asal].students) || []).filter(x => String(x).trim() && !sudah.has(String(x).trim().toLowerCase())).length;
+        return `${r.asal} → ${r.target}${ada ? "" : " (kelas baru)"}: +${baru} siswa`;
+      });
+      if (!confirm(`Naikkan kelas ke ${tingkatan} ${tp} — ${sem}?\n\n${ringkas.join("\n")}\n\nData periode asal tidak berubah. Lanjutkan?`)) return;
+      let kelasBaru = 0, siswaBaru = 0;
+      rencana.forEach(r => {
+        const cfgAsal = src.kelasConfig[r.asal] || {};
+        if (!pData.kelasOrder.includes(r.target)) {
+          pData.kelasOrder.push(r.target);
+          pData.kelasConfig[r.target] = { kkm: Number(cfgAsal.kkm ?? 70), subjects: mapelBawaan(tingkatan, r.target), students: [] };
+          pData.nilai[r.target] = {};
+          pData.ttdPerKelas[r.target] = { tanggalBulan: "", waliKelas: "", kepalaMadrasah: ((src.ttdPerKelas || {})[r.asal] || {}).kepalaMadrasah || "" };
+          kelasBaru++;
+        }
+        const cfg = getKelasConfig(r.target, pData);
+        const ada = new Set(cfg.students.map(x => String(x).trim().toLowerCase()));
+        (cfgAsal.students || []).forEach(nama => {
+          const bersih = String(nama || "").trim(), kecil = bersih.toLowerCase();
+          if (!bersih || ada.has(kecil)) return;
+          cfg.students.push(bersih); ada.add(kecil); siswaBaru++;
+        });
+      });
+      if (sem === "GANJIL") syncGanjilToGenapSameTP(tingkatan, tp, { syncKkm: true });
+      saveAppDB(true);
+      try { renderKelasManager(); populateKelasSelects(); } catch (_) {}
+      try { refreshAllViews(); } catch (_) {}
+      tutup();
+      alert(`Selesai. ${kelasBaru} kelas baru dibuat dan ${siswaBaru} siswa ditambahkan ke ${tp} — ${sem}.\n\nPeriksa hasilnya di "Atur Kelas & Siswa". Siswa baru (mis. kelas X) tinggal ditambahkan di sana.`);
+    };
+  };
 })();

@@ -49,7 +49,7 @@
       if (j.ok && Array.isArray(j.kunci)) pakai(j.kunci);
     } catch (_) {}
   }
-  setInterval(muat, 4000);
+  setInterval(muat, 10000);
   addEventListener("focus", muat);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) muat(); });
   /* Halaman lain (Pengaturan / Input SAS / Analisis) berbagi data ini: begitu salah satu berubah, yang lain langsung ikut */

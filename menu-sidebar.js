@@ -192,6 +192,7 @@
       gap: 0 !important;
     }
     @media (max-width: 899px) {
+      body:not(.sidebar-open) .sidebar { box-shadow: none !important; }
       body:not(.ms-compact) {
         padding-left: 0 !important;
       }

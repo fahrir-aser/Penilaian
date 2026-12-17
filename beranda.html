@@ -527,7 +527,9 @@
         grid-template-columns: 1fr;
       }
     }
-  </style>
+      .aktifitas-table tr.aktifitas-kosong { display: table-row !important; }
+    @media (max-width: 899px) { .aktifitas-table tr.aktifitas-kosong, .aktifitas-table tr.aktifitas-kosong td { display: block !important; width: 100% !important; box-sizing: border-box; white-space: normal !important; text-align: center; } }
+</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
 <link rel="stylesheet" href="./tema.css">
 <script src="./tema.js" defer></script>
@@ -1053,7 +1055,7 @@
         const potongan = tersaring.slice(startIdx, endIdx);
         if (!potongan.length) {
           tbody.innerHTML = `
-            <tr>
+            <tr class="aktifitas-kosong">
               <td colspan="4" style="text-align:center;padding:14px;color:#64748b;font-weight:600;">
                 ${q
                   ? "Tidak ada aktifitas real yang cocok dengan pencarian."
